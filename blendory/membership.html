@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Memberships &amp; Plans — Blendory</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .mp-wrap {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 2rem;
+    }
+
+    .mp-topbar {
+      display: flex;
+      align-items: center;
+      margin-bottom: 1.25rem;
+    }
+
+    /* Animated Hero */
+    .mp-hero {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #1c321d 0%, #2b502e 100%);
+      color: #f6f3eb;
+      border-radius: 30px;
+      padding: 2.5rem 1.75rem;
+      text-align: center;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 18px 40px rgba(28, 50, 29, 0.16);
+    }
+
+    .mp-code-pill {
+      display: inline-block;
+      background: #e6f2eb;
+      color: #1c321d;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      padding: 0.35rem 0.95rem;
+      border-radius: 999px;
+      margin-bottom: 0.9rem;
+      animation: pulsePill 2.4s ease-in-out infinite;
+    }
+
+    @keyframes pulsePill {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(230, 242, 235, 0.5); }
+      50% { transform: scale(1.04); box-shadow: 0 0 0 10px rgba(230, 242, 235, 0); }
+    }
+
+    .mp-hero h1 {
+      font-size: clamp(1.75rem, 4.5vw, 2.5rem);
+      margin-bottom: 0.6rem;
+    }
+
+    .mp-hero p {
+      max-width: 580px;
+      margin: 0 auto 1.35rem;
+      color: #dce9df;
+      font-size: 0.98rem;
+      line-height: 1.6;
+    }
+
+    .mp-wa-btn {
+      display: inline-block;
+      background: #e6f2eb;
+      color: #1c321d;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 0.94rem;
+      padding: 0.85rem 1.65rem;
+      border-radius: 999px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .mp-wa-btn:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+    }
+
+    /* Animated Plan Section Cards */
+    .mp-card {
+      background: #ffffff;
+      border: 1.5px solid #d2e4da;
+      border-radius: 26px;
+      padding: 1.65rem 1.4rem;
+      margin-bottom: 1.4rem;
+      box-shadow: 0 8px 24px rgba(28, 50, 29, 0.05);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .mp-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 32px rgba(28, 50, 29, 0.1);
+    }
+
+    .mp-card.featured {
+      background: linear-gradient(160deg, #f3faf5 0%, #e4f1e8 100%);
+      border: 2px solid #1c321d;
+    }
+
+    .mp-card h2 {
+      font-size: 1.35rem;
+      color: #1c321d;
+      margin-bottom: 0.3rem;
+    }
+
+    .mp-card p {
+      color: #4b5a4c;
+      font-size: 0.94rem;
+      line-height: 1.55;
+    }
+
+    .mp-subhead {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #1c321d;
+      margin: 1.2rem 0 0.5rem;
+    }
+
+    .mp-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 16px;
+      border: 1.5px solid #d2e4da;
+      background: #ffffff;
+    }
+
+    .mp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      min-width: 460px;
+    }
+
+    .mp-table th,
+    .mp-table td {
+      padding: 0.72rem 0.9rem;
+      text-align: left;
+      border-bottom: 1px solid #e6f2eb;
+    }
+
+    .mp-table thead {
+      background: #e6f2eb;
+      color: #1c321d;
+    }
+
+    .mp-table tbody tr {
+      transition: background 0.18s ease;
+    }
+
+    .mp-table tbody tr:hover {
+      background: #f4faf6;
+    }
+
+    .mp-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .mp-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.85rem;
+      margin-top: 1rem;
+    }
+
+    .mp-box {
+      background: #e6f2eb;
+      border: 1.5px solid #d2e4da;
+      border-radius: 18px;
+      padding: 1rem 1.1rem;
+      font-size: 0.88rem;
+      color: #3f4f40;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .mp-box:hover {
+      transform: translateY(-3px);
+      background: #dcece2;
+    }
+
+    .mp-box strong {
+      display: block;
+      color: #1c321d;
+      margin-bottom: 0.2rem;
+      font-size: 0.94rem;
+    }
+
+    /* Scroll Reveal Animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="mp-wrap">
+    <div class="mp-topbar">
+      <a href="index.html" class="back-home-btn">&larr; Back to Menu</a>
+    </div>
+
+    <!-- Hero Card -->
+    <section class="mp-hero reveal visible">
+      <span class="mp-code-pill">First Entry Offer: FIRSTBLEND</span>
+      <h1>Blendory Subscriptions</h1>
+      <p>
+        Your daily nutrition, blended around you. Personalised meals, better consistency, and real progress—starting from <strong>₹4,499/-</strong>.
+      </p>
+      <a class="mp-wa-btn" href="https://wa.me/917770039377?text=Hi%20Blendory!%20I%27m%20interested%20in%20a%20membership%20plan%20with%20code%20FIRSTBLEND." target="_blank" rel="noopener">
+        Start on WhatsApp (7770039377)
+      </a>
+    </section>
+
+    <!-- FLEX MEAL -->
+    <section class="mp-card reveal">
+      <h2>Flex Meal (Wraps + Bowls)</h2>
+      <p>Simple, consistent daily fuel. Longer commitment = lower cost per meal.</p>
+
+      <h3 class="mp-subhead">1 Meal / Day</h3>
+      <div class="mp-table-wrap">
+        <table class="mp-table">
+          <thead>
+            <tr>
+              <th>Duration</th>
+              <th>Original</th>
+              <th>FIRSTBLEND</th>
+              <th>Final</th>
+              <th>/ Meal</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>1 Month</td><td>₹4,999</td><td>-₹500</td><td><strong>₹4,499</strong></td><td>₹150</td></tr>
+            <tr><td>3 Months</td><td>₹14,499</td><td>-₹1,500</td><td><strong>₹12,999</strong></td><td>₹144</td></tr>
+            <tr><td>6 Months</td><td>₹27,499</td><td>-₹2,500</td><td><strong>₹24,999</strong></td><td>₹139</td></tr>
+            <tr><td>1 Year</td><td>₹50,999</td><td>-₹5,000</td><td><strong>₹45,999</strong></td><td>₹128</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="mp-subhead">2 Meals / Day</h3>
+      <div class="mp-table-wrap">
+        <table class="mp-table">
+          <thead>
+            <tr>
+              <th>Duration</th>
+              <th>Original</th>
+              <th>FIRSTBLEND</th>
+              <th>Final</th>
+              <th>/ Meal</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>1 Month</td><td>₹9,499</td><td>-₹1,000</td><td><strong>₹8,499</strong></td><td>₹142</td></tr>
+            <tr><td>3 Months</td><td>₹27,499</td><td>-₹2,500</td><td><strong>₹24,999</strong></td><td>₹139</td></tr>
+            <tr><td>6 Months</td><td>₹51,999</td><td>-₹5,000</td><td><strong>₹46,999</strong></td><td>₹131</td></tr>
+            <tr><td>1 Year</td><td>₹99,999</td><td>-₹10,000</td><td><strong>₹89,999</strong></td><td>₹125</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- COMPLETE HOT + COLD -->
+    <section class="mp-card featured reveal">
+      <h2>Complete Hot &amp; Cold</h2>
+      <p>Wraps + Bowls + Protein Shakes + Smoothie Bowls for complete daily variety.</p>
+
+      <h3 class="mp-subhead">1 Meal / Day</h3>
+      <div class="mp-table-wrap">
+        <table class="mp-table">
+          <thead>
+            <tr>
+              <th>Duration</th>
+              <th>Original</th>
+              <th>FIRSTBLEND</th>
+              <th>Final</th>
+              <th>/ Meal</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>1 Month</td><td>₹6,999</td><td>-₹700</td><td><strong>₹6,299</strong></td><td>₹210</td></tr>
+            <tr><td>3 Months</td><td>₹20,499</td><td>-₹2,000</td><td><strong>₹18,499</strong></td><td>₹206</td></tr>
+            <tr><td>6 Months</td><td>₹39,999</td><td>-₹4,000</td><td><strong>₹35,999</strong></td><td>₹200</td></tr>
+            <tr><td>1 Year</td><td>₹74,999</td><td>-₹7,500</td><td><strong>₹67,499</strong></td><td>₹187</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="mp-subhead">2 Meals / Day</h3>
+      <div class="mp-table-wrap">
+        <table class="mp-table">
+          <thead>
+            <tr>
+              <th>Duration</th>
+              <th>Original</th>
+              <th>FIRSTBLEND</th>
+              <th>Final</th>
+              <th>/ Meal</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>1 Month</td><td>₹12,999</td><td>-₹1,300</td><td><strong>₹11,699</strong></td><td>₹195</td></tr>
+            <tr><td>3 Months</td><td>₹37,499</td><td>-₹3,500</td><td><strong>₹33,999</strong></td><td>₹189</td></tr>
+            <tr><td>6 Months</td><td>₹71,999</td><td>-₹7,000</td><td><strong>₹64,999</strong></td><td>₹181</td></tr>
+            <tr><td>1 Year</td><td>₹1,34,999</td><td>-₹13,500</td><td><strong>₹1,21,499</strong></td><td>₹169</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PERFORMANCE PLAN -->
+    <section class="mp-card reveal">
+      <h2>Performance Plan (2 Meals / Day)</h2>
+      <p>Your meals, your macros, your goal—built for customers actively working toward a fitness transformation.</p>
+
+      <div class="mp-grid">
+        <div class="mp-box">
+          <strong>1. Body Profile</strong>
+          Height, Weight, BMI &amp; Activity Level
+        </div>
+        <div class="mp-box">
+          <strong>2. Nutrition Target</strong>
+          Estimated Calories, Protein, Carbs &amp; Fats
+        </div>
+        <div class="mp-box">
+          <strong>3. Fitness Goal</strong>
+          Muscle Building, Body Recomposition, Fat Loss or Lean Muscle
+        </div>
+        <div class="mp-box">
+          <strong>4. Custom Meal Plan</strong>
+          Agreed combination planned around your requirements &amp; preferences
+        </div>
+      </div>
+
+      <h3 class="mp-subhead">Performance Plan Pricing (2 Meals / Day)</h3>
+      <div class="mp-table-wrap">
+        <table class="mp-table">
+          <thead>
+            <tr>
+              <th>Duration</th>
+              <th>Original</th>
+              <th>FIRSTBLEND</th>
+              <th>Final</th>
+              <th>/ Meal</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>1 Month</td><td>₹12,999</td><td>-₹1,300</td><td><strong>₹11,699</strong></td><td>₹195</td></tr>
+            <tr><td>3 Months</td><td>₹37,499</td><td>-₹3,500</td><td><strong>₹33,999</strong></td><td>₹189</td></tr>
+            <tr><td>6 Months</td><td>₹71,999</td><td>-₹7,000</td><td><strong>₹64,999</strong></td><td>₹181</td></tr>
+            <tr><td>1 Year</td><td>₹1,34,999</td><td>-₹13,500</td><td><strong>₹1,21,499</strong></td><td>₹169</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="mp-card reveal">
+      <h2>How It Works</h2>
+      <div class="mp-grid">
+        <div class="mp-box"><strong>1. Choose Your Plan</strong>1 or 2 meals/day</div>
+        <div class="mp-box"><strong>2. Choose Your Duration</strong>1, 3, 6 or 12 Months</div>
+        <div class="mp-box"><strong>3. Use FIRSTBLEND</strong>Unlock your first-entry price</div>
+        <div class="mp-box"><strong>4. Tell Us Your Goal</strong>Especially for Transformation Plans</div>
+        <div class="mp-box"><strong>5. We Plan Your Meals</strong>Your combination is agreed with you</div>
+        <div class="mp-box"><strong>6. Start Your Routine</strong>WhatsApp 7770039377 &bull; @getblendory</div>
+      </div>
+
+      <p style="margin-top: 1.25rem; font-size: 0.85rem; opacity: 0.8;">
+        Menu availability and meal combinations may vary according to the selected subscription. Transformation plans are for general fitness and nutrition support and are not medical diets.
+      </p>
+    </section>
+  </div>
+
+  <!-- Checkout CTA Bar -->
+  <div class="mem-cta-bar reveal">
+    <div class="mem-cta-text">
+      <strong>Ready to start your plan?</strong>
+      <span>Choose your duration, meal slot &amp; pay securely online.</span>
+    </div>
+    <a href="membership-checkout.html" class="mem-confirm-btn">
+      Choose &amp; Confirm Plan &rarr;
+    </a>
+  </div>
+
+  <script>
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+  </script>
+</body>
+</html>

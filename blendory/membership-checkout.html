@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Confirm Membership — Blendory</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body class="checkout-body">
+  <div class="checkout-shell">
+    <!-- Top Bar -->
+    <header class="checkout-header">
+      <a href="membership.html" class="checkout-back-btn" aria-label="Back to Plans">&larr;</a>
+      <div>
+        <h1>Choose Your Membership</h1>
+        <p>Select your plan, start date &amp; complete payment online</p>
+      </div>
+    </header>
+
+    <main class="checkout-grid">
+      <!-- Left: Plan, Duration & Member Details -->
+      <section class="checkout-left">
+        <!-- Step 1: Plan Selection -->
+        <div class="co-card">
+          <div class="co-card-head">
+            <h2>1. Select Plan</h2>
+            <span class="co-pill">Step 1 of 3</span>
+          </div>
+
+          <div class="mem-plan-grid">
+            <label class="mem-plan-option active">
+              <input type="radio" name="planType" value="flex" checked />
+              <div>
+                <strong>Flex Meal</strong>
+                <small>Wraps + Bowls</small>
+                <span class="mem-plan-price">From ₹125 / meal</span>
+              </div>
+            </label>
+
+            <label class="mem-plan-option">
+              <input type="radio" name="planType" value="complete" />
+              <div>
+                <strong>Complete Hot &amp; Cold</strong>
+                <small>Wraps + Bowls + Shakes + Smoothies</small>
+                <span class="mem-plan-price">From ₹169 / meal</span>
+              </div>
+            </label>
+
+            <label class="mem-plan-option">
+              <input type="radio" name="planType" value="performance" />
+              <div>
+                <strong>Performance Plan</strong>
+                <small>2 Meals / Day • Custom Macros</small>
+                <span class="mem-plan-price">From ₹169 / meal</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Step 2: Meals/Day, Duration & Schedule -->
+        <div class="co-card">
+          <div class="co-card-head">
+            <h2>2. Meals, Duration &amp; Delivery</h2>
+            <span class="co-pill">Step 2 of 3</span>
+          </div>
+
+          <div class="mem-duration-row" id="meals-row" style="margin-bottom: 0.75rem;">
+            <button type="button" class="mem-dur-btn active" data-meals="1">1 Meal / Day</button>
+            <button type="button" class="mem-dur-btn" data-meals="2">2 Meals / Day</button>
+          </div>
+
+          <div class="mem-duration-row" id="duration-row">
+            <button type="button" class="mem-dur-btn active" data-months="1">1 Month</button>
+            <button type="button" class="mem-dur-btn" data-months="3">3 Months</button>
+            <button type="button" class="mem-dur-btn" data-months="6">6 Months</button>
+            <button type="button" class="mem-dur-btn" data-months="12">1 Year</button>
+          </div>
+
+          <form id="mem-form" class="co-form" style="margin-top: 1rem;">
+            <div class="co-row-2">
+              <div class="co-field">
+                <label for="mem-name">Full Name</label>
+                <input id="mem-name" type="text" placeholder="Your name" required />
+              </div>
+              <div class="co-field">
+                <label for="mem-phone">Mobile Number</label>
+                <input id="mem-phone" type="tel" placeholder="10-digit number" required />
+              </div>
+            </div>
+
+            <div class="co-row-2">
+              <div class="co-field">
+                <label for="mem-start">Start Date</label>
+                <input id="mem-start" type="date" required />
+              </div>
+              <div class="co-field">
+                <label for="mem-slot">Preferred Slot</label>
+                <select id="mem-slot" required>
+                  <option value="Morning (8 AM – 10 AM)">Morning (8 AM – 10 AM)</option>
+                  <option value="Lunch (12 PM – 2 PM)">Lunch (12 PM – 2 PM)</option>
+                  <option value="Evening (6 PM – 8 PM)">Evening (6 PM – 8 PM)</option>
+                  <option value="Split (Lunch + Dinner)">Split (Lunch + Dinner)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="co-field">
+              <label for="mem-address">Delivery Address</label>
+              <textarea id="mem-address" rows="2" placeholder="Flat / Building, Area, Landmark" required></textarea>
+            </div>
+          </form>
+        </div>
+
+        <!-- Step 3: Payment Method -->
+        <div class="co-card">
+          <div class="co-card-head">
+            <h2>3. Online Payment</h2>
+            <span class="co-pill">Step 3 of 3</span>
+          </div>
+
+          <div class="co-pay-options">
+            <label class="co-pay-option active">
+              <input type="radio" name="memPay" value="UPI (GPay / PhonePe / Paytm)" checked />
+              <div>
+                <strong>UPI (GPay, PhonePe, Paytm)</strong>
+                <small>Instant confirmation • Powered by Razorpay</small>
+              </div>
+            </label>
+
+            <label class="co-pay-option">
+              <input type="radio" name="memPay" value="Card / NetBanking" />
+              <div>
+                <strong>Credit / Debit Card / NetBanking</strong>
+                <small>Visa, Mastercard, RuPay</small>
+              </div>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Membership Summary -->
+      <aside class="checkout-right">
+        <div class="co-card co-summary-card">
+          <div class="co-card-head">
+            <h2>Plan Summary</h2>
+            <span id="sum-meals-pill" class="co-pill">30 Meals</span>
+          </div>
+
+          <div class="mem-summary-details">
+            <div class="co-bill-row">
+              <span>Selected Plan</span>
+              <strong id="sum-plan">Flex Meal</strong>
+            </div>
+            <div class="co-bill-row">
+              <span>Frequency</span>
+              <strong id="sum-freq">1 Meal / Day</strong>
+            </div>
+            <div class="co-bill-row">
+              <span>Duration</span>
+              <strong id="sum-duration">1 Month</strong>
+            </div>
+            <div class="co-bill-row">
+              <span>Delivery</span>
+              <span>FREE</span>
+            </div>
+          </div>
+
+          <div class="co-promo-row" style="margin-top: 0.75rem;">
+            <input id="mem-promo-input" type="text" placeholder="Enter promo code" />
+            <button id="mem-promo-btn" type="button">Apply</button>
+          </div>
+          <p id="mem-promo-msg" class="co-promo-msg"></p>
+          <div id="mem-available-coupons" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;"></div>
+
+          <div class="co-bill">
+            <div class="co-bill-row">
+              <span>Original Price</span>
+              <span id="sum-price">₹4,999</span>
+            </div>
+            <div class="co-bill-row co-discount-row" id="sum-discount-row" style="display: none;">
+              <span id="sum-discount-label">Promo Discount</span>
+              <span id="sum-discount">-₹0</span>
+            </div>
+            <div class="co-bill-row co-total-row">
+              <strong>Total Payable</strong>
+              <strong id="sum-total">₹4,999</strong>
+            </div>
+          </div>
+
+          <button id="mem-pay-btn" class="co-place-btn" type="button">
+            Pay &amp; Activate Membership &rarr;
+          </button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Membership Activated Modal -->
+  <div id="mem-success-overlay" class="app-popup-overlay" style="display: none;">
+    <div class="app-popup-card">
+      <div class="co-success-icon">&#10003;</div>
+      <h2>Membership Activated!</h2>
+      <p id="mem-success-text"></p>
+      <button id="mem-success-done" class="app-popup-download-btn" type="button">
+        Go to My Account
+      </button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script>
+    // Exact pricing synced with membership.html
+    const PRICING = {
+      flex: {
+        name: "Flex Meal",
+        1: {
+          1:  { orig: 4999,  disc: 500,   days: 30,  meals: 30 },
+          3:  { orig: 14499, disc: 1500,  days: 90,  meals: 90 },
+          6:  { orig: 27499, disc: 2500,  days: 180, meals: 180 },
+          12: { orig: 50999, disc: 5000,  days: 365, meals: 360 }
+        },
+        2: {
+          1:  { orig: 9499,  disc: 1000,  days: 30,  meals: 60 },
+          3:  { orig: 27499, disc: 2500,  days: 90,  meals: 180 },
+          6:  { orig: 51999, disc: 5000,  days: 180, meals: 360 },
+          12: { orig: 99999, disc: 10000, days: 365, meals: 720 }
+        }
+      },
+      complete: {
+        name: "Complete Hot & Cold",
+        1: {
+          1:  { orig: 6999,   disc: 700,   days: 30,  meals: 30 },
+          3:  { orig: 20499,  disc: 2000,  days: 90,  meals: 90 },
+          6:  { orig: 39999,  disc: 4000,  days: 180, meals: 180 },
+          12: { orig: 74999,  disc: 7500,  days: 365, meals: 360 }
+        },
+        2: {
+          1:  { orig: 12999,  disc: 1300,  days: 30,  meals: 60 },
+          3:  { orig: 37499,  disc: 3500,  days: 90,  meals: 180 },
+          6:  { orig: 71999,  disc: 7000,  days: 180, meals: 360 },
+          12: { orig: 134999, disc: 13500, days: 365, meals: 720 }
+        }
+      },
+      performance: {
+        name: "Performance Plan",
+        2: {
+          1:  { orig: 12999,  disc: 1300,  days: 30,  meals: 60 },
+          3:  { orig: 37499,  disc: 3500,  days: 90,  meals: 180 },
+          6:  { orig: 71999,  disc: 7000,  days: 180, meals: 360 },
+          12: { orig: 134999, disc: 13500, days: 365, meals: 720 }
+        }
+      }
+    };
+
+    const planInputs = document.querySelectorAll('input[name="planType"]');
+    const mealBtns = document.querySelectorAll("#meals-row .mem-dur-btn");
+    const durBtns = document.querySelectorAll("#duration-row .mem-dur-btn");
+    const sumPlan = document.getElementById("sum-plan");
+    const sumFreq = document.getElementById("sum-freq");
+    const sumDuration = document.getElementById("sum-duration");
+    const sumMealsPill = document.getElementById("sum-meals-pill");
+    const sumPrice = document.getElementById("sum-price");
+    const sumDiscountRow = document.getElementById("sum-discount-row");
+    const sumDiscountLabel = document.getElementById("sum-discount-label");
+    const sumDiscount = document.getElementById("sum-discount");
+    const sumTotal = document.getElementById("sum-total");
+    const payBtn = document.getElementById("mem-pay-btn");
+    const promoInput = document.getElementById("mem-promo-input");
+    const promoBtn = document.getElementById("mem-promo-btn");
+    const promoMsg = document.getElementById("mem-promo-msg");
+    const availableCouponsEl = document.getElementById("mem-available-coupons");
+    const successOverlay = document.getElementById("mem-success-overlay");
+    const successText = document.getElementById("mem-success-text");
+    const successDone = document.getElementById("mem-success-done");
+
+    let selectedPlanKey = "flex";
+    let mealsPerDay = 1;
+    let selectedMonths = 1;
+    let appliedCoupon = null;
+    let finalPayable = 4999;
+
+    // Pre-fill user info & saved default address from login session
+    const user = JSON.parse(localStorage.getItem("blendoryUser") || "null");
+    if (user && !user.guest) {
+      document.getElementById("mem-name").value = user.name || "";
+      if (user.contact && !user.contact.includes("@")) {
+        document.getElementById("mem-phone").value = user.contact;
+      }
+      const savedAddr = user.defaultAddress || localStorage.getItem("blendoryDefaultAddress") || "";
+      if (savedAddr) {
+        document.getElementById("mem-address").value = savedAddr;
+      }
+    }
+
+    // Default start date to tomorrow
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    document.getElementById("mem-start").value = tomorrow.toISOString().split("T")[0];
+
+    function updateSummary() {
+      const planInfo = PRICING[selectedPlanKey];
+
+      // Performance Plan is 2 Meals/Day only
+      const oneMealBtn = document.querySelector('#meals-row .mem-dur-btn[data-meals="1"]');
+      const twoMealBtn = document.querySelector('#meals-row .mem-dur-btn[data-meals="2"]');
+      if (selectedPlanKey === "performance") {
+        mealsPerDay = 2;
+        oneMealBtn.disabled = true;
+        oneMealBtn.style.opacity = "0.4";
+        oneMealBtn.classList.remove("active");
+        twoMealBtn.classList.add("active");
+      } else {
+        oneMealBtn.disabled = false;
+        oneMealBtn.style.opacity = "1";
+      }
+
+      const tier = planInfo[mealsPerDay][selectedMonths];
+      let discount = 0;
+
+      if (appliedCoupon) {
+        if (appliedCoupon.min_order && tier.orig < appliedCoupon.min_order) {
+          promoMsg.textContent = `Minimum plan value of ₹${appliedCoupon.min_order} required for ${appliedCoupon.code}.`;
+          promoMsg.className = "co-promo-msg err";
+          appliedCoupon = null;
+        } else if (appliedCoupon.discount_type === "percent") {
+          discount = Math.round((tier.orig * Number(appliedCoupon.discount_value)) / 100);
+        } else {
+          discount = Number(appliedCoupon.discount_value);
+        }
+        discount = Math.min(discount, tier.orig);
+      }
+
+      finalPayable = Math.max(0, tier.orig - discount);
+
+      const durLabel = selectedMonths === 1 ? "1 Month" : selectedMonths === 12 ? "1 Year" : `${selectedMonths} Months`;
+      const freqLabel = `${mealsPerDay} Meal${mealsPerDay === 2 ? "s" : ""} / Day`;
+
+      sumPlan.textContent = planInfo.name;
+      sumFreq.textContent = freqLabel;
+      sumDuration.textContent = durLabel;
+      sumMealsPill.textContent = `${tier.meals} Meals`;
+      sumPrice.textContent = `₹${tier.orig.toLocaleString("en-IN")}`;
+
+      if (discount > 0 && appliedCoupon) {
+        sumDiscountRow.style.display = "flex";
+        sumDiscountLabel.textContent = `${appliedCoupon.code} Discount`;
+        sumDiscount.textContent = `-₹${discount.toLocaleString("en-IN")}`;
+        promoMsg.textContent = `${appliedCoupon.code} applied! You saved ₹${discount.toLocaleString("en-IN")}.`;
+        promoMsg.className = "co-promo-msg ok";
+      } else {
+        sumDiscountRow.style.display = "none";
+      }
+
+      sumTotal.textContent = `₹${finalPayable.toLocaleString("en-IN")}`;
+      payBtn.textContent = `Pay ₹${finalPayable.toLocaleString("en-IN")} & Activate →`;
+    }
+
+    async function loadAvailableMembershipCoupons() {
+      if (!availableCouponsEl) return;
+      const { data, error } = await supabaseClient
+        .from("coupons")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error || !data) return;
+
+      const eligible = data.filter(c => {
+        const scope = (c.applies_to || "all").toLowerCase();
+        return scope === "all" || scope === "membership";
+      });
+
+      if (!eligible.length) {
+        availableCouponsEl.innerHTML = "";
+        return;
+      }
+
+      availableCouponsEl.innerHTML = `
+        <div style="width:100%; font-size:0.78rem; font-weight:600; opacity:0.7; margin-bottom:2px;">
+          Available coupons:
+        </div>
+        ${eligible.map(c => {
+          const offLabel = c.discount_type === "percent" ? `${c.discount_value}% OFF` : `₹${c.discount_value} OFF`;
+          const minLabel = c.min_order > 0 ? ` • Min ₹${c.min_order}` : "";
+          return `
+            <button type="button" onclick="applyCouponChip('${c.code}')"
+              style="padding:5px 10px; border-radius:999px; border:1px dashed #1B3B2B; background:#e6f4ea; color:#1B3B2B; font-size:0.78rem; font-weight:700; cursor:pointer;">
+              ${c.code} (${offLabel}${minLabel})
+            </button>
+          `;
+        }).join("")}
+      `;
+    }
+
+    function applyCouponChip(code) {
+      promoInput.value = code;
+      promoBtn.click();
+    }
+
+    planInputs.forEach((input) => {
+      input.addEventListener("change", () => {
+        document.querySelectorAll(".mem-plan-option").forEach((lbl) => lbl.classList.remove("active"));
+        input.closest(".mem-plan-option").classList.add("active");
+        selectedPlanKey = input.value;
+        updateSummary();
+      });
+    });
+
+    mealBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (btn.disabled) return;
+        mealBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        mealsPerDay = Number(btn.dataset.meals);
+        updateSummary();
+      });
+    });
+
+    durBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        durBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedMonths = Number(btn.dataset.months);
+        updateSummary();
+      });
+    });
+
+    document.querySelectorAll('input[name="memPay"]').forEach((radio) => {
+      radio.addEventListener("change", () => {
+        document.querySelectorAll(".co-pay-option").forEach((lbl) => lbl.classList.remove("active"));
+        radio.closest(".co-pay-option").classList.add("active");
+      });
+    });
+
+    promoBtn.addEventListener("click", async () => {
+      const code = promoInput.value.trim().toUpperCase();
+      if (!code) return;
+
+      promoMsg.textContent = "Checking coupon...";
+      promoMsg.className = "co-promo-msg";
+
+      // 1. Fetch coupon from Supabase
+      const { data: coupon, error } = await supabaseClient
+        .from("coupons")
+        .select("*")
+        .eq("code", code)
+        .maybeSingle();
+
+      if (error || !coupon) {
+        appliedCoupon = null;
+        promoMsg.textContent = "Invalid or expired coupon code.";
+        promoMsg.className = "co-promo-msg err";
+        updateSummary();
+        return;
+      }
+
+      // 2. Check scope (must be 'all' or 'membership')
+      const scope = (coupon.applies_to || "all").toLowerCase();
+      if (scope === "orders") {
+        appliedCoupon = null;
+        promoMsg.textContent = `${code} is only valid on regular food orders.`;
+        promoMsg.className = "co-promo-msg err";
+        updateSummary();
+        return;
+      }
+
+      // 3. Check minimum plan value
+      const tier = PRICING[selectedPlanKey][mealsPerDay][selectedMonths];
+      if (coupon.min_order && tier.orig < coupon.min_order) {
+        appliedCoupon = null;
+        promoMsg.textContent = `Minimum plan value of ₹${coupon.min_order} required for ${code}.`;
+        promoMsg.className = "co-promo-msg err";
+        updateSummary();
+        return;
+      }
+
+      // 4. If one-time use per customer, check past memberships
+      if (coupon.one_time_per_user && user?.id) {
+        const { data: usedPlans } = await supabaseClient
+          .from("memberships")
+          .select("id")
+          .eq("user_id", user.id)
+          .eq("promo_code", code)
+          .limit(1);
+
+        if (usedPlans && usedPlans.length > 0) {
+          appliedCoupon = null;
+          promoMsg.textContent = `You have already used ${code}.`;
+          promoMsg.className = "co-promo-msg err";
+          updateSummary();
+          return;
+        }
+      }
+
+      appliedCoupon = coupon;
+      updateSummary();
+    });
+
+    payBtn.addEventListener("click", async () => {
+  const form = document.getElementById("mem-form");
+  if (!form.reportValidity()) return;
+
+  if (!user || !user.id) {
+    alert("Please sign in first to activate a membership plan.");
+    window.location.href = "login.html";
+    return;
+  }
+
+  const planInfo = PRICING[selectedPlanKey];
+  const tier = planInfo[mealsPerDay][selectedMonths];
+  const durLabel = selectedMonths === 1 ? "1 Month" : selectedMonths === 12 ? "1 Year" : `${selectedMonths} Months`;
+  const fullPlanName = `${planInfo.name} (${mealsPerDay} Meal${mealsPerDay === 2 ? "s" : ""}/Day • ${durLabel})`;
+
+  const name = document.getElementById("mem-name").value.trim();
+  const phone = document.getElementById("mem-phone").value.trim();
+  const startStr = document.getElementById("mem-start").value;
+  const slot = document.getElementById("mem-slot").value;
+
+  const startDate = new Date(startStr);
+  const renewDate = new Date(startDate);
+  renewDate.setDate(startDate.getDate() + tier.days);
+
+  const membershipId = crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
+
+  payBtn.disabled = true;
+  payBtn.textContent = "Opening Razorpay...";
+
+  try {
+    const res = await fetch("/api/create-razorpay-order", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        orderId: membershipId,
+        amountRupees: finalPayable,
+        customerEmail: user.contact || "",
+        notes: { kind: "membership", plan: fullPlanName }
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Could not create Razorpay order");
+
+    const rzp = new Razorpay({
+      key: data.keyId,
+      amount: data.amount,
+      currency: data.currency,
+      name: "Blendory",
+      description: fullPlanName,
+      order_id: data.razorpayOrderId,
+      prefill: { name, email: user.contact || "", contact: phone },
+      theme: { color: "#1B3B2B" },
+      handler: async function (response) {
+        const verifyRes = await fetch("/api/verify-payment", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            orderId: membershipId,
+            razorpay_order_id: response.razorpay_order_id,
+            razorpay_payment_id: response.razorpay_payment_id,
+            razorpay_signature: response.razorpay_signature
+          })
+        });
+        const verifyData = await verifyRes.json();
+        if (!verifyRes.ok || !verifyData.verified) {
+          alert("Payment verification failed: " + (verifyData.error || "Unknown error"));
+          return;
+        }
+
+        const { error } = await supabaseClient.from("memberships").insert([{
+          id: membershipId,
+          user_id: user.id,
+          plan_name: fullPlanName,
+          total_meals: tier.meals,
+          meals_left: tier.meals,
+          start_date: startStr,
+          renew_date: renewDate.toISOString().split("T")[0],
+          status: "active",
+          promo_code: appliedCoupon ? appliedCoupon.code : null
+        }]);
+
+        if (error) {
+          alert("Payment received (" + response.razorpay_payment_id + "), but failed to save membership: " + error.message);
+          return;
+        }
+
+        successText.textContent = `Welcome, ${name}! Your ${fullPlanName} starts ${startStr} at ${slot}. Payment ID: ${response.razorpay_payment_id}`;
+        successOverlay.style.display = "flex";
+      },
+      modal: {
+        ondismiss: () => {
+          payBtn.disabled = false;
+          updateSummary();
+        }
+      }
+    });
+    rzp.open();
+  } catch (err) {
+    payBtn.disabled = false;
+    updateSummary();
+    alert(err.message || "Payment failed to start.");
+  }
+});
+
+    successDone.addEventListener("click", () => {
+      window.location.href = "account.html";
+    });
+
+    updateSummary();
+    loadAvailableMembershipCoupons();
+  </script>
+</body>
+</html>

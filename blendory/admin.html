@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard — Blendory</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .adm-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .adm-stat { background: #fff; border-radius: 16px; padding: 18px; box-shadow: 0 2px 10px rgba(0,0,0,0.04); }
+    .adm-stat small { opacity: 0.7; display: block; margin-bottom: 6px; }
+    .adm-stat strong { font-size: 1.5rem; color: #1B3B2B; }
+    .adm-tabs { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+    .adm-tab { padding: 10px 18px; border-radius: 99px; border: 1px solid #d5ddd8; background: #fff; cursor: pointer; font-weight: 600; }
+    .adm-tab.active { background: #1B3B2B; color: #fff; border-color: #1B3B2B; }
+    .adm-card { background: #fff; border-radius: 16px; padding: 16px 18px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+    .adm-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .adm-select { padding: 8px 12px; border-radius: 10px; border: 1px solid #cfd8d2; font-weight: 600; background: #f5f7f5; color: #1B3B2B; }
+    .adm-paid-btn { padding: 8px 12px; border-radius: 10px; border: 1px solid #137333; background: #e6f4ea; color: #137333; font-weight: 600; cursor: pointer; }
+    .adm-paid-btn:hover { background: #d2ebd9; }
+    .adm-meal-btn { padding: 6px 12px; border-radius: 10px; border: 1px solid #cfd8d2; background: #f5f7f5; color: #1B3B2B; font-weight: 700; cursor: pointer; font-size: 0.9rem; }
+    .adm-meal-btn:hover:not(:disabled) { background: #e2ebe5; }
+    .adm-meal-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .adm-input { padding:10px 12px; border:1px solid #d7e0da; border-radius:10px; font-size:0.9rem; width:100%; box-sizing:border-box; }
+
+    /* Login Gate */
+    #login-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: #f4f7f5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 390px;
+      background: #fff;
+      padding: 28px 24px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(27, 59, 43, 0.12);
+    }
+    .login-card h2 { margin: 0 0 6px; color: #1B3B2B; font-size: 1.5rem; }
+    .login-subtitle { margin: 0 0 20px; font-size: 0.9rem; opacity: 0.7; }
+    .login-label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: #1B3B2B; }
+    .login-btn {
+      width: 100%;
+      margin-top: 10px;
+      padding: 12px;
+      border: none;
+      border-radius: 99px;
+      background: #1B3B2B;
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .login-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .google-login-btn {
+      width: 100%;
+      margin-top: 10px;
+      padding: 11px;
+      border-radius: 99px;
+      border: 1px solid #cfd8d2;
+      background: #fff;
+      color: #1B3B2B;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .login-divider {
+      text-align: center;
+      margin: 14px 0 4px;
+      font-size: 0.8rem;
+      opacity: 0.55;
+    }
+    .login-error {
+      margin: 12px 0 0;
+      font-size: 0.85rem;
+      color: #d93025;
+      font-weight: 500;
+    }
+    .adm-logout-btn {
+      padding: 7px 14px;
+      border-radius: 99px;
+      border: 1px solid #d5ddd8;
+      background: #fff;
+      color: #1B3B2B;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="checkout-body">
+  <!-- Login Gate (Shown when logged out) -->
+  <div id="login-gate">
+    <div class="login-card">
+      <h2>Blendory Admin</h2>
+      <p class="login-subtitle">Sign in to manage orders, menu &amp; delivery fees</p>
+
+      <form id="admin-login-form">
+        <div style="margin-bottom: 12px;">
+          <label class="login-label" for="admin-email">Email</label>
+          <input type="email" id="admin-email" class="adm-input" placeholder="you@example.com" required autocomplete="email" />
+        </div>
+
+        <div style="margin-bottom: 6px;">
+          <label class="login-label" for="admin-password">Password</label>
+          <input type="password" id="admin-password" class="adm-input" placeholder="Enter password" required autocomplete="current-password" />
+        </div>
+
+        <button type="submit" id="login-btn" class="login-btn">Sign In</button>
+      </form>
+
+      <div class="login-divider">OR</div>
+      <button type="button" id="google-login-btn" class="google-login-btn">Continue with Google</button>
+      <p id="login-error" class="login-error" hidden></p>
+    </div>
+  </div>
+
+  <!-- Admin Dashboard (Hidden until authenticated) -->
+  <div class="checkout-shell" id="admin-dashboard" style="display:none;">
+    <header class="checkout-header" style="justify-content: space-between; align-items: center;">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <a href="index.html" class="checkout-back-btn" aria-label="Back to Home">&larr;</a>
+        <div>
+          <h1>Blendory Admin</h1>
+          <p>Live orders &amp; membership management</p>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <small id="admin-user-label" style="opacity:0.75;"></small>
+        <button type="button" id="logout-btn" class="adm-logout-btn">Log Out</button>
+      </div>
+    </header>
+
+    <main style="max-width: 960px; margin: 0 auto;">
+      <!-- Stats -->
+      <div class="adm-stats">
+        <div class="adm-stat"><small>Total Orders</small><strong id="stat-orders">0</strong></div>
+        <div class="adm-stat"><small>Order Revenue</small><strong id="stat-rev">₹0</strong></div>
+        <div class="adm-stat"><small>Active Memberships</small><strong id="stat-mem">0</strong></div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="adm-tabs">
+        <button class="adm-tab active" id="tab-orders" type="button">Live Orders</button>
+        <button class="adm-tab" id="tab-memberships" type="button">Memberships</button>
+        <button class="adm-tab" onclick="switchAdminTab('products')">Menu Items</button>
+        <button class="adm-tab" onclick="switchAdminTab('coupons')">Coupons</button>
+        <button class="adm-tab" onclick="switchAdminTab('slabs')">Delivery Fees</button>
+        <button class="adm-tab" id="refresh-btn" type="button" style="margin-left:auto;">↻ Refresh</button>
+      </div>
+
+      <div id="adm-orders-wrap">Loading orders...</div>
+      <div id="adm-mem-wrap" style="display:none;">Loading memberships...</div>
+
+      <!-- 1. MENU ITEMS / PRODUCTS TAB -->
+      <section id="tab-products" class="admin-tab" style="display:none;">
+        <div class="rdr-card" style="margin-bottom:16px;">
+          <h3 style="margin:0 0 12px;">Add New Menu Item</h3>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <input id="p-name" placeholder="Item Name (e.g. Vegan Green Bowl)" class="adm-input" />
+            <select id="p-cat" class="adm-input">
+              <option value="Fuel Bowls">Fuel Bowls</option>
+              <option value="Smoothie Bowls">Smoothie Bowls</option>
+              <option value="Shakes">Shakes</option>
+              <option value="Wraps">Wraps</option>
+              <option value="Combo Meals">Combo Meals</option>
+            </select>
+            <input id="p-price" type="number" placeholder="Price (₹)" class="adm-input" />
+            <input id="p-img-file" type="file" accept="image/*" class="adm-input" />
+            <input id="p-cal" type="number" placeholder="Calories (kcal)" class="adm-input" />
+            <input id="p-pro" type="number" placeholder="Protein (g)" class="adm-input" />
+            <input id="p-carb" type="number" placeholder="Carbs (g)" class="adm-input" />
+            <input id="p-fat" type="number" placeholder="Fats (g)" class="adm-input" />
+          </div>
+          <textarea id="p-desc" placeholder="Short attractive description..." class="adm-input" style="width:100%; margin-top:10px;" rows="2"></textarea>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
+            <label><input type="checkbox" id="p-veg" checked /> Pure Veg</label>
+            <button class="primary-pill-btn" onclick="addProduct()">+ Save Menu Item</button>
+          </div>
+        </div>
+        <div id="admin-products-list">Loading products...</div>
+      </section>
+
+      <!-- 2. COUPONS TAB -->
+      <section id="tab-coupons" class="admin-tab" style="display:none;">
+        <div class="rdr-card" style="margin-bottom:16px;">
+          <h3 style="margin:0 0 12px;">Create Offer / Coupon</h3>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <input id="c-code" placeholder="Code (e.g. FIRSTBLEND)" class="adm-input" style="text-transform:uppercase;" />
+            <select id="c-type" class="adm-input">
+              <option value="percent">Percentage (%)</option>
+              <option value="flat">Flat (₹)</option>
+            </select>
+            <input id="c-val" type="number" placeholder="Discount Value" class="adm-input" />
+            <input id="c-min" type="number" placeholder="Min Order (₹)" class="adm-input" value="0" />
+            <select id="c-scope" class="adm-input" style="grid-column: 1 / -1;">
+              <option value="all">Applies To: All (Orders + Memberships)</option>
+              <option value="orders">Applies To: Orders Only</option>
+              <option value="membership">Applies To: Membership Plans Only</option>
+            </select>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
+            <label><input type="checkbox" id="c-once" /> One-time use per customer</label>
+            <button class="primary-pill-btn" onclick="addCoupon()">+ Save Coupon</button>
+          </div>
+        </div>
+        <div id="admin-coupons-list">Loading coupons...</div>
+      </section>
+
+      <!-- 3. DELIVERY FEE SLABS (DISTANCE-BASED) TAB -->
+      <section id="tab-slabs" class="admin-tab" style="display:none;">
+        <div class="rdr-card" style="margin-bottom:16px;">
+          <h3 style="margin:0 0 12px;">Add Distance Delivery Fee Slab</h3>
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
+            <input id="s-km" type="number" step="0.5" placeholder="Max Distance (km, e.g. 3)" class="adm-input" />
+            <input id="s-fee" type="number" placeholder="Delivery Fee (₹, e.g. 20)" class="adm-input" />
+            <input id="s-free" type="number" placeholder="Free Above Order (₹)" class="adm-input" value="499" />
+          </div>
+          <div style="text-align:right; margin-top:10px;">
+            <button class="primary-pill-btn" onclick="addSlab()">+ Add Fee Slab</button>
+          </div>
+        </div>
+        <div id="admin-slabs-list">Loading delivery fee slabs...</div>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script>
+    const loginGate = document.getElementById("login-gate");
+    const adminDashboard = document.getElementById("admin-dashboard");
+    const loginForm = document.getElementById("admin-login-form");
+    const loginBtn = document.getElementById("login-btn");
+    const googleLoginBtn = document.getElementById("google-login-btn");
+    const loginError = document.getElementById("login-error");
+    const logoutBtn = document.getElementById("logout-btn");
+    const userLabel = document.getElementById("admin-user-label");
+
+    const ordersWrap = document.getElementById("adm-orders-wrap");
+    const memWrap = document.getElementById("adm-mem-wrap");
+
+    let realtimeChannel = null;
+    let pollInterval = null;
+    let dashboardStarted = false;
+
+    async function startDashboard(session) {
+  const { data: isAdmin, error } = await supabaseClient.rpc("is_admin");
+  if (error || !isAdmin) {
+    await supabaseClient.auth.signOut();
+    showLogin();
+    loginError.textContent = "This account is not authorized for Blendory Admin.";
+    loginError.hidden = false;
+    return;
+  }
+
+  loginGate.style.display = "none";
+  adminDashboard.style.display = "block";
+  userLabel.textContent = session.user.email || "";
+  // ...leave the rest of your existing function exactly as it is
+
+      if (dashboardStarted) return;
+      dashboardStarted = true;
+
+      loadOrders();
+      loadMemberships();
+
+      // Auto-refresh Admin whenever any order or membership is created or updated
+      realtimeChannel = supabaseClient
+        .channel("admin-orders-live")
+        .on("postgres_changes", { event: "*", schema: "public", table: "orders" }, () => {
+          loadOrders();
+        })
+        .on("postgres_changes", { event: "*", schema: "public", table: "memberships" }, () => {
+          loadMemberships();
+        })
+        .subscribe();
+
+      // Backup auto-sync every 5 seconds in case the WebSocket pauses
+      pollInterval = setInterval(() => {
+        if (document.visibilityState === "visible") {
+          loadOrders();
+        }
+      }, 5000);
+    }
+
+    function showLogin() {
+      dashboardStarted = false;
+      if (realtimeChannel) {
+        supabaseClient.removeChannel(realtimeChannel);
+        realtimeChannel = null;
+      }
+      if (pollInterval) {
+        clearInterval(pollInterval);
+        pollInterval = null;
+      }
+      adminDashboard.style.display = "none";
+      loginGate.style.display = "flex";
+      userLabel.textContent = "";
+    }
+
+    async function initAdminAuth() {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (session) {
+        startDashboard(session);
+      } else {
+        showLogin();
+      }
+    }
+
+    supabaseClient.auth.onAuthStateChange((_event, session) => {
+      if (session) {
+        startDashboard(session);
+      } else {
+        showLogin();
+      }
+    });
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      loginError.hidden = true;
+      loginBtn.disabled = true;
+      loginBtn.textContent = "Signing in...";
+
+      const email = document.getElementById("admin-email").value.trim();
+      const password = document.getElementById("admin-password").value;
+
+      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+
+      loginBtn.disabled = false;
+      loginBtn.textContent = "Sign In";
+
+      if (error) {
+        loginError.textContent = error.message;
+        loginError.hidden = false;
+        return;
+      }
+
+      loginForm.reset();
+      startDashboard(data.session);
+    });
+
+    googleLoginBtn.addEventListener("click", async () => {
+      loginError.hidden = true;
+      const { error } = await supabaseClient.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: window.location.href }
+      });
+      if (error) {
+        loginError.textContent = error.message;
+        loginError.hidden = false;
+      }
+    });
+
+    logoutBtn.addEventListener("click", async () => {
+      await supabaseClient.auth.signOut();
+      showLogin();
+    });
+
+    async function loadOrders() {
+      const { data: orders, error } = await supabaseClient
+        .from("orders")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        ordersWrap.innerHTML = `<div class="adm-card">Error: ${error.message}</div>`;
+        return;
+      }
+
+      document.getElementById("stat-orders").textContent = orders.length;
+      const rev = orders.reduce((sum, o) => sum + Number(o.total_amount || 0), 0);
+      document.getElementById("stat-rev").textContent = `₹${rev.toLocaleString("en-IN")}`;
+
+      if (!orders.length) {
+        ordersWrap.innerHTML = `<div class="adm-card">No orders yet.</div>`;
+        return;
+      }
+
+      ordersWrap.innerHTML = orders.map((o) => {
+        const shortId = `#BLD-${o.id.slice(0, 6).toUpperCase()}`;
+        const itemsText = (o.items || []).map(i => `${i.qty}× ${i.name}`).join(", ");
+        const timeStr = new Date(o.created_at).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+
+        // Separate Payment badge
+        const payLabel = o.status === "paid" ? "Paid" : "COD Pending";
+        const payBg = o.status === "paid" ? "#e6f4ea" : "#fff4e5";
+        const payColor = o.status === "paid" ? "#137333" : "#b06000";
+
+        // Separate Delivery Progress
+        const progress = o.delivery_status || "confirmed";
+
+        return `
+          <div class="adm-card">
+            <div class="adm-row">
+              <div>
+                <strong>${shortId}</strong>
+                <span style="display:inline-block; margin-left:8px; padding:3px 10px; border-radius:99px; font-size:0.78rem; font-weight:700; background:${payBg}; color:${payColor};">
+                  ${payLabel}
+                </span>
+                <span style="opacity:0.65; font-size:0.85rem; margin-left:6px;">• ${timeStr}</span>
+                <p style="margin:6px 0 4px; font-size:0.95rem;">${itemsText || "Blendory Order"}</p>
+                <strong>₹${o.total_amount}</strong>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px;">
+                ${o.status !== "paid" ? `
+                  <button type="button" class="adm-paid-btn" onclick="markOrderPaid('${o.id}')">
+                    Mark Paid
+                  </button>
+                ` : ""}
+                <select class="adm-select" onchange="updateOrderStatus('${o.id}', this.value)">
+                  <option value="confirmed" ${progress === "confirmed" ? "selected" : ""}>Confirmed</option>
+                  <option value="preparing" ${progress === "preparing" ? "selected" : ""}>Preparing</option>
+                  <option value="out_for_delivery" ${progress === "out_for_delivery" ? "selected" : ""}>Out for Delivery</option>
+                  <option value="delivered" ${progress === "delivered" ? "selected" : ""}>Delivered</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function updateOrderStatus(id, delivery_status) {
+      const { error } = await supabaseClient
+        .from("orders")
+        .update({ delivery_status })
+        .eq("id", id);
+      if (error) alert("Failed to update status: " + error.message);
+    }
+
+    async function markOrderPaid(id) {
+      if (!confirm("Confirm cash payment received for this order?")) return;
+      const { error } = await supabaseClient
+        .from("orders")
+        .update({ status: "paid" })
+        .eq("id", id);
+      if (error) {
+        alert("Failed to update payment status: " + error.message);
+        return;
+      }
+      loadOrders();
+    }
+
+    async function loadMemberships() {
+      const { data: plans, error } = await supabaseClient
+        .from("memberships")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        memWrap.innerHTML = `<div class="adm-card">Error: ${error.message}</div>`;
+        return;
+      }
+
+      const activeCount = plans.filter(p => p.status === "active").length;
+      document.getElementById("stat-mem").textContent = activeCount;
+
+      if (!plans.length) {
+        memWrap.innerHTML = `<div class="adm-card">No memberships yet.</div>`;
+        return;
+      }
+
+      memWrap.innerHTML = plans.map((p) => {
+        const mealsLeft = Number(p.meals_left || 0);
+        const totalMeals = Number(p.total_meals || 0);
+
+        return `
+          <div class="adm-card">
+            <div class="adm-row">
+              <div>
+                <strong>${p.plan_name}</strong>
+                <p style="margin:6px 0 4px; font-size:0.9rem; opacity:0.8;">
+                  ${mealsLeft} / ${totalMeals} meals left • Renews ${p.renew_date}
+                </p>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <div style="display:flex; align-items:center; gap:4px; background:#f5f7f5; padding:4px; border-radius:12px; border:1px solid #d5ddd8;">
+                  <button type="button" class="adm-meal-btn" ${mealsLeft <= 0 ? "disabled" : ""} onclick="updateMealsLeft('${p.id}', ${mealsLeft - 1}, ${totalMeals})">-1</button>
+                  <span style="min-width:44px; text-align:center; font-weight:700; font-size:0.9rem; color:#1B3B2B;">${mealsLeft}/${totalMeals}</span>
+                  <button type="button" class="adm-meal-btn" ${mealsLeft >= totalMeals ? "disabled" : ""} onclick="updateMealsLeft('${p.id}', ${mealsLeft + 1}, ${totalMeals})">+1</button>
+                </div>
+                <select class="adm-select" onchange="updateMembershipStatus('${p.id}', this.value)">
+                  <option value="active" ${p.status === "active" ? "selected" : ""}>Active</option>
+                  <option value="paused" ${p.status === "paused" ? "selected" : ""}>Paused</option>
+                  <option value="expired" ${p.status === "expired" ? "selected" : ""}>Expired</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function updateMealsLeft(id, newMealsLeft, totalMeals) {
+      const clamped = Math.max(0, Math.min(totalMeals, newMealsLeft));
+      const { error } = await supabaseClient
+        .from("memberships")
+        .update({ meals_left: clamped })
+        .eq("id", id);
+
+      if (error) {
+        alert("Failed to update meals left: " + error.message);
+        return;
+      }
+      loadMemberships();
+    }
+
+    async function updateMembershipStatus(id, status) {
+      const { error } = await supabaseClient.from("memberships").update({ status }).eq("id", id);
+      if (error) alert("Failed to update membership: " + error.message);
+      loadMemberships();
+    }
+
+    document.getElementById("tab-orders").addEventListener("click", (e) => {
+      document.querySelectorAll(".adm-tab").forEach(btn => btn.classList.remove("active"));
+      e.target.classList.add("active");
+      document.querySelectorAll(".admin-tab").forEach(el => el.style.display = "none");
+      ordersWrap.style.display = "block";
+      memWrap.style.display = "none";
+    });
+
+    document.getElementById("tab-memberships").addEventListener("click", (e) => {
+      document.querySelectorAll(".adm-tab").forEach(btn => btn.classList.remove("active"));
+      e.target.classList.add("active");
+      document.querySelectorAll(".admin-tab").forEach(el => el.style.display = "none");
+      ordersWrap.style.display = "none";
+      memWrap.style.display = "block";
+    });
+
+    document.getElementById("refresh-btn").addEventListener("click", () => {
+      loadOrders();
+      loadMemberships();
+    });
+
+    // Tab switcher
+    function switchAdminTab(tab) {
+      document.querySelectorAll(".adm-tab").forEach(btn => btn.classList.remove("active"));
+      const clickedBtn = document.querySelector(`.adm-tabs button[onclick="switchAdminTab('${tab}')"]`);
+      if (clickedBtn) clickedBtn.classList.add("active");
+
+      document.getElementById("adm-orders-wrap").style.display = "none";
+      document.getElementById("adm-mem-wrap").style.display = "none";
+      document.querySelectorAll(".admin-tab").forEach(el => el.style.display = "none");
+
+      const target = document.getElementById(`tab-${tab}`);
+      if (target) target.style.display = "block";
+      if (tab === "products") loadAdminProducts();
+      if (tab === "coupons") loadAdminCoupons();
+      if (tab === "slabs") loadAdminSlabs();
+    }
+
+    // ---- PRODUCTS ----
+    async function loadAdminProducts() {
+      const wrap = document.getElementById("admin-products-list");
+      const { data, error } = await supabaseClient.from("products").select("*").order("created_at", { ascending: false });
+      if (error) return (wrap.innerHTML = `<div class="rdr-card">Error: ${error.message}</div>`);
+      if (!data.length) return (wrap.innerHTML = `<div class="rdr-card">No menu items yet. Add one above!</div>`);
+
+      wrap.innerHTML = data.map(p => `
+        <div class="rdr-card" style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            ${p.image_url ? `<img src="${p.image_url}" style="width:44px;height:44px;object-fit:cover;border-radius:10px;" />` : ""}
+            <div>
+              <strong>${p.name}</strong> <span class="co-pill">${p.category}</span>
+              <div style="font-size:0.84rem; opacity:0.75; margin-top:4px;">
+                ₹${p.price} • ${p.is_veg ? "Veg" : "Non-Veg"} ${p.protein_g ? `• ${p.protein_g}g P` : ""} ${p.calories ? `• ${p.calories} kcal` : ""}
+              </div>
+            </div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="rdr-btn" style="padding:6px 10px; background:${p.in_stock ? '#e6f4ea' : '#fce8e6'}; color:${p.in_stock ? '#137333' : '#d93025'};" onclick="toggleProductStock('${p.id}', ${!p.in_stock})">
+              ${p.in_stock ? "In Stock" : "Out"}
+            </button>
+            <button class="rdr-btn" style="padding:6px 10px; background:#fce8e6; color:#d93025;" onclick="deleteRow('products', '${p.id}', loadAdminProducts)">Delete</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function addProduct() {
+      const name = document.getElementById("p-name").value.trim();
+      const price = Number(document.getElementById("p-price").value);
+      if (!name || !price) return alert("Enter item name and price.");
+
+      let image_url = "";
+      const fileInput = document.getElementById("p-img-file");
+      if (fileInput.files && fileInput.files[0]) {
+        const file = fileInput.files[0];
+        const fileName = `${Date.now()}-${file.name.replace(/\s+/g, "-")}`;
+        const { error: upErr } = await supabaseClient.storage
+          .from("menu-images")
+          .upload(fileName, file);
+        if (upErr) return alert("Image upload failed: " + upErr.message);
+
+        const { data: pub } = supabaseClient.storage
+          .from("menu-images")
+          .getPublicUrl(fileName);
+        image_url = pub.publicUrl;
+      }
+
+      const { error } = await supabaseClient.from("products").insert([{
+        name,
+        category: document.getElementById("p-cat").value,
+        price,
+        image_url,
+        description: document.getElementById("p-desc").value.trim(),
+        is_veg: document.getElementById("p-veg").checked,
+        calories: Number(document.getElementById("p-cal").value) || null,
+        protein_g: Number(document.getElementById("p-pro").value) || null,
+        carbs_g: Number(document.getElementById("p-carb").value) || null,
+        fats_g: Number(document.getElementById("p-fat").value) || null
+      }]);
+      if (error) return alert("Error: " + error.message);
+
+      ["p-name","p-price","p-desc","p-cal","p-pro","p-carb","p-fat"].forEach(id => document.getElementById(id).value = "");
+      fileInput.value = "";
+      loadAdminProducts();
+    }
+
+    async function toggleProductStock(id, inStock) {
+      await supabaseClient.from("products").update({ in_stock: inStock }).eq("id", id);
+      loadAdminProducts();
+    }
+
+    // ---- COUPONS ----
+    async function loadAdminCoupons() {
+      const wrap = document.getElementById("admin-coupons-list");
+      const { data, error } = await supabaseClient.from("coupons").select("*").order("created_at", { ascending: false });
+      if (error) return (wrap.innerHTML = `<div class="rdr-card">Error: ${error.message}</div>`);
+      if (!data.length) return (wrap.innerHTML = `<div class="rdr-card">No coupons yet. Create one above!</div>`);
+
+      const scopeLabels = {
+        all: "All (Orders + Membership)",
+        orders: "Orders Only",
+        membership: "Membership Only"
+      };
+
+      wrap.innerHTML = data.map(c => {
+        const scope = c.applies_to || "all";
+        return `
+          <div class="rdr-card" style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <strong>${c.code}</strong>
+              <span class="co-pill" style="margin-left:6px; font-size:0.75rem;">${scopeLabels[scope] || scopeLabels.all}</span>
+              <div style="font-size:0.84rem; opacity:0.75; margin-top:4px;">
+                ${c.discount_type === "percent" ? c.discount_value + "% OFF" : "₹" + c.discount_value + " OFF"} • Min ₹${c.min_order} ${c.one_time_per_user ? "• 1x/user" : ""}
+              </div>
+            </div>
+            <button class="rdr-btn" style="padding:6px 10px; background:#fce8e6; color:#d93025;" onclick="deleteRow('coupons', '${c.id}', loadAdminCoupons)">Delete</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function addCoupon() {
+      const code = document.getElementById("c-code").value.trim().toUpperCase();
+      const discount_value = Number(document.getElementById("c-val").value);
+      if (!code || !discount_value) return alert("Enter coupon code and discount value.");
+      const { error } = await supabaseClient.from("coupons").insert([{
+        code,
+        discount_type: document.getElementById("c-type").value,
+        discount_value,
+        min_order: Number(document.getElementById("c-min").value) || 0,
+        one_time_per_user: document.getElementById("c-once").checked,
+        applies_to: document.getElementById("c-scope").value
+      }]);
+      if (error) return alert("Error: " + error.message);
+      ["c-code","c-val"].forEach(id => document.getElementById(id).value = "");
+      document.getElementById("c-min").value = "0";
+      document.getElementById("c-scope").value = "all";
+      loadAdminCoupons();
+    }
+
+    // ---- DELIVERY FEE SLABS ----
+    async function loadAdminSlabs() {
+      const wrap = document.getElementById("admin-slabs-list");
+      const { data, error } = await supabaseClient
+        .from("delivery_slabs")
+        .select("*")
+        .order("max_km", { ascending: true });
+
+      if (error) return (wrap.innerHTML = `<div class="rdr-card">Error: ${error.message}</div>`);
+      if (!data.length) return (wrap.innerHTML = `<div class="rdr-card">No distance fee slabs yet. Add one above!</div>`);
+
+      wrap.innerHTML = data.map((s, idx) => {
+        const minKm = idx === 0 ? 0 : Number(data[idx - 1].max_km);
+        return `
+          <div class="rdr-card" style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <strong>${minKm} – ${s.max_km} km</strong>
+              <div style="font-size:0.84rem; opacity:0.75; margin-top:4px;">
+                Fee: ${Number(s.fee) === 0 ? "FREE" : "₹" + s.fee} • Free above ₹${s.free_above}
+              </div>
+            </div>
+            <button class="rdr-btn" style="padding:6px 10px; background:#fce8e6; color:#d93025;" onclick="deleteRow('delivery_slabs', '${s.id}', loadAdminSlabs)">Delete</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function addSlab() {
+      const max_km = Number(document.getElementById("s-km").value);
+      const fee = Number(document.getElementById("s-fee").value);
+      const free_above = Number(document.getElementById("s-free").value) || 499;
+      if (!max_km || isNaN(fee)) return alert("Enter max distance (km) and delivery fee (₹).");
+
+      const { error } = await supabaseClient.from("delivery_slabs").insert([{
+        max_km,
+        fee,
+        free_above
+      }]);
+      if (error) return alert("Error: " + error.message);
+
+      document.getElementById("s-km").value = "";
+      document.getElementById("s-fee").value = "";
+      loadAdminSlabs();
+    }
+
+    async function deleteRow(table, id, reloadFn) {
+      if (!confirm("Delete this item?")) return;
+      const { error } = await supabaseClient.from(table).delete().eq("id", id);
+      if (error) return alert("Error: " + error.message);
+      reloadFn();
+    }
+
+    initAdminAuth();
+  </script>
+</body>
+</html>

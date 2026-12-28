@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About Us — Blendory</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .ab-wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 4rem;
+    }
+
+    .ab-topbar {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      margin-bottom: 1.25rem;
+    }
+
+    /* Hero Banner */
+    .ab-hero {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #1c321d 0%, #2d4e2f 100%);
+      color: #f6f3eb;
+      border-radius: 30px;
+      padding: 2.6rem 1.75rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 18px 40px rgba(28, 50, 29, 0.16);
+    }
+
+    .ab-hero::before,
+    .ab-hero::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(230, 242, 235, 0.08);
+      animation: floatBlob 7s ease-in-out infinite;
+    }
+
+    .ab-hero::before {
+      width: 220px;
+      height: 220px;
+      top: -70px;
+      right: -50px;
+    }
+
+    .ab-hero::after {
+      width: 140px;
+      height: 140px;
+      bottom: -40px;
+      left: -30px;
+      animation-delay: 2.5s;
+    }
+
+    @keyframes floatBlob {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-14px) scale(1.06); }
+    }
+
+    .ab-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #e6f2eb;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      margin-bottom: 0.9rem;
+    }
+
+    .ab-hero h1 {
+      font-size: clamp(1.75rem, 4.5vw, 2.5rem);
+      line-height: 1.15;
+      margin-bottom: 0.75rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .ab-hero p {
+      max-width: 560px;
+      font-size: 0.98rem;
+      line-height: 1.65;
+      color: #dce9df;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Animated Stats Strip */
+    .ab-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.85rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .ab-stat-card {
+      background: #ffffff;
+      border: 1.5px solid #d2e4da;
+      border-radius: 22px;
+      padding: 1.25rem 0.75rem;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(28, 50, 29, 0.05);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .ab-stat-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 28px rgba(28, 50, 29, 0.1);
+    }
+
+    .ab-stat-num {
+      display: block;
+      font-size: clamp(1.35rem, 3.5vw, 1.9rem);
+      font-weight: 800;
+      color: #1c321d;
+    }
+
+    .ab-stat-label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #5a695b;
+      margin-top: 0.2rem;
+      display: block;
+    }
+
+    /* Story & Pillars Cards */
+    .ab-card {
+      background: #ffffff;
+      border: 1.5px solid #e6e0d3;
+      border-radius: 26px;
+      padding: 1.75rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 8px 24px rgba(28, 50, 29, 0.05);
+    }
+
+    .ab-card h2 {
+      font-size: 1.3rem;
+      color: #1c321d;
+      margin-bottom: 0.5rem;
+    }
+
+    .ab-card p {
+      color: #445445;
+      line-height: 1.68;
+      font-size: 0.96rem;
+    }
+    /* Our Story Split Layout */
+    .ab-story-split {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 1.5rem;
+      align-items: center;
+      margin-bottom: 1.25rem;
+    }
+
+    .ab-story-split .ab-card {
+      margin-bottom: 0;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .ab-logo-showcase {
+      background: #e6f2eb;
+      border: 1.5px solid #d2e4da;
+      border-radius: 26px;
+      padding: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 24px rgba(28, 50, 29, 0.05);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .ab-logo-showcase:hover {
+      transform: translateY(-4px) scale(1.02);
+      box-shadow: 0 14px 32px rgba(28, 50, 29, 0.1);
+    }
+
+    .ab-logo-showcase img {
+      width: 220px;
+      height: 220px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 4px solid #ffffff;
+      box-shadow: 0 10px 26px rgba(28, 50, 29, 0.12);
+    }
+
+    @media (max-width: 700px) {
+      .ab-story-split {
+        grid-template-columns: 1fr;
+      }
+
+      .ab-logo-showcase img {
+        width: 170px;
+        height: 170px;
+      }
+    }
+
+    .ab-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-top: 1.1rem;
+    }
+
+    .ab-pillar {
+      background: #e6f2eb;
+      border: 1.5px solid #d2e4da;
+      border-radius: 20px;
+      padding: 1.25rem;
+      transition: transform 0.25s ease, background 0.25s ease;
+    }
+
+    .ab-pillar:hover {
+      transform: translateY(-5px);
+      background: #dcece2;
+    }
+
+    .ab-pillar-icon {
+      font-size: 1.6rem;
+      display: inline-block;
+      margin-bottom: 0.5rem;
+    }
+
+    .ab-pillar strong {
+      display: block;
+      font-size: 1rem;
+      color: #1c321d;
+      margin-bottom: 0.3rem;
+    }
+
+    .ab-pillar span {
+      font-size: 0.88rem;
+      color: #455646;
+      line-height: 1.5;
+    }
+
+    /* CTA Bar */
+    .ab-cta {
+      background: linear-gradient(135deg, #e6f2eb 0%, #f3ece0 100%);
+      border: 1.5px solid #d2e4da;
+      border-radius: 26px;
+      padding: 2rem 1.5rem;
+      text-align: center;
+    }
+
+    .ab-cta h2 {
+      font-size: 1.35rem;
+      color: #1c321d;
+      margin-bottom: 0.45rem;
+    }
+
+    .ab-cta p {
+      color: #4b5a4c;
+      font-size: 0.94rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .ab-cta-btns {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.75rem;
+    }
+
+    .ab-btn-primary,
+    .ab-btn-outline {
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 0.8rem 1.6rem;
+      border-radius: 999px;
+      transition: transform 0.2s ease;
+    }
+
+    .ab-btn-primary {
+      background: #1c321d;
+      color: #f6f3eb;
+    }
+
+    .ab-btn-outline {
+      background: #ffffff;
+      color: #1c321d;
+      border: 1.5px solid #1c321d;
+    }
+
+    .ab-btn-primary:hover,
+    .ab-btn-outline:hover {
+      transform: scale(1.04);
+    }
+
+    /* Scroll Reveal Animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="ab-wrap">
+    <div class="ab-topbar">
+      <a href="index.html" class="back-home-btn">&larr; Home</a>
+    </div>
+
+    <section class="ab-hero reveal visible">
+      <span class="ab-badge">Crafted Fresh in Virar</span>
+      <h1>Clean Nutrition.<br />Zero Compromise on Taste.</h1>
+      <p>
+        Blendory was built to make high-protein, macro-balanced food effortless for everyday life—whether you're grinding at the gym, working late, or fueling a busy schedule.
+      </p>
+    </section>
+
+    <section class="ab-stats reveal">
+      <div class="ab-stat-card">
+        <span class="ab-stat-num" data-target="42" data-suffix="g+">0</span>
+        <span class="ab-stat-label">Protein per Bowl</span>
+      </div>
+      <div class="ab-stat-card">
+        <span class="ab-stat-num" data-target="15" data-suffix=" hrs">0</span>
+        <span class="ab-stat-label">Open Daily</span>
+      </div>
+      <div class="ab-stat-card">
+        <span class="ab-stat-num" data-target="100" data-suffix="%">0</span>
+        <span class="ab-stat-label">Fresh to Order</span>
+      </div>
+    </section>
+
+    <section class="ab-story-split reveal">
+      <div class="ab-card">
+        <h2>Our Story</h2>
+        <p>
+          Healthy food shouldn't feel boring, complicated, or impossible to find after 10 PM. We started Blendory in Virar West with a clear promise: real ingredients, honest macro labels, and bold flavors—delivered hot and cold daily from <strong>11:00 AM to 2:00 AM</strong>.
+        </p>
+      </div>
+      <div class="ab-logo-showcase">
+        <img src="assets/logo.jpg" alt="Blendory Logo" />
+      </div>
+    </section>
+
+    <section class="ab-card reveal">
+      <h2>What Drives Every Blend</h2>
+      <div class="ab-grid">
+        <div class="ab-pillar">
+          <span class="ab-pillar-icon">&#127793;</span>
+          <strong>Our Mission</strong>
+          <span>Deliver honest, macro-balanced meals made with real ingredients that actually taste great.</span>
+        </div>
+        <div class="ab-pillar">
+          <span class="ab-pillar-icon">&#128293;</span>
+          <strong>Our Vision</strong>
+          <span>Become Virar's go-to daily nutrition partner—making clean eating the easiest choice on the menu.</span>
+        </div>
+        <div class="ab-pillar">
+          <span class="ab-pillar-icon">&#9878;&#65039;</span>
+          <strong>Full Transparency</strong>
+          <span>Every bowl, wrap, and shake lists exact calories, protein, carbs, and fats—zero guesswork.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="ab-cta reveal">
+      <h2>Ready to Fuel Your Routine?</h2>
+      <p>Explore our fresh menu or lock in daily meals with a Blendory Membership.</p>
+      <div class="ab-cta-btns">
+        <a href="index.html" class="ab-btn-primary">Order Now</a>
+        <a href="membership.html" class="ab-btn-outline">View Memberships</a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Scroll Reveal Observer
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+
+    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+
+    // Animated Number Counters
+    document.querySelectorAll(".ab-stat-num").forEach((counter) => {
+      const target = Number(counter.dataset.target);
+      const suffix = counter.dataset.suffix || "";
+      let current = 0;
+      const step = Math.max(1, Math.ceil(target / 35));
+      const timer = setInterval(() => {
+        current += step;
+        if (current >= target) {
+          counter.textContent = target + suffix;
+          clearInterval(timer);
+        } else {
+          counter.textContent = current + suffix;
+        }
+      }, 30);
+    });
+  </script>
+</body>
+</html>

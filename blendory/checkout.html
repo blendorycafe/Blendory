@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checkout — Blendory</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body class="checkout-body">
+  <div class="checkout-shell">
+    <!-- Top Bar -->
+    <header class="checkout-header">
+      <a href="index.html" class="checkout-back-btn" aria-label="Back to Menu">&larr;</a>
+      <div>
+        <h1>Checkout</h1>
+        <p>Review your order &amp; delivery details</p>
+      </div>
+    </header>
+
+    <!-- Main 2-Column Layout -->
+    <main class="checkout-grid">
+      <!-- Left: Delivery & Payment -->
+      <section class="checkout-left">
+        <!-- Delivery Address -->
+        <div class="co-card">
+          <div class="co-card-head">
+            <h2>Delivery Details</h2>
+            <span class="co-pill">Virar West</span>
+          </div>
+
+          <form id="checkout-form" class="co-form">
+            <div class="co-row-2">
+              <div class="co-field">
+                <label for="co-name">Full Name</label>
+                <input id="co-name" type="text" placeholder="Your name" required />
+              </div>
+              <div class="co-field">
+                <label for="co-phone">Mobile Number</label>
+                <input id="co-phone" type="tel" placeholder="10-digit number" required />
+              </div>
+            </div>
+
+            <div class="co-field">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <label for="co-flat" style="margin:0;">Pin Your Delivery Location</label>
+                <button type="button" id="use-my-loc-btn" style="padding:5px 10px; border-radius:8px; border:1px solid #1B3B2B; background:#e6f4ea; color:#1B3B2B; font-size:0.78rem; font-weight:600; cursor:pointer;">
+                  Use My GPS
+                </button>
+              </div>
+
+              <div id="checkout-map" style="height:200px; border-radius:12px; border:1px solid #d5ddd8; overflow:hidden;"></div>
+              <small id="pin-coords-label" style="display:block; margin-top:5px; opacity:0.75;">
+                Drag the pin or tap on the map to set your exact drop location.
+              </small>
+              <div id="range-status" style="margin-top:8px; padding:8px 12px; border-radius:10px; font-size:0.82rem; font-weight:600; display:none;"></div>
+
+              <input type="hidden" id="customer-lat" />
+              <input type="hidden" id="customer-lng" />
+
+              <div style="display:flex; gap:8px; margin-top:10px;">
+                <button type="button" id="use-default-addr-btn" style="flex:1; padding:7px 10px; border-radius:999px; border:1.5px solid #1B3B2B; background:#1B3B2B; color:#fff; font-size:0.8rem; font-weight:700; cursor:pointer;">
+                  Use Default Address
+                </button>
+                <button type="button" id="use-custom-addr-btn" style="flex:1; padding:7px 10px; border-radius:999px; border:1.5px solid #d2e4da; background:#f8fbf9; color:#1B3B2B; font-size:0.8rem; font-weight:700; cursor:pointer;">
+                  Enter Different Address
+                </button>
+              </div>
+
+              <!-- Separate Address Boxes -->
+              <div id="custom-addr-fields" style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
+                <div class="co-row-2">
+                  <input id="co-flat" type="text" placeholder="Flat / Floor / Wing (e.g. 1901, B-Wing)" required />
+                  <input id="co-building" type="text" placeholder="Building / Society Name" required />
+                </div>
+                <input id="co-area" type="text" placeholder="Area / Street / Landmark (auto-filled from pin)" required />
+              </div>
+              <input type="hidden" id="co-address" />
+            </div>
+
+            <div class="co-field">
+              <label for="co-note">Delivery Instructions (Optional)</label>
+              <input id="co-note" type="text" placeholder="e.g. Leave at gate, call on arrival" />
+            </div>
+          </form>
+        </div>
+
+        <!-- Payment Method -->
+        <div class="co-card">
+          <div class="co-card-head">
+            <h2>Payment Method</h2>
+            <span class="co-pill">Secure</span>
+          </div>
+
+          <div class="co-pay-options">
+            <label class="co-pay-option active">
+              <input type="radio" name="payMethod" value="UPI / GPay / PhonePe" checked />
+              <div>
+                <strong>UPI (GPay, PhonePe, Paytm)</strong>
+                <small>Fastest • Powered by Razorpay</small>
+              </div>
+            </label>
+
+            <label class="co-pay-option">
+              <input type="radio" name="payMethod" value="Card / NetBanking" />
+              <div>
+                <strong>Credit / Debit Card</strong>
+                <small>Visa, Mastercard, RuPay</small>
+              </div>
+            </label>
+
+            <label class="co-pay-option">
+              <input type="radio" name="payMethod" value="Cash on Delivery" />
+              <div>
+                <strong>Cash on Delivery</strong>
+                <small>Pay when your meal arrives</small>
+              </div>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Order Summary -->
+      <aside class="checkout-right">
+        <div class="co-card co-summary-card">
+          <div class="co-card-head">
+            <h2>Order Summary</h2>
+            <span id="co-item-count" class="co-pill">0 items</span>
+          </div>
+
+          <div id="co-cart-list" class="co-cart-list"></div>
+
+          <!-- Promo Code -->
+          <div class="co-promo-row">
+            <input id="co-promo-input" type="text" placeholder="Enter promo code" />
+            <button id="co-promo-btn" type="button">Apply</button>
+          </div>
+          <p id="co-promo-msg" class="co-promo-msg"></p>
+          <div id="co-available-coupons" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;"></div>
+
+          <!-- Bill Breakdown -->
+          <div class="co-bill">
+            <div class="co-bill-row">
+              <span>Item Total</span>
+              <span id="co-subtotal">₹0</span>
+            </div>
+            <div class="co-bill-row">
+              <span>Delivery Fee</span>
+              <span id="co-delivery">₹0</span>
+            </div>
+            <div class="co-bill-row co-discount-row" id="co-discount-row" style="display: none;">
+              <span>Promo Discount</span>
+              <span id="co-discount">-₹0</span>
+            </div>
+            <div class="co-bill-row co-total-row">
+              <strong>To Pay</strong>
+              <strong id="co-total">₹0</strong>
+            </div>
+          </div>
+
+          <button id="co-place-order" class="co-place-btn" type="button">
+            Place Order &rarr;
+          </button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Order Confirmed Modal -->
+  <div id="co-success-overlay" class="app-popup-overlay" style="display: none;">
+    <div class="app-popup-card">
+      <div class="co-success-icon">&#10003;</div>
+      <h2>Order Placed!</h2>
+      <p id="co-success-text">Your fresh Blendory order is confirmed.</p>
+      <button id="co-success-done" class="app-popup-download-btn" type="button">
+        Back to Home
+      </button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script>
+    const cartListEl = document.getElementById("co-cart-list");
+    const itemCountEl = document.getElementById("co-item-count");
+    const subtotalEl = document.getElementById("co-subtotal");
+    const deliveryEl = document.getElementById("co-delivery");
+    const discountRow = document.getElementById("co-discount-row");
+    const discountEl = document.getElementById("co-discount");
+    const totalEl = document.getElementById("co-total");
+    const promoInput = document.getElementById("co-promo-input");
+    const promoBtn = document.getElementById("co-promo-btn");
+    const promoMsg = document.getElementById("co-promo-msg");
+    const availableCouponsEl = document.getElementById("co-available-coupons");
+    const placeOrderBtn = document.getElementById("co-place-order");
+    const successOverlay = document.getElementById("co-success-overlay");
+    const successText = document.getElementById("co-success-text");
+    const successDone = document.getElementById("co-success-done");
+
+    let cart = JSON.parse(localStorage.getItem("blendoryCart") || "[]");
+    let promoDiscount = 0;
+    let currentFinalTotal = 0;
+    let isWithinDeliveryRange = true;
+    let currentDistanceKm = 0;
+
+    // Live distance fee slabs loaded from Supabase (with safe defaults)
+    let deliverySlabs = [
+      { max_km: 3, fee: 0, free_above: 499 },
+      { max_km: 5, fee: 20, free_above: 499 },
+      { max_km: 7, fee: 39, free_above: 499 }
+    ];
+
+    async function loadDeliverySlabs() {
+      const { data, error } = await supabaseClient
+        .from("delivery_slabs")
+        .select("*")
+        .order("max_km", { ascending: true });
+
+      if (!error && data && data.length > 0) {
+        deliverySlabs = data.map(s => ({
+          max_km: Number(s.max_km),
+          fee: Number(s.fee),
+          free_above: Number(s.free_above ?? 499)
+        }));
+        renderCheckout();
+      }
+    }
+
+    function calculateDeliveryFee(subtotal, distanceKm) {
+      if (subtotal <= 0) return 0;
+      const slab =
+        deliverySlabs.find(s => distanceKm <= s.max_km) ||
+        deliverySlabs[deliverySlabs.length - 1];
+      if (!slab) return 0;
+      if (subtotal >= slab.free_above) return 0;
+      return slab.fee;
+    }
+
+    // Pre-fill name/phone from login session if available
+    const user = JSON.parse(localStorage.getItem("blendoryUser") || "null");
+    if (user && !user.guest) {
+      document.getElementById("co-name").value = user.name || "";
+      if (user.contact && !user.contact.includes("@")) {
+        document.getElementById("co-phone").value = user.contact;
+      }
+    }
+
+    // Highlight active payment option
+    document.querySelectorAll(".co-pay-option input").forEach((radio) => {
+      radio.addEventListener("change", () => {
+        document.querySelectorAll(".co-pay-option").forEach((lbl) => lbl.classList.remove("active"));
+        radio.closest(".co-pay-option").classList.add("active");
+      });
+    });
+
+    function saveCart() {
+      localStorage.setItem("blendoryCart", JSON.stringify(cart));
+    }
+
+    function updateQty(index, delta) {
+      cart[index].qty += delta;
+      if (cart[index].qty <= 0) cart.splice(index, 1);
+      saveCart();
+      renderCheckout();
+    }
+
+    function renderCheckout() {
+      const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+      const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+      const delivery = calculateDeliveryFee(subtotal, currentDistanceKm);
+
+      const appliedDiscount = Math.min(promoDiscount, subtotal);
+      currentFinalTotal = Math.max(0, subtotal + delivery - appliedDiscount);
+
+      itemCountEl.textContent = `${totalItems} ${totalItems === 1 ? "item" : "items"}`;
+      subtotalEl.textContent = `₹${subtotal}`;
+      deliveryEl.textContent = subtotal === 0 ? "₹0" : delivery === 0 ? "FREE" : `₹${delivery}`;
+
+      if (appliedDiscount > 0) {
+        discountRow.style.display = "flex";
+        discountEl.textContent = `-₹${appliedDiscount}`;
+      } else {
+        discountRow.style.display = "none";
+      }
+
+      totalEl.textContent = `₹${currentFinalTotal}`;
+      placeOrderBtn.disabled = cart.length === 0 || !isWithinDeliveryRange;
+      placeOrderBtn.textContent = cart.length === 0 ? "Cart is Empty" : `Place Order • ₹${currentFinalTotal} →`;
+
+      if (cart.length === 0) {
+        cartListEl.innerHTML = `
+          <div class="co-empty">
+            <p>Your cart is empty.</p>
+            <a href="index.html">Browse Menu &rarr;</a>
+          </div>
+        `;
+        return;
+      }
+
+      cartListEl.innerHTML = cart.map((item, idx) => `
+        <div class="co-cart-item">
+          <div class="co-cart-info">
+            <strong>${item.name}</strong>
+            <span>₹${item.price} each</span>
+          </div>
+          <div class="co-qty-ctrl">
+            <button type="button" onclick="updateQty(${idx}, -1)">&minus;</button>
+            <span>${item.qty}</span>
+            <button type="button" onclick="updateQty(${idx}, 1)">+</button>
+          </div>
+          <strong class="co-item-total">₹${item.price * item.qty}</strong>
+        </div>
+      `).join("");
+    }
+
+    let appliedPromoCode = null;
+
+    async function loadAvailableOrderCoupons() {
+      if (!availableCouponsEl) return;
+      const { data, error } = await supabaseClient
+        .from("coupons")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error || !data) return;
+
+      const eligible = data.filter(c => {
+        const scope = (c.applies_to || "all").toLowerCase();
+        return scope === "all" || scope === "orders";
+      });
+
+      if (!eligible.length) {
+        availableCouponsEl.innerHTML = "";
+        return;
+      }
+
+      availableCouponsEl.innerHTML = `
+        <div style="width:100%; font-size:0.78rem; font-weight:600; opacity:0.7; margin-bottom:2px;">
+          Available coupons:
+        </div>
+        ${eligible.map(c => {
+          const offLabel = c.discount_type === "percent" ? `${c.discount_value}% OFF` : `₹${c.discount_value} OFF`;
+          const minLabel = c.min_order > 0 ? ` • Min ₹${c.min_order}` : "";
+          return `
+            <button type="button" onclick="applyCouponChip('${c.code}')"
+              style="padding:5px 10px; border-radius:999px; border:1px dashed #1B3B2B; background:#e6f4ea; color:#1B3B2B; font-size:0.78rem; font-weight:700; cursor:pointer;">
+              ${c.code} (${offLabel}${minLabel})
+            </button>
+          `;
+        }).join("")}
+      `;
+    }
+
+    function applyCouponChip(code) {
+      promoInput.value = code;
+      promoBtn.click();
+    }
+
+    promoBtn.addEventListener("click", async () => {
+      const code = promoInput.value.trim().toUpperCase();
+      if (!code) return;
+
+      promoMsg.textContent = "Checking coupon...";
+      promoMsg.className = "co-promo-msg";
+
+      // 1. Fetch coupon from Supabase coupons table
+      const { data: coupon, error } = await supabaseClient
+        .from("coupons")
+        .select("*")
+        .eq("code", code)
+        .maybeSingle();
+
+      if (error || !coupon) {
+        promoDiscount = 0;
+        appliedPromoCode = null;
+        promoMsg.textContent = "Invalid or expired coupon code.";
+        promoMsg.className = "co-promo-msg err";
+        renderCheckout();
+        return;
+      }
+
+      // 2. Check scope (must be 'all' or 'orders')
+      const scope = (coupon.applies_to || "all").toLowerCase();
+      if (scope === "membership") {
+        promoDiscount = 0;
+        appliedPromoCode = null;
+        promoMsg.textContent = `${code} is only valid on Membership plans.`;
+        promoMsg.className = "co-promo-msg err";
+        renderCheckout();
+        return;
+      }
+
+      // 3. Check minimum order value
+      const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+      if (coupon.min_order && subtotal < coupon.min_order) {
+        promoDiscount = 0;
+        appliedPromoCode = null;
+        promoMsg.textContent = `Minimum order of ₹${coupon.min_order} required for ${code}.`;
+        promoMsg.className = "co-promo-msg err";
+        renderCheckout();
+        return;
+      }
+
+      // 4. If one-time use per customer, check past orders
+      if (coupon.one_time_per_user && user?.id) {
+        const { data: usedOrders } = await supabaseClient
+          .from("orders")
+          .select("id")
+          .eq("user_id", user.id)
+          .eq("promo_code", code)
+          .limit(1);
+
+        if (usedOrders && usedOrders.length > 0) {
+          promoDiscount = 0;
+          appliedPromoCode = null;
+          promoMsg.textContent = `You have already used ${code}.`;
+          promoMsg.className = "co-promo-msg err";
+          renderCheckout();
+          return;
+        }
+      }
+
+      // 5. Calculate discount (percent or flat)
+      if (coupon.discount_type === "percent") {
+        promoDiscount = Math.round((subtotal * Number(coupon.discount_value)) / 100);
+      } else {
+        promoDiscount = Number(coupon.discount_value);
+      }
+
+      appliedPromoCode = code;
+      promoMsg.textContent = `${code} applied! You saved ₹${promoDiscount}.`;
+      promoMsg.className = "co-promo-msg ok";
+      renderCheckout();
+    });
+
+    loadAvailableOrderCoupons();
+    loadDeliverySlabs();
+
+    async function saveOrderToSupabase(orderDetails, paymentMethod, paymentId, status) {
+      const { error } = await supabaseClient.from("orders").insert([{
+        customer_lat: Number(document.getElementById("customer-lat").value) || null,
+        customer_lng: Number(document.getElementById("customer-lng").value) || null,
+        user_id: user?.id || null,
+        customer_name: orderDetails.name,
+        customer_email: user?.contact || "",
+        customer_phone: orderDetails.phone,
+        delivery_address: orderDetails.address + (orderDetails.note ? ` (Note: ${orderDetails.note})` : ""),
+        items: orderDetails.items,
+        total_amount: orderDetails.totalAmount,
+        payment_method: paymentMethod,
+        razorpay_payment_id: paymentId,
+        status: status,
+        promo_code: appliedPromoCode
+      }]);
+
+      if (error) {
+        console.error("Failed to save order:", error);
+        alert("Order completed, but failed to save to database: " + error.message);
+        return false;
+      }
+      return true;
+    }
+
+    async function startRazorpayCheckout(orderDetails, selectedPay) {
+  const orderId = crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
+  const saved = await saveOrderToSupabase(orderDetails, selectedPay, null, "pending");
+  if (!saved) return;
+
+  placeOrderBtn.disabled = true;
+  placeOrderBtn.textContent = "Opening Razorpay...";
+
+  try {
+    const res = await fetch("/api/create-razorpay-order", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        orderId,
+        amountRupees: orderDetails.totalAmount,
+        customerEmail: user?.contact || "",
+        notes: { kind: "order" }
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Could not create Razorpay order");
+
+    const rzp = new Razorpay({
+      key: data.keyId,
+      amount: data.amount,
+      currency: data.currency,
+      name: "Blendory",
+      description: "Order Payment",
+      order_id: data.razorpayOrderId,
+      prefill: {
+        name: orderDetails.name,
+        email: user?.contact || "",
+        contact: orderDetails.phone
+      },
+      theme: { color: "#1B3B2B" },
+      handler: async function (response) {
+        const verifyRes = await fetch("/api/verify-payment", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            orderId,
+            razorpay_order_id: response.razorpay_order_id,
+            razorpay_payment_id: response.razorpay_payment_id,
+            razorpay_signature: response.razorpay_signature
+          })
+        });
+        const verifyData = await verifyRes.json();
+        if (!verifyRes.ok || !verifyData.verified) {
+          alert("Payment verification failed: " + (verifyData.error || "Unknown error"));
+          return;
+        }
+        successText.textContent = `Thanks, ${orderDetails.name}! Payment received (${response.razorpay_payment_id}). Your Blendory order is confirmed.`;
+        successOverlay.style.display = "flex";
+      },
+      modal: {
+        ondismiss: () => {
+          placeOrderBtn.disabled = false;
+          renderCheckout();
+        }
+      }
+    });
+    rzp.open();
+  } catch (err) {
+    placeOrderBtn.disabled = false;
+    renderCheckout();
+    alert(err.message || "Payment failed to start.");
+  }
+}
+
+    placeOrderBtn.addEventListener("click", async () => {
+      if (!isWithinDeliveryRange) {
+        alert(`Sorry, we only deliver within ${MAX_DELIVERY_KM} km of Blendory Virar West.`);
+        return;
+      }
+
+      const form = document.getElementById("checkout-form");
+      if (!form.reportValidity()) return;
+      if (cart.length === 0) return;
+
+      const combinedAddress = [
+        document.getElementById("co-flat").value.trim(),
+        document.getElementById("co-building").value.trim(),
+        document.getElementById("co-area").value.trim()
+      ].filter(Boolean).join(", ");
+
+      document.getElementById("co-address").value = combinedAddress;
+
+      const selectedPay = document.querySelector('input[name="payMethod"]:checked').value;
+      const orderDetails = {
+        name: document.getElementById("co-name").value.trim(),
+        phone: document.getElementById("co-phone").value.trim(),
+        address: combinedAddress,
+        note: document.getElementById("co-note").value.trim(),
+        items: cart,
+        totalAmount: currentFinalTotal
+      };
+
+      if (selectedPay === "Cash on Delivery") {
+        placeOrderBtn.disabled = true;
+        placeOrderBtn.textContent = "Placing order...";
+        const saved = await saveOrderToSupabase(orderDetails, "Cash on Delivery", null, "cod_pending");
+        placeOrderBtn.disabled = false;
+        if (saved) {
+          successText.textContent = `Thanks, ${orderDetails.name}! Your Cash on Delivery order of ₹${currentFinalTotal} is confirmed.`;
+          successOverlay.style.display = "flex";
+        }
+      } else {
+        startRazorpayCheckout(orderDetails, selectedPay);
+      }
+    });
+
+    successDone.addEventListener("click", () => {
+      cart = [];
+      saveCart();
+      window.location.href = "index.html";
+    });
+
+    renderCheckout();
+
+    // =========================================
+    // MAP, DELIVERY RANGE (7 KM) & AUTO-ADDRESS
+    // =========================================
+    // Exact Blendory Kitchen Location: Shop C-13, Sumit Greendale NX, Global City, Virar West
+    const KITCHEN_LAT = 19.4673401;
+    const KITCHEN_LNG = 72.7995513;
+    const DEFAULT_LAT = KITCHEN_LAT;
+    const DEFAULT_LNG = KITCHEN_LNG;
+    const MAX_DELIVERY_KM = 7;
+
+    const latInput = document.getElementById("customer-lat");
+    const lngInput = document.getElementById("customer-lng");
+    const coordsLabel = document.getElementById("pin-coords-label");
+    const rangeStatusEl = document.getElementById("range-status");
+
+    const coMap = L.map("checkout-map").setView([DEFAULT_LAT, DEFAULT_LNG], 15);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap"
+    }).addTo(coMap);
+
+    const pinMarker = L.marker([DEFAULT_LAT, DEFAULT_LNG], { draggable: true })
+      .addTo(coMap)
+      .bindPopup("Drag me to your doorstep")
+      .openPopup();
+
+    function getDistanceKm(lat1, lng1, lat2, lng2) {
+      const R = 6371;
+      const dLat = ((lat2 - lat1) * Math.PI) / 180;
+      const dLng = ((lng2 - lng1) * Math.PI) / 180;
+      const a =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos((lat1 * Math.PI) / 180) *
+          Math.cos((lat2 * Math.PI) / 180) *
+          Math.sin(dLng / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function checkDeliveryRange(lat, lng) {
+      const dist = getDistanceKm(KITCHEN_LAT, KITCHEN_LNG, lat, lng);
+      currentDistanceKm = dist;
+      rangeStatusEl.style.display = "block";
+
+      if (dist <= MAX_DELIVERY_KM) {
+        isWithinDeliveryRange = true;
+        rangeStatusEl.style.background = "#e6f4ea";
+        rangeStatusEl.style.color = "#1B3B2B";
+        rangeStatusEl.textContent = `✓ In delivery range (${dist.toFixed(1)} km from Blendory)`;
+        if (cart.length > 0) placeOrderBtn.disabled = false;
+      } else {
+        isWithinDeliveryRange = false;
+        rangeStatusEl.style.background = "#fdecea";
+        rangeStatusEl.style.color = "#9b2c2c";
+        rangeStatusEl.textContent = `✕ Outside delivery range (${dist.toFixed(1)} km away • Max ${MAX_DELIVERY_KM} km)`;
+        placeOrderBtn.disabled = true;
+      }
+      renderCheckout();
+    }
+
+    async function reverseGeocodePin(lat, lng) {
+      const areaInput = document.getElementById("co-area");
+      const buildingInput = document.getElementById("co-building");
+      if (!areaInput) return;
+
+      areaInput.placeholder = "Fetching address from pin...";
+      try {
+        const res = await fetch(
+          `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&addressdetails=1`,
+          { headers: { "Accept-Language": "en" } }
+        );
+        const data = await res.json();
+        if (data && data.address) {
+          const a = data.address;
+          const areaParts = [
+            a.road || a.pedestrian || "",
+            a.suburb || a.neighbourhood || a.village || "",
+            a.city || a.town || "",
+            a.postcode || ""
+          ].filter(Boolean);
+          areaInput.value = areaParts.join(", ") || data.display_name || "";
+
+          if (buildingInput && !buildingInput.value.trim()) {
+            buildingInput.value = a.building || a.apartment || a.amenity || "";
+          }
+        }
+      } catch (err) {
+        console.warn("Reverse geocoding failed:", err);
+      } finally {
+        areaInput.placeholder = "Area / Street / Landmark (auto-filled from pin)";
+      }
+    }
+
+    function setCustomerPin(lat, lng, shouldGeocode = true) {
+      pinMarker.setLatLng([lat, lng]);
+      coMap.panTo([lat, lng]);
+      latInput.value = lat;
+      lngInput.value = lng;
+      coordsLabel.textContent = `Pinned: ${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+      checkDeliveryRange(lat, lng);
+      if (shouldGeocode) reverseGeocodePin(lat, lng);
+    }
+
+    // Initialize with default pin (keep saved default address intact on first load)
+    setCustomerPin(DEFAULT_LAT, DEFAULT_LNG, false);
+
+    // =========================================
+    // DEFAULT vs CUSTOM ADDRESS CHOICE (3 BOXES)
+    // =========================================
+    const flatInput = document.getElementById("co-flat");
+    const buildingInput = document.getElementById("co-building");
+    const areaInput = document.getElementById("co-area");
+    const useDefaultAddrBtn = document.getElementById("use-default-addr-btn");
+    const useCustomAddrBtn = document.getElementById("use-custom-addr-btn");
+
+    let savedAddrParts = JSON.parse(localStorage.getItem("blendoryDefaultAddrParts") || "null") || {
+      flat: "",
+      building: "",
+      area: user?.defaultAddress || localStorage.getItem("blendoryDefaultAddress") || ""
+    };
+
+    function applyDefaultFields() {
+      flatInput.value = savedAddrParts.flat || "";
+      buildingInput.value = savedAddrParts.building || "";
+      areaInput.value = savedAddrParts.area || "";
+    }
+
+    function selectAddressMode(mode) {
+      if (mode === "default") {
+        applyDefaultFields();
+        useDefaultAddrBtn.style.background = "#1B3B2B";
+        useDefaultAddrBtn.style.color = "#fff";
+        useDefaultAddrBtn.style.borderColor = "#1B3B2B";
+        useCustomAddrBtn.style.background = "#f8fbf9";
+        useCustomAddrBtn.style.color = "#1B3B2B";
+        useCustomAddrBtn.style.borderColor = "#d2e4da";
+      } else {
+        flatInput.value = "";
+        buildingInput.value = "";
+        areaInput.value = "";
+        flatInput.focus();
+        useCustomAddrBtn.style.background = "#1B3B2B";
+        useCustomAddrBtn.style.color = "#fff";
+        useCustomAddrBtn.style.borderColor = "#1B3B2B";
+        useDefaultAddrBtn.style.background = "#f8fbf9";
+        useDefaultAddrBtn.style.color = "#1B3B2B";
+        useDefaultAddrBtn.style.borderColor = "#d2e4da";
+      }
+    }
+
+    // Pre-fill default address on load & sync all 3 parts from Supabase if logged in
+    selectAddressMode("default");
+    (async () => {
+      if (typeof supabaseClient !== "undefined") {
+        const { data: { user: authUser } } = await supabaseClient.auth.getUser();
+        const meta = authUser?.user_metadata;
+        if (meta?.default_flat || meta?.default_building || meta?.default_area) {
+          savedAddrParts = {
+            flat: meta.default_flat || "",
+            building: meta.default_building || "",
+            area: meta.default_area || ""
+          };
+          localStorage.setItem("blendoryDefaultAddrParts", JSON.stringify(savedAddrParts));
+          if (useDefaultAddrBtn.style.color === "rgb(255, 255, 255)") {
+            applyDefaultFields();
+          }
+        } else if (meta?.default_address) {
+          savedAddrParts = { flat: "", building: "", area: meta.default_address };
+          localStorage.setItem("blendoryDefaultAddress", meta.default_address);
+          if (useDefaultAddrBtn.style.color === "rgb(255, 255, 255)") {
+            applyDefaultFields();
+          }
+        }
+      }
+    })();
+
+    useDefaultAddrBtn.addEventListener("click", () => selectAddressMode("default"));
+    useCustomAddrBtn.addEventListener("click", () => selectAddressMode("custom"));
+
+    // Update pin + auto-address on drag
+    pinMarker.on("dragend", () => {
+      const pos = pinMarker.getLatLng();
+      setCustomerPin(pos.lat, pos.lng, true);
+    });
+
+    // Update pin + auto-address on map tap/click
+    coMap.on("click", (e) => {
+      setCustomerPin(e.latlng.lat, e.latlng.lng, true);
+    });
+
+    // "Use My GPS" button
+    document.getElementById("use-my-loc-btn").addEventListener("click", () => {
+      if (!navigator.geolocation) {
+        alert("GPS is not supported on this browser.");
+        return;
+      }
+      coordsLabel.textContent = "Getting your GPS location...";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => setCustomerPin(pos.coords.latitude, pos.coords.longitude, true),
+        (err) => alert("Could not get location: " + err.message),
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    });
+  </script>
+</body>
+</html>

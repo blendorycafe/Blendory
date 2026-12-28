@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blendory — Blend Your Life.</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="blendory-intro">
+  <div class="intro-content">
+    <!-- Replace with your actual logo path if you have one -->
+    <img src="assets/logo.jpg" alt="Blendory" class="intro-logo" onerror="this.style.display='none';" />
+    <h1 class="intro-title">BLENDORY</h1>
+    <p class="intro-tagline">Freshly Crafted in Virar</p>
+  </div>
+</div>
+
+<style>
+  #blendory-intro {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647; /* Above modals, drawers, and app install popups */
+    background: #1B3B2B; /* Matches Blendory brand green */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.7s ease, visibility 0.7s ease;
+  }
+
+  #blendory-intro.intro-hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .intro-content {
+    text-align: center;
+    color: #ffffff;
+  }
+
+  .intro-logo {
+    width: 96px;
+    height: 96px;
+    object-fit: contain;
+    opacity: 0;
+    transform: scale(0.75);
+    animation: blendoryPop 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .intro-title {
+    margin: 14px 0 4px;
+    font-size: 2rem;
+    letter-spacing: 0.25em;
+    opacity: 0;
+    transform: translateY(14px);
+    animation: blendorySlide 0.75s ease 0.4s forwards;
+  }
+
+  .intro-tagline {
+    margin: 0;
+    font-size: 0.9rem;
+    letter-spacing: 0.1em;
+    color: #d7e4dc;
+    opacity: 0;
+    animation: blendoryFade 0.65s ease 0.8s forwards;
+  }
+
+  @keyframes blendoryPop {
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  @keyframes blendorySlide {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes blendoryFade {
+    to { opacity: 1; }
+  }
+</style>
+
+<script>
+  (function () {
+    const intro = document.getElementById("blendory-intro");
+    if (!intro) return;
+
+    function finishIntro() {
+      window.__blendoryIntroDone = true;
+      window.dispatchEvent(new Event("blendory:intro-done"));
+    }
+
+    // Comment out the next 3 lines while testing on mobile/desktop if you want it every reload
+    if (sessionStorage.getItem("blendory_intro_seen") === "1") {
+      intro.remove();
+      finishIntro();
+      return;
+    }
+
+    let dismissed = false;
+
+    function hideIntro() {
+      if (dismissed) return;
+      dismissed = true;
+      sessionStorage.setItem("blendory_intro_seen", "1");
+      intro.classList.add("intro-hidden");
+      setTimeout(() => {
+        intro.remove();
+        finishIntro();
+      }, 720);
+    }
+
+    // Start the timer on load (or immediately if load already fired), with a safety fallback
+    const startTimer = () => setTimeout(hideIntro, 2600);
+    if (document.readyState === "complete") {
+      startTimer();
+    } else {
+      window.addEventListener("load", startTimer, { once: true });
+    }
+    setTimeout(hideIntro, 5000);
+  })();
+</script>
+  <div class="app-shell">
+    <!-- Top Header: Logo/Menu | Search | Account + Cart -->
+    <header class="top-bar">
+      <button id="menu-drawer-btn" class="logo-btn" type="button" aria-label="Open Menu">
+        <img src="assets/logo.jpg" alt="B" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+        <span class="logo-fallback">B</span>
+      </button>
+
+      <div class="search-pill">
+        <!-- Mobile-only circle search button -> opens search.html -->
+        <a href="search.html" class="mobile-search-btn" aria-label="Search">🔍</a>
+        <input id="search-input" type="search" placeholder="Search shakes, bowls, wraps..." />
+      </div>
+      <nav class="header-links" aria-label="Quick Links">
+        <a href="about.html" class="header-link">About Us</a>
+        <a href="contact.html" class="header-link">Contact</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="account.html" id="account-btn" class="icon-btn" aria-label="Account" style="text-decoration: none;">
+          &#128100;
+        </a>
+        <button id="cart-toggle" class="icon-btn cart-icon-btn" type="button" aria-label="Cart">
+          &#128722;
+          <span id="cart-count" class="badge">0</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="feed">
+      <!-- Promo Banner Carousel -->
+      <section class="banner-section">
+        <div id="banner-track" class="banner-track">
+          <div class="promo-card">
+            <div class="promo-img">
+              <img src="assets/Paneer-Power-Wrap.webp" />
+            </div>
+            <div class="promo-text">
+              <span class="promo-pill">Limited Offer</span>
+              <h2>Wraps at <strong>50% Off</strong></h2>
+              <p>Freshly grilled &amp; high protein.</p>
+              <small>*T&amp;C apply</small>
+            </div>
+          </div>
+
+          <a href="membership.html" class="promo-card promo-sage" style="text-decoration:none; color:inherit;">
+            <div class="promo-img">
+              <img src="assets/FIT_BOWL_COMBO1.webp" alt="Blendory Membership Plans">
+            </div>
+            <div class="promo-text">
+              <span class="promo-pill">Use Code: FIRSTBLEND</span>
+              <h2>Subscriptions from <strong>₹4,499/-</strong></h2>
+              <p>Flex Meal, Complete Hot &amp; Cold &amp; Performance Plans. Tap to view all durations.</p>
+              <small>Starting at ₹125/meal &bull; *T&amp;C apply</small>
+            </div>
+          </a>
+
+          <div class="promo-card promo-sand">
+            <div class="promo-img">
+              <img src="assets/PB-Athlete-Fuel.webp" />
+            </div>
+            <div class="promo-text">
+              <span class="promo-pill">Open Late</span>
+              <h2>Daily Fresh Blends</h2>
+              <p>Delivering 11:00 AM – 2:00 AM.</p>
+              <small>*T&amp;C apply</small>
+            </div>
+          </div>
+        </div>
+
+        <div id="banner-dots" class="banner-dots">
+          <span class="dot active" data-index="0"></span>
+          <span class="dot" data-index="1"></span>
+          <span class="dot" data-index="2"></span>
+        </div>
+      </section>
+
+      <!-- Categories Horizontal Row -->
+      <section class="section-block">
+        <div class="section-header">
+          <h3>Category</h3>
+        </div>
+        <div id="category-row" class="h-scroll category-row">
+          <button class="cat-chip active" data-category="All" type="button">
+            <span class="cat-circle">&#10024;</span>
+            <span>All</span>
+          </button>
+          <button class="cat-chip" data-category="Fuel Bowls" type="button">
+            <span class="cat-circle"><img src="assets/Tandoori-chicken-bowl.webp"></span>
+            <span>Fuel Bowls</span>
+          </button>
+          <button class="cat-chip" data-category="Smoothie Bowls" type="button">
+            <span class="cat-circle"><img src="assets/Pitaya-Protein-Bowl.png"></span>
+            <span>Smoothies</span>
+          </button>
+          <button class="cat-chip" data-category="Shakes" type="button">
+            <span class="cat-circle"><img src="assets/PB-Athlete-Fuel.webp"></span>
+            <span>Shakes</span>
+          </button>
+          <button class="cat-chip" data-category="Wraps" type="button">
+            <span class="cat-circle"><img src="assets/Tandoori-Chicken-Lean-Wrap.webp"></span>
+            <span>Wraps</span>
+          </button>
+          <button class="cat-chip" data-category="Combo Meals" type="button">
+            <span class="cat-circle"><img src="assets/MUSCLE_MEAL_COMBO1.webp"></span>
+            <span>Combos</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Most Purchased Row -->
+      <section class="section-block">
+        <div class="section-header">
+          <h3>Most Purchased</h3>
+          <span class="section-link">Swipe &rarr;</span>
+        </div>
+        <div id="popular-row" class="h-scroll cards-row"></div>
+      </section>
+
+      <!-- Our Special One Row -->
+      <section class="section-block">
+        <div class="section-header">
+          <h3>Our Special One</h3>
+          <span class="section-link">On Sale</span>
+        </div>
+        <div id="special-row" class="h-scroll cards-row"></div>
+      </section>
+
+      <!-- Dedicated Category & Search Results View (Hidden on Homepage) -->
+      <section id="category-view-section" class="section-block" style="display: none;">
+        <div class="cat-view-header">
+          <button id="cat-back-btn" class="close-btn" type="button" aria-label="Back to Home">&larr;</button>
+          <h3 id="cat-view-title">Category</h3>
+        </div>
+        <div id="menu-grid" class="menu-grid"></div>
+      </section>
+      <footer class="site-footer">
+  <a href="privacy.html">Privacy Policy</a>
+  <span>&bull;</span>
+  <a href="about.html">About Us</a>
+  <span>&bull;</span>
+  <a href="contact.html">Contact</a>
+  <p>&copy; 2026 Blendory, Virar West</p>
+</footer>
+    </main>
+
+    <!-- Floating Bottom Navigation Bar -->
+    <nav class="bottom-nav" aria-label="Bottom Navigation">
+      <button class="nav-item active" type="button" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+        <span class="nav-icon">&#127968;</span>
+        <span>Home</span>
+      </button>
+      <button class="nav-item" type="button" onclick="document.getElementById('category-row').scrollIntoView({behavior: 'smooth'})">
+        <span class="nav-icon">&#127869;</span>
+        <span>Menu</span>
+      </button>
+      <button class="nav-item" type="button" onclick="document.getElementById('special-row').scrollIntoView({behavior: 'smooth'})">
+        <span class="nav-icon">&#11088;</span>
+        <span>Specials</span>
+      </button>
+      <button class="nav-item" type="button" id="nav-cart-btn">
+        <span class="nav-icon">&#128722;</span>
+        <span>Cart</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Left Side Menu Drawer (opened by Logo button) -->
+  <div id="side-overlay" class="overlay"></div>
+  <aside id="side-drawer" class="side-drawer">
+    <div class="drawer-header">
+      <h3>Blendory Menu</h3>
+      <button id="side-close" class="close-btn" type="button">&times;</button>
+    </div>
+    <ul class="drawer-links">
+      <li><button class="drawer-cat-link" data-category="All" type="button">All Items</button></li>
+      <li><button class="drawer-cat-link" data-category="Fuel Bowls" type="button">Fuel Bowls</button></li>
+      <li><button class="drawer-cat-link" data-category="Smoothie Bowls" type="button">Smoothies</button></li>
+      <li><button class="drawer-cat-link" data-category="Shakes" type="button">Shakes</button></li>
+      <li><button class="drawer-cat-link" data-category="Wraps" type="button">Lean Wraps</button></li>
+      <li><button class="drawer-cat-link" data-category="Combo Meals" type="button">Combo Meals</button></li>
+      <li><a href="nutrition.html" class="drawer-cat-link" style="display:block; text-decoration:none; color:inherit;">Nutrition</a></li>
+      <li><a href="faq.html" class="drawer-cat-link" style="display:block; text-decoration:none; color:inherit;">FAQ</a></li>
+      <li><button id="drawer-app-btn" class="drawer-app-btn" type="button">Get the App</button></li>
+    </ul>
+  </aside>
+
+  <!-- Slide-out Cart Drawer -->
+  <div id="cart-overlay" class="overlay"></div>
+  <aside id="cart-drawer" class="cart-drawer">
+    <div class="drawer-header">
+      <h3>Your Cart</h3>
+      <button id="cart-close" class="close-btn" type="button">&times;</button>
+    </div>
+    <div id="cart-items" class="cart-items"></div>
+    <div class="cart-footer">
+      <div class="cart-total-row">
+        <span>Subtotal</span>
+        <strong id="cart-subtotal">₹0</strong>
+      </div>
+      <button id="checkout-btn" class="primary-pill-btn full-w" type="button" onclick="window.location.href='checkout.html'">Proceed to Checkout</button>
+    </div>
+  </aside>
+
+  <!-- Product Detail Bottom Sheet -->
+  <div id="product-overlay" class="overlay"></div>
+  <div id="product-sheet" class="product-sheet" role="dialog" aria-modal="true" aria-labelledby="pd-title">
+    <div class="sheet-handle"></div>
+    <button id="pd-close" class="close-btn pd-close" type="button" aria-label="Close">&times;</button>
+
+    <div class="pd-photo">
+      <span id="pd-sale-badge" class="mini-sale" hidden>Sale</span>
+      <span>Product Photo</span>
+    </div>
+
+    <div class="pd-body">
+      <span id="pd-category" class="pd-category">Category</span>
+      <h2 id="pd-title">Item Name</h2>
+      <p id="pd-desc" class="pd-desc">Item description goes here.</p>
+
+      <div id="pd-macros" class="pd-macros"></div>
+
+      <div class="pd-footer">
+        <div class="pd-price-wrap">
+          <span id="pd-old-price" class="old-price" hidden></span>
+          <strong id="pd-price" class="pd-price">₹0</strong>
+        </div>
+
+        <div class="qty-controls pd-qty">
+          <button id="pd-qty-minus" class="qty-btn" type="button">-</button>
+          <strong id="pd-qty-val">1</strong>
+          <button id="pd-qty-plus" class="qty-btn" type="button">+</button>
+        </div>
+      </div>
+
+      <button id="pd-add-btn" class="primary-pill-btn full-w" type="button">
+        Add to Cart &bull; ₹0
+      </button>
+    </div>
+  </div>
+
+  <!-- App Download Popup -->
+  <div id="app-popup-overlay" class="app-popup-overlay" style="display: none;">
+    <div class="app-popup-card">
+      <button id="app-popup-close" class="app-popup-close" type="button" aria-label="Close">&times;</button>
+      <div class="app-popup-logo">
+        <img src="assets/logo.jpg" alt="Blendory App" />
+      </div>
+      <h2>Get the Blendory App</h2>
+      <p>Order fresh bowls, wraps &amp; shakes faster with live tracking and app-only offers.</p>
+
+      <a href="assets/blendory.apk" download class="app-popup-download-btn">
+        Download Android App
+      </a>
+      <button id="app-popup-later" class="app-popup-later-btn" type="button">
+        Continue on Web
+      </button>
+    </div>
+  </div>
+
+  <!-- 1. Supabase CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- 2. Your config file -->
+  <script src="supabase-config.js"></script>
+  <!-- 3. Your own JS file (always goes AFTER Supabase) -->
+  <script src="script.js"></script>
+</body>
+</html>

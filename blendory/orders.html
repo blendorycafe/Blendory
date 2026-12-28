@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Track Orders — Blendory</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .trk-card { background: #fff; border-radius: 16px; padding: 14px 16px; margin-bottom: 14px; box-shadow: 0 2px 10px rgba(0,0,0,0.04); }
+    .trk-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 12px; }
+    .trk-step { text-align: center; font-size: 0.75rem; padding-top: 8px; border-top: 4px solid #e2e8e4; color: #7a8a80; font-weight: 600; }
+    .trk-step.done { border-top-color: #1B3B2B; color: #1B3B2B; }
+  </style>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body class="checkout-body">
+  <div class="checkout-shell">
+    <header class="checkout-header">
+      <a href="account.html" class="checkout-back-btn" aria-label="Back to Account">&larr;</a>
+      <div>
+        <h1>Track My Orders</h1>
+        <p>Live status updates for all your Blendory orders</p>
+      </div>
+    </header>
+
+    <main style="max-width: 680px; margin: 0 auto;">
+      <div id="orders-track-list">Loading your orders...</div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script>
+    const user = JSON.parse(localStorage.getItem("blendoryUser") || "null");
+    if (!user || !user.id) {
+      window.location.replace("login.html");
+    }
+
+    const STATUS_STEP = {
+      confirmed: 1,
+      preparing: 2,
+      out_for_delivery: 3,
+      delivered: 4
+    };
+
+    const STATUS_LABEL = {
+      confirmed: "Order Confirmed",
+      preparing: "Preparing Fresh",
+      out_for_delivery: "Out for Delivery",
+      delivered: "Delivered"
+    };
+
+    async function loadTrackedOrders() {
+      const container = document.getElementById("orders-track-list");
+      const { data: orders, error } = await supabaseClient
+        .from("orders")
+        .select("*")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        container.innerHTML = `<div class="trk-card">Could not load orders: ${error.message}</div>`;
+        return;
+      }
+
+      if (!orders || !orders.length) {
+        container.innerHTML = `
+          <div class="trk-card" style="text-align:center;">
+            <p>No orders yet.</p>
+            <a href="index.html" class="primary-pill-btn" style="display:inline-block; margin-top:10px; text-decoration:none;">Browse Menu &rarr;</a>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = orders.map((o) => {
+        const payLabel = o.status === "paid" ? "Paid" : "COD Pending";
+        const payColor = o.status === "paid" ? "#137333" : "#b06000";
+        const progress = o.delivery_status || "confirmed";
+        const step = STATUS_STEP[progress] || 1;
+        const label = STATUS_LABEL[progress] || "Order Confirmed";
+        const shortId = `#BLD-${o.id.slice(0, 6).toUpperCase()}`;
+        const itemsText = (o.items || []).map(i => `${i.qty}× ${i.name}`).join(", ");
+        const dateStr = new Date(o.created_at).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+
+        return `
+          <div class="trk-card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong>${shortId}</strong>
+              <div>
+                <span style="font-size:0.78rem; font-weight:700; color:${payColor}; margin-right:8px;">${payLabel}</span>
+                <span class="co-pill">${label}</span>
+              </div>
+            </div>
+            <p style="margin:6px 0 4px; font-size:0.92rem;">${itemsText || "Blendory Order"}</p>
+            <div style="display:flex; justify-content:space-between; font-size:0.85rem; opacity:0.75;">
+              <span>${dateStr}</span>
+              <strong>₹${o.total_amount}</strong>
+            </div>
+
+            <div class="trk-steps">
+              <div class="trk-step ${step >= 1 ? "done" : ""}">Confirmed</div>
+              <div class="trk-step ${step >= 2 ? "done" : ""}">Preparing</div>
+              <div class="trk-step ${step >= 3 ? "done" : ""}">On the Way</div>
+              <div class="trk-step ${step >= 4 ? "done" : ""}">Delivered</div>
+            </div>
+
+            ${progress === "out_for_delivery" ? `
+              <div id="map-${o.id}" style="height:165px; border-radius:12px; margin-top:12px; overflow:hidden; border:1px solid #e2e8e4;"></div>
+              <small id="map-note-${o.id}" style="display:block; margin-top:5px; font-size:0.78rem; opacity:0.7;">
+                ${o.rider_updated_at ? `Last updated: ${new Date(o.rider_updated_at).toLocaleTimeString()}` : "Waiting for rider GPS..."}
+              </small>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
+
+      // Initialize compact live maps with Rider + Customer pin + dashed line
+      orders.forEach((o) => {
+        if ((o.delivery_status || "confirmed") !== "out_for_delivery") return;
+        const mapEl = document.getElementById(`map-${o.id}`);
+        if (!mapEl) return;
+
+        // Default Virar West coordinates until live GPS arrives
+        const rLat = o.rider_lat || 19.4564;
+        const rLng = o.rider_lng || 72.8115;
+        const destLat = o.customer_lat || 19.4585;
+        const destLng = o.customer_lng || 72.8150;
+
+        const map = L.map(mapEl);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          attribution: "&copy; OpenStreetMap"
+        }).addTo(map);
+
+        const riderMarker = L.marker([rLat, rLng]).addTo(map).bindPopup("Blendory Rider");
+        L.circleMarker([destLat, destLng], {
+          radius: 8, fillColor: "#d93025", color: "#fff", weight: 2, fillOpacity: 1
+        }).addTo(map).bindPopup("Your Location");
+
+        const line = L.polyline([[rLat, rLng], [destLat, destLng]], {
+          color: "#1B3B2B", weight: 3, dashArray: "6, 8"
+        }).addTo(map);
+
+        map.fitBounds(line.getBounds(), { padding: [25, 25] });
+
+        // Listen for live GPS & delivery status updates from rider.html
+        supabaseClient
+          .channel(`order-track-${o.id}`)
+          .on("postgres_changes", {
+            event: "UPDATE",
+            schema: "public",
+            table: "orders",
+            filter: `id=eq.${o.id}`
+          }, (payload) => {
+            const updated = payload.new;
+            if (updated.delivery_status === "delivered") {
+              loadTrackedOrders(); // Refresh card to show Delivered & hide map
+              return;
+            }
+            if (updated.rider_lat && updated.rider_lng) {
+              riderMarker.setLatLng([updated.rider_lat, updated.rider_lng]);
+              line.setLatLngs([[updated.rider_lat, updated.rider_lng], [destLat, destLng]]);
+              map.fitBounds(line.getBounds(), { padding: [25, 25] });
+              const note = document.getElementById(`map-note-${o.id}`);
+              if (note) note.textContent = `Last updated: ${new Date(updated.rider_updated_at).toLocaleTimeString()}`;
+            }
+          })
+          .subscribe();
+      });
+    }
+
+    loadTrackedOrders();
+    // Track last known statuses so we only reload when status/payment actually changes
+    let lastStatusSnapshot = "";
+
+    async function syncOrderChanges() {
+      const { data: rows } = await supabaseClient
+        .from("orders")
+        .select("id, status, delivery_status")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false });
+
+      if (!rows) return;
+      const snapshot = rows.map(r => `${r.id}:${r.status}:${r.delivery_status}`).join("|");
+
+      if (lastStatusSnapshot && snapshot !== lastStatusSnapshot) {
+        loadTrackedOrders();
+      }
+      lastStatusSnapshot = snapshot;
+    }
+
+    // 1. Live Realtime listener (instant)
+    supabaseClient
+      .channel("customer-orders-live")
+      .on("postgres_changes", {
+        event: "*",
+        schema: "public",
+        table: "orders",
+        filter: `user_id=eq.${user.id}`
+      }, () => {
+        syncOrderChanges();
+      })
+      .subscribe();
+
+    // 2. Backup auto-sync every 5 seconds (never interrupts live GPS map)
+    setInterval(() => {
+      if (document.visibilityState === "visible") {
+        syncOrderChanges();
+      }
+    }, 5000);
+  </script>
+</body>
+</html>

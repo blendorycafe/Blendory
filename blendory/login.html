@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In — Blendory</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="login-body">
+  <div class="login-shell">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="login-logo-circle">
+          <img src="assets/logo.jpg" alt="Blendory" />
+        </div>
+        <h1>Welcome to Blendory</h1>
+        <p>Blend Your Life. Sign in to order fresh bowls, wraps &amp; shakes.</p>
+      </div>
+
+      <!-- Tab Switch -->
+      <div class="login-tabs">
+        <button id="tab-login" class="login-tab active" type="button">Sign In</button>
+        <button id="tab-signup" class="login-tab" type="button">Create Account</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" class="login-form">
+        <div class="login-field" id="name-field" style="display: none;">
+          <label for="login-name">Full Name</label>
+          <input id="login-name" type="text" placeholder="Enter your name" />
+        </div>
+
+        <div class="login-field">
+          <label for="login-phone">Phone or Email</label>
+          <input id="login-phone" type="text" placeholder="e.g. 7770039377 or you@email.com" required />
+        </div>
+
+        <div class="login-field">
+          <label for="login-password">Password</label>
+          <input id="login-password" type="password" placeholder="Enter password" required />
+        </div>
+
+        <button id="login-submit" class="login-submit-btn" type="submit">
+          Sign In &rarr;
+        </button>
+      </form>
+
+      <div class="login-divider"><span>or</span></div>
+
+      <button id="guest-btn" class="login-guest-btn" type="button">
+        Continue as Guest
+      </button>
+      <button type="button" id="google-signin-btn" class="google-btn">
+  Continue with Google
+</button>
+    </div>
+  </div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+  <script>
+    const tabLogin = document.getElementById("tab-login");
+    const tabSignup = document.getElementById("tab-signup");
+    const nameField = document.getElementById("name-field");
+    const loginSubmit = document.getElementById("login-submit");
+    const loginForm = document.getElementById("login-form");
+    const guestBtn = document.getElementById("guest-btn");
+
+    let mode = "login";
+
+    tabLogin.addEventListener("click", () => {
+      mode = "login";
+      tabLogin.classList.add("active");
+      tabSignup.classList.remove("active");
+      nameField.style.display = "none";
+      loginSubmit.textContent = "Sign In →";
+    });
+
+    tabSignup.addEventListener("click", () => {
+      mode = "signup";
+      tabSignup.classList.add("active");
+      tabLogin.classList.remove("active");
+      nameField.style.display = "flex";
+      loginSubmit.textContent = "Create Account →";
+    });
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("login-name").value.trim();
+      const contact = document.getElementById("login-phone").value.trim();
+
+      // Temporary localStorage session (swap for Supabase Auth later)
+      localStorage.setItem("blendoryUser", JSON.stringify({
+        name: name || contact,
+        contact,
+        loggedIn: true
+      }));
+
+      window.location.replace("index.html");
+    });
+
+    guestBtn.addEventListener("click", () => {
+      localStorage.setItem("blendoryUser", JSON.stringify({
+        name: "Guest",
+        contact: "",
+        loggedIn: true,
+        guest: true
+      }));
+      window.location.replace("index.html");
+    });
+    // Google Sign-In
+const googleBtn = document.getElementById("google-signin-btn");
+if (googleBtn) {
+  googleBtn.addEventListener("click", async () => {
+    const { error } = await supabaseClient.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: `${window.location.origin}/index.html`
+      }
+    });
+    if (error) {
+      alert("Google sign-in failed: " + error.message);
+    }
+  });
+}
+
+// Sync Supabase session into localStorage if already signed in
+supabaseClient.auth.getSession().then(({ data: { session } }) => {
+  if (session && session.user) {
+    localStorage.setItem("blendoryUser", JSON.stringify({
+      id: session.user.id,
+      name: session.user.user_metadata?.full_name || session.user.email.split("@")[0],
+      contact: session.user.email,
+      loggedIn: true,
+      guest: false
+    }));
+  }
+});
+  </script>
+</body>
+</html>

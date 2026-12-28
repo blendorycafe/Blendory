@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact Us — Blendory</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .static-wrap { max-width: 760px; margin: 0 auto; padding: 1.2rem 1rem 5rem; }
+    .static-card { background: #fff; border-radius: 18px; padding: 1.4rem; margin-bottom: 1rem; box-shadow: 0 2px 10px rgba(0,0,0,0.04); }
+    .static-card h2 { margin-top: 0; font-size: 1.2rem; color: #1f3322; }
+    .contact-row { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 0.8rem; }
+    .c-btn { display: inline-flex; align-items: center; gap: 0.4rem; text-decoration: none; font-weight: 700; font-size: 0.9rem; padding: 0.7rem 1.1rem; border-radius: 999px; }
+    .c-wa { background: #1f3322; color: #fff; }
+    .c-ig { background: #eef3ee; color: #1f3322; }
+    .c-input { width: 100%; padding: 0.75rem 0.95rem; border-radius: 12px; border: 1px solid #d7dfd7; font-size: 0.92rem; margin-bottom: 0.75rem; box-sizing: border-box; font-family: inherit; }
+    .page-nav { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 1.2rem; }
+    .back-link { text-decoration: none; color: #1f3322; font-weight: 700; font-size: 0.95rem; padding: 0.45rem 0.9rem; background: #eef3ee; border-radius: 999px; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <main class="static-wrap">
+      <div class="page-nav">
+        <a href="index.html" class="back-link">&larr; Home</a>
+        <h1 style="font-size:1.35rem; margin:0; color:#1f3322;">Contact Blendory</h1>
+      </div>
+
+      <section class="static-card">
+        <h2>Visit or Reach Us</h2>
+        <p style="color:#3d4d3e; font-size:0.94rem; line-height:1.6;">
+          <strong>Location:</strong> NX, A-5, GLOBAL CIVASAI, SUMIT GREENDALE, Shop C-13, Virar West, Maharashtra 401303<br />
+          <strong>Hours:</strong> Daily, 11:00 AM – 2:00 AM
+        </p>
+        <div class="contact-row">
+          <a href="https://wa.me/917770039377" target="_blank" rel="noopener" class="c-btn c-wa">Chat on WhatsApp</a>
+          <a href="https://instagram.com/getblendory/" target="_blank" rel="noopener" class="c-btn c-ig">Follow on Instagram</a>
+        </div>
+      </section>
+
+      <section class="static-card">
+        <h2>Send a Message</h2>
+        <form onsubmit="event.preventDefault(); alert('Thanks for reaching out! We will get back to you shortly.'); this.reset();">
+          <input class="c-input" type="text" placeholder="Your Name" required />
+          <input class="c-input" type="tel" placeholder="Phone Number" required />
+          <textarea class="c-input" rows="4" placeholder="How can we help?" required></textarea>
+          <button type="submit" class="primary-pill-btn full-w">Send Message</button>
+        </form>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

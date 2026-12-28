@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>All Categories — Blendory</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="catpage-body">
+  <div class="catpage-shell">
+    <!-- Left Sidebar (Back + Categories) -->
+    <aside class="catpage-sidebar">
+      <a href="index.html" class="catpage-back-btn" aria-label="Back to Home">&larr;</a>
+
+      <button class="catpage-tab active" data-cat="All" type="button">All</button>
+      <button class="catpage-tab" data-cat="Wraps" type="button">Wrap</button>
+      <button class="catpage-tab" data-cat="Smoothie Bowls" type="button">Smoothie</button>
+      <button class="catpage-tab" data-cat="Fuel Bowls" type="button">Fuel Box</button>
+      <button class="catpage-tab" data-cat="Shakes" type="button">Shakes</button>
+      <button class="catpage-tab" data-cat="Combo Meals" type="button">Combos</button>
+    </aside>
+
+    <!-- Right 2-Column Product Grid -->
+    <main class="catpage-main">
+      <div class="catpage-header">
+  <h1 id="catpage-title">All Items</h1>
+  <div class="catpage-header-right">
+    <span id="catpage-count" class="catpage-count">0 items</span>
+    <a href="checkout.html" class="catpage-cart-btn" aria-label="View Cart">
+      &#128722; <span id="catpage-cart-badge">0</span>
+    </a>
+  </div>
+</div>
+
+      <div id="catpage-grid" class="catpage-grid"></div>
+    </main>
+  </div>
+
+  <!-- Product Detail Modal -->
+<div id="cat-modal-overlay" class="app-popup-overlay" style="display: none;">
+  <div class="app-popup-card" style="text-align: left; max-width: 400px;">
+    <button id="cat-modal-close" class="app-popup-close" type="button" aria-label="Close">&times;</button>
+    <div style="width: 100%; aspect-ratio: 4/3; border-radius: 16px; overflow: hidden; background: #e6f2eb; margin-bottom: 1rem;">
+      <img id="cat-modal-img" src="" alt="" style="width: 100%; height: 100%; object-fit: cover;" />
+    </div>
+    <h2 id="cat-modal-title" style="margin-bottom: 0.35rem;"></h2>
+    <div id="cat-modal-macros" style="margin-bottom: 0.65rem;"></div>
+    <p id="cat-modal-desc" style="font-size: 0.88rem; color: #5a6a5b; margin-bottom: 1rem;"></p>
+    <div style="display: flex; align-items: center; justify-content: space-between;">
+      <strong id="cat-modal-price" style="font-size: 1.25rem; color: #1c321d;"></strong>
+      <button id="cat-modal-add" class="app-popup-download-btn" type="button" style="width: auto; margin: 0; padding: 0.7rem 1.4rem;">
+        Add to Cart
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const ALL_PRODUCTS = JSON.parse(localStorage.getItem("blendoryCatalog") || "[]");
+
+  const grid = document.getElementById("catpage-grid");
+  const titleEl = document.getElementById("catpage-title");
+  const countEl = document.getElementById("catpage-count");
+  const tabs = document.querySelectorAll(".catpage-tab");
+
+  // Modal elements
+  const modalOverlay = document.getElementById("cat-modal-overlay");
+  const modalClose = document.getElementById("cat-modal-close");
+  const modalImg = document.getElementById("cat-modal-img");
+  const modalTitle = document.getElementById("cat-modal-title");
+  const modalMacros = document.getElementById("cat-modal-macros");
+  const modalDesc = document.getElementById("cat-modal-desc");
+  const modalPrice = document.getElementById("cat-modal-price");
+  const modalAdd = document.getElementById("cat-modal-add");
+
+  // Format macros cleanly whether it's an object or string
+  function formatMacros(macros) {
+    if (!macros) return "";
+    if (typeof macros === "string") return macros;
+    return Object.entries(macros)
+      .map(([key, val]) => `${val} ${key}`)
+      .join(" • ");
+  }
+
+  function addFromCatPage(name, price) {
+    const cart = JSON.parse(localStorage.getItem("blendoryCart") || "[]");
+    const existing = cart.find((i) => i.name === name);
+    if (existing) existing.qty += 1;
+    else cart.push({ name, price, qty: 1 });
+    localStorage.setItem("blendoryCart", JSON.stringify(cart));
+    updateCatCartBadge();
+    alert(`${name} added to cart!`);
+  }
+
+  function openProductModal(item) {
+    modalImg.src = item.image;
+    modalImg.alt = item.name;
+    modalTitle.textContent = item.name;
+    const macroText = formatMacros(item.macros);
+    modalMacros.innerHTML = macroText ? `<span class="catpage-meta">${macroText}</span>` : "";
+    modalDesc.textContent = item.description || item.category || "";
+    modalPrice.textContent = `₹${item.price}`;
+    modalAdd.onclick = () => {
+      addFromCatPage(item.name, item.price);
+      modalOverlay.style.display = "none";
+    };
+    modalOverlay.style.display = "flex";
+  }
+
+  modalClose.addEventListener("click", () => (modalOverlay.style.display = "none"));
+  modalOverlay.addEventListener("click", (e) => {
+    if (e.target === modalOverlay) modalOverlay.style.display = "none";
+  });
+
+  function renderCategory(cat) {
+    const filtered = cat === "All"
+      ? ALL_PRODUCTS
+      : ALL_PRODUCTS.filter((p) => p.category === cat);
+
+    titleEl.textContent = cat === "All" ? "All Items" : cat;
+    countEl.textContent = `${filtered.length} ${filtered.length === 1 ? "item" : "items"}`;
+
+    grid.innerHTML = filtered.map((item, idx) => {
+      const macroText = formatMacros(item.macros);
+      return `
+        <div class="catpage-card" data-idx="${idx}" style="cursor: pointer;">
+          <div class="catpage-img-wrap">
+            <img src="${item.image}" alt="${item.name}" />
+          </div>
+          <h3>${item.name}</h3>
+          <div class="catpage-card-footer">
+            <strong>₹${item.price}</strong>
+            <button class="catpage-add-btn" type="button">Add</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    // Wire up card click -> open modal, and Add button -> add directly without opening modal
+    grid.querySelectorAll(".catpage-card").forEach((card, idx) => {
+      const item = filtered[idx];
+      card.addEventListener("click", () => openProductModal(item));
+      card.querySelector(".catpage-add-btn").addEventListener("click", (e) => {
+        e.stopPropagation();
+        addFromCatPage(item.name, item.price);
+      });
+    });
+  }
+
+  tabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      tabs.forEach((t) => t.classList.remove("active"));
+      tab.classList.add("active");
+      renderCategory(tab.getAttribute("data-cat"));
+    });
+  });
+  function updateCatCartBadge() {
+  const cart = JSON.parse(localStorage.getItem("blendoryCart") || "[]");
+  const count = cart.reduce((sum, item) => sum + (item.qty || 1), 0);
+  const badge = document.getElementById("catpage-cart-badge");
+  if (badge) badge.textContent = count;
+}
+
+  renderCategory("All");
+  updateCatCartBadge();
+</script>
+</body>
+</html>

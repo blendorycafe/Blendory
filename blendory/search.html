@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Search — Blendory</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="searchpage-body">
+  <div class="searchpage-shell">
+    <!-- Sticky Top Search Bar -->
+    <header class="searchpage-header">
+      <a href="index.html" class="checkout-back-btn" aria-label="Back">&larr;</a>
+      <div class="searchpage-input-wrap">
+        <span>🔍</span>
+        <input id="sp-input" type="search" placeholder="Search bowls, shakes, wraps..." autofocus />
+        <button id="sp-clear" type="button" style="display: none;">&times;</button>
+      </div>
+      <a href="checkout.html" class="catpage-cart-btn" aria-label="Cart">
+        &#128722; <span id="sp-cart-badge">0</span>
+      </a>
+    </header>
+
+    <!-- Trending Tags -->
+    <section class="searchpage-tags">
+      <span class="sp-tag-label">Trending</span>
+      <div class="sp-chips">
+        <button type="button" class="sp-chip" data-q="Chicken">Chicken</button>
+        <button type="button" class="sp-chip" data-q="Paneer">Paneer</button>
+        <button type="button" class="sp-chip" data-q="Smoothie">Smoothie</button>
+        <button type="button" class="sp-chip" data-q="Shake">Shake</button>
+        <button type="button" class="sp-chip" data-q="Combo">Combo</button>
+      </div>
+    </section>
+
+    <!-- Results Grid -->
+    <main class="searchpage-main">
+      <p id="sp-status" class="sp-status"></p>
+      <div id="sp-grid" class="catpage-grid"></div>
+    </main>
+  </div>
+
+  <script>
+    const catalog = JSON.parse(localStorage.getItem("blendoryCatalog") || "[]");
+    const input = document.getElementById("sp-input");
+    const clearBtn = document.getElementById("sp-clear");
+    const grid = document.getElementById("sp-grid");
+    const statusEl = document.getElementById("sp-status");
+
+    function updateBadge() {
+      const cart = JSON.parse(localStorage.getItem("blendoryCart") || "[]");
+      const count = cart.reduce((sum, item) => sum + (item.qty || 1), 0);
+      document.getElementById("sp-cart-badge").textContent = count;
+    }
+
+    function addToCart(name, price) {
+      const cart = JSON.parse(localStorage.getItem("blendoryCart") || "[]");
+      const existing = cart.find((i) => i.name === name);
+      if (existing) existing.qty += 1;
+      else cart.push({ name, price, qty: 1 });
+      localStorage.setItem("blendoryCart", JSON.stringify(cart));
+      updateBadge();
+    }
+
+    function renderResults(query) {
+      const q = query.trim().toLowerCase();
+      clearBtn.style.display = q ? "inline-flex" : "none";
+
+      const matches = q
+        ? catalog.filter((item) =>
+            (item.name || "").toLowerCase().includes(q) ||
+            (item.category || "").toLowerCase().includes(q)
+          )
+        : catalog;
+
+      statusEl.textContent = q
+        ? `${matches.length} result${matches.length === 1 ? "" : "s"} for "${query}"`
+        : "All Menu Items";
+
+      if (matches.length === 0) {
+        grid.innerHTML = `<p style="grid-column: 1 / -1; text-align: center; color: #5a6a5b; padding: 2rem 0;">No items found for "${query}". Try "Bowl" or "Shake".</p>`;
+        return;
+      }
+
+      grid.innerHTML = matches.map((item) => `
+        <div class="catpage-card">
+          <div class="catpage-img-wrap">
+            <img src="${item.image}" alt="${item.name}" />
+          </div>
+          <h3>${item.name}</h3>
+          <div class="catpage-card-footer">
+            <strong>₹${item.price}</strong>
+            <button class="catpage-add-btn" type="button" onclick="addToCart('${item.name.replace(/'/g, "\\'")}', ${item.price})">Add</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    input.addEventListener("input", () => renderResults(input.value));
+    clearBtn.addEventListener("click", () => {
+      input.value = "";
+      input.focus();
+      renderResults("");
+    });
+
+    document.querySelectorAll(".sp-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        input.value = chip.dataset.q;
+        renderResults(chip.dataset.q);
+      });
+    });
+
+    renderResults("");
+    updateBadge();
+  </script>
+</body>
+</html>

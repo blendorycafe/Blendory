@@ -1,0 +1,835 @@
+verifyLogin();
+async function verifyLogin() {
+  const savedUser = localStorage.getItem("blendoryUser");
+  if (savedUser) return;
+
+  if (typeof supabaseClient !== "undefined") {
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    if (session && session.user) {
+      localStorage.setItem("blendoryUser", JSON.stringify({
+        id: session.user.id,
+        name: session.user.user_metadata?.full_name || session.user.email.split("@")[0],
+        contact: session.user.email,
+        loggedIn: true,
+        guest: false
+      }));
+      return;
+    }
+  }
+
+  window.location.replace("login.html");
+}
+const menuData = [
+  // Fuel Bowls
+  {
+    name: "Vegan Green Bowl",
+    category: "Fuel Bowls",
+    macros: { kcal: 480, protein: "20g", carbs: "50g", fat: "18g" },
+    price: 289,
+    image: "assets/vegan-green-bowl.png"
+  },
+  {
+    name: "Tandoori Chicken Bowl",
+    category: "Fuel Bowls",
+    macros: { kcal: 460, protein: "41g", carbs: "44g", fat: "12g" },
+    price: 299,
+    image: "assets/Tandoori-chicken-bowl.webp"
+  },
+  {
+    name: "Paneer Quinoa Bowl",
+    category: "Fuel Bowls",
+    macros: { kcal: 470, protein: "30g", carbs: "38g", fat: "20g" },
+    price: 249,
+    image: "assets/paneer-quinoa-bowl.png"
+  },
+  {
+    name: "Chicken Power Bowl",
+    category: "Fuel Bowls",
+    macros: { kcal: 450, protein: "42g", carbs: "42g", fat: "12g" },
+    price: 259,
+    image: "assets/Chicken-Power-Bowl.png"
+  },
+
+  // Smoothie Bowls
+  {
+    name: "Pitaya Protein Bowl",
+    category: "Smoothie Bowls",
+    macros: { kcal: 410, protein: "25g", carbs: "52g", fat: "9g" },
+    price: 339,
+    image: "assets/Pitaya-Protein-Bowl.png"
+  },
+  {
+    name: "Chocolate Crunch Bowl",
+    category: "Smoothie Bowls",
+    macros: { kcal: 450, protein: "30g", carbs: "48g", fat: "14g" },
+    price: 329,
+    image: "assets/Chocolate-Crunch-Bowl.webp"
+  },
+
+  // Shakes
+  {
+    name: "PB Athlete Fuel",
+    category: "Shakes",
+    macros: { kcal: 346, protein: "32g", carbs: "22g", fat: "16g" },
+    originalPrice: 249,
+    price: 229,
+    onSale: true,
+    image: "assets/PB-Athlete-Fuel.webp"
+  },
+  {
+    name: "Dark Cacao Power",
+    category: "Shakes",
+    macros: { kcal: 270, protein: "27g", carbs: "33g", fat: "6g" },
+    originalPrice: 259,
+    price: 239,
+    onSale: true,
+    image: "assets/Dark-Cacao-Power.png"
+  },
+  {
+    name: "Berry Antiox Glow",
+    category: "Shakes",
+    macros: { kcal: 346, protein: "32g", carbs: "22g", fat: "16g" },
+    price: 239,
+    image: "assets/Berry-Antiox-Glow.png"
+  },
+
+  // Wraps
+  {
+    name: "Tandoori Chicken Lean Wrap",
+    category: "Wraps",
+    macros: { kcal: 420, protein: "38g", carbs: "34g", fat: "14g" },
+    price: 279,
+    image: "assets/Tandoori-Chicken-Lean-Wrap.webp"
+  },
+  {
+    name: "Paneer Power Wrap",
+    category: "Wraps",
+    macros: { kcal: 460, protein: "30g", carbs: "32g", fat: "22g" },
+    price: 229,
+    image: "assets/Paneer-Power-Wrap.webp"
+  },
+  {
+    name: "Grilled Chicken Wrap",
+    category: "Wraps",
+    macros: { kcal: 420, protein: "38g", carbs: "34g", fat: "14g" },
+    price: 249,
+    image: "assets/grilled-chicken-wrap.webp"
+  },
+  {
+    name: "Green Machine Wrap",
+    category: "Wraps",
+    macros: { kcal: 430, protein: "18g", carbs: "48g", fat: "16g" },
+    price: 249,
+    image: "assets/Green-seasoned-chickpeas-wrap.webp"
+  },
+
+  // Combo Meals
+  {
+    name: "POWER PAIR COMBO / Any Wrap + Any Protein Shake",
+    category: "Combo Meals",
+    macros: null,
+    price: 499,
+    image: "assets/POWER_PAIR_COMBO1.webp"
+  },
+  {
+    name: "MUSCLE MEAL COMBO / Any Protein Fuel Bowl + Any Protein Shake",
+    category: "Combo Meals",
+    macros: null,
+    originalPrice: 599,
+    price: 549,
+    onSale: true,
+    image: "assets/MUSCLE_MEAL_COMBO1.webp"
+  },
+  {
+    name: "FIT BOWL COMBO / Any Smoothie Bowl + Any Protein Shake",
+    category: "Combo Meals",
+    macros: null,
+    price: 599,
+    image: "assets/FIT_BOWL_COMBO1.webp"
+  }
+];
+localStorage.setItem("blendoryCatalog", JSON.stringify(menuData));
+const popularRow = document.getElementById("popular-row");
+const specialRow = document.getElementById("special-row");
+const gridTitle = document.getElementById("grid-title");
+const searchInput = document.getElementById("search-input");
+const catChips = document.querySelectorAll(".cat-chip");
+const bannerTrack = document.getElementById("banner-track");
+const bannerDots = document.querySelectorAll(".dot");
+
+const sideBtn = document.getElementById("menu-drawer-btn");
+const sideDrawer = document.getElementById("side-drawer");
+const sideOverlay = document.getElementById("side-overlay");
+const sideClose = document.getElementById("side-close");
+
+const cartToggle = document.getElementById("cart-toggle");
+const navCartBtn = document.getElementById("nav-cart-btn");
+const cartDrawer = document.getElementById("cart-drawer");
+const cartOverlay = document.getElementById("cart-overlay");
+const cartClose = document.getElementById("cart-close");
+const cartItemsEl = document.getElementById("cart-items");
+const cartCountEl = document.getElementById("cart-count");
+const cartSubtotalEl = document.getElementById("cart-subtotal");
+
+const checkoutBtn = document.getElementById("checkout-btn");
+const modalOverlay = document.getElementById("checkout-modal-overlay");
+const checkoutModal = document.getElementById("checkout-modal");
+const modalClose = document.getElementById("modal-close");
+const checkoutForm = document.getElementById("checkout-form");
+const modalTotalEl = document.getElementById("modal-total");
+const orderConfirmation = document.getElementById("order-confirmation");
+const confirmOrderIdEl = document.getElementById("confirm-order-id");
+const confirmDoneBtn = document.getElementById("confirm-done-btn");
+
+let cart = JSON.parse(localStorage.getItem("blendoryCart") || "[]");
+let activeCategory = "All";
+
+function buildCardHTML(item) {
+  const safeName = item.name.replace(/'/g, "\\'");
+  return `
+    <article class="item-card" onclick="openProductDetail('${safeName}')">
+      <div class="card-thumb">
+        ${item.onSale ? `<span class="mini-sale">Sale</span>` : ""}
+        ${item.image ? `<img src="${item.image}" alt="${item.name}" class="card-img" loading="lazy">` : `<span>Photo</span>`}
+      </div>
+      <h4>${item.name}</h4>
+      <span class="macro-pill">${item.macros ? `${item.macros.kcal} kcal &bull; ${item.macros.protein} P` : "Combo Meal"}</span>
+      <div class="item-footer">
+        <div>
+          ${item.originalPrice ? `<span class="old-price">₹${item.originalPrice}</span>` : ""}
+          <span class="price">₹${item.price}</span>
+        </div>
+        <button class="add-pill" type="button" onclick="event.stopPropagation(); addToCartByName('${safeName}')">Add</button>
+      </div>
+    </article>
+  `;
+}
+
+function renderSections() {
+  const popular = menuData.slice(0, 6);
+  const specials = menuData.filter(i => i.onSale || i.category === "Combo Meals");
+
+  popularRow.innerHTML = popular.map(buildCardHTML).join("");
+  specialRow.innerHTML = specials.map(buildCardHTML).join("");
+  renderGrid();
+}
+
+const catViewSection = document.getElementById("category-view-section");
+const catViewTitle = document.getElementById("cat-view-title");
+const catBackBtn = document.getElementById("cat-back-btn");
+const menuGrid = document.getElementById("menu-grid");
+
+let currentView = "home"; // "home" | "category" | "search"
+
+function toggleHomeSections(show) {
+  document.querySelector(".banner-section").style.display = show ? "" : "none";
+  document.querySelector("#category-row").closest(".section-block").style.display = show ? "" : "none";
+  document.querySelector("#popular-row").closest(".section-block").style.display = show ? "" : "none";
+  document.querySelector("#special-row").closest(".section-block").style.display = show ? "" : "none";
+}
+
+function openHomeView() {
+  currentView = "home";
+  activeCategory = "All";
+  searchInput.value = "";
+  toggleHomeSections(true);
+  catViewSection.style.display = "none";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function openCategoryView(categoryName) {
+  currentView = "category";
+  activeCategory = categoryName;
+  searchInput.value = "";
+  toggleHomeSections(false);
+  catViewSection.style.display = "block";
+  catViewTitle.textContent = categoryName;
+
+  const filtered = menuData.filter(item => item.category === categoryName);
+  menuGrid.innerHTML = filtered.length
+    ? filtered.map(buildCardHTML).join("")
+    : `<p style="color:#5a695b; grid-column:1/-1; text-align:center; padding:2rem 0;">No items in ${categoryName} yet.</p>`;
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function renderGrid() {
+  const query = searchInput.value.trim().toLowerCase();
+
+  // If not searching, keep homepage clean (hide All Items grid)
+  if (query.length === 0) {
+    if (currentView === "search" || currentView === "home") {
+      toggleHomeSections(true);
+      catViewSection.style.display = "none";
+      currentView = "home";
+    }
+    return;
+  }
+
+  currentView = "search";
+  toggleHomeSections(false);
+  catViewSection.style.display = "block";
+
+  const filtered = menuData.filter(item =>
+    item.name.toLowerCase().includes(query) ||
+    item.category.toLowerCase().includes(query)
+  );
+
+  catViewTitle.textContent = `Results for "${searchInput.value.trim()}" (${filtered.length})`;
+  menuGrid.innerHTML = filtered.length
+    ? filtered.map(buildCardHTML).join("")
+    : `<p style="color:#5a695b; grid-column:1/-1; text-align:center; padding:2rem 0;">No items found for "${searchInput.value.trim()}".</p>`;
+}
+
+// Make every existing category chip inside #category-row open its dedicated page
+document.querySelectorAll("#category-row .cat-chip").forEach(chip => {
+  chip.addEventListener("click", () => {
+    const catName = chip.dataset.category || chip.textContent.trim();
+    if (catName === "All") openHomeView();
+    else openCategoryView(catName);
+  });
+});
+
+if (catBackBtn) catBackBtn.addEventListener("click", openHomeView);
+
+searchInput.addEventListener("input", renderGrid);
+
+// Category chips + side drawer
+catChips.forEach(chip => {
+  chip.addEventListener("click", () => {
+    activeCategory = chip.dataset.category;
+    catChips.forEach(c => c.classList.toggle("active", c === chip));
+    renderGrid();
+  });
+});
+
+function selectCategoryFromDrawer(category) {
+  activeCategory = category;
+  catChips.forEach(c => c.classList.toggle("active", c.dataset.category === category));
+  renderGrid();
+  sideDrawer.classList.remove("open");
+  sideOverlay.classList.remove("open");
+  document.getElementById("all-items-section").scrollIntoView({ behavior: "smooth" });
+}
+
+searchInput.addEventListener("input", renderGrid);
+
+// Banner carousel dots
+bannerTrack.addEventListener("scroll", () => {
+  const index = Math.round(bannerTrack.scrollLeft / bannerTrack.clientWidth);
+  bannerDots.forEach((d, i) => d.classList.toggle("active", i === index));
+});
+
+bannerDots.forEach(dot => {
+  dot.addEventListener("click", () => {
+    bannerTrack.scrollTo({
+      left: Number(dot.dataset.index) * bannerTrack.clientWidth,
+      behavior: "smooth"
+    });
+  });
+});
+
+// Side menu open/close
+sideBtn.addEventListener("click", () => {
+  sideDrawer.classList.add("open");
+  sideOverlay.classList.add("open");
+});
+[sideClose, sideOverlay].forEach(el => el.addEventListener("click", () => {
+  sideDrawer.classList.remove("open");
+  sideOverlay.classList.remove("open");
+}));
+
+// Cart logic
+function openCart() {
+  cartDrawer.classList.add("open");
+  cartOverlay.classList.add("open");
+}
+function closeCart() {
+  cartDrawer.classList.remove("open");
+  cartOverlay.classList.remove("open");
+}
+
+function addToCartByName(name) {
+  const product = menuData.find(item => item.name === name);
+  if (!product) return;
+  const existing = cart.find(item => item.name === name);
+  if (existing) existing.qty += 1;
+  else cart.push({ name: product.name, price: product.price, qty: 1 });
+  updateCartUI();
+  openCart();
+  localStorage.setItem("blendoryCart", JSON.stringify(cart));
+}
+
+function changeQty(idx, delta) {
+  cart[idx].qty += delta;
+  if (cart[idx].qty <= 0) cart.splice(idx, 1);
+  updateCartUI();
+}
+
+function updateCartUI() {
+  const totalQty = cart.reduce((s, i) => s + i.qty, 0);
+  const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  cartCountEl.textContent = totalQty;
+  cartSubtotalEl.textContent = `₹${subtotal}`;
+  cartItemsEl.innerHTML = cart.length
+    ? cart.map((item, idx) => `
+      <div class="cart-item">
+        <div>
+          <strong style="font-size:0.86rem;">${item.name}</strong>
+          <div style="font-size:0.8rem; color:#5a695b;">₹${item.price * item.qty}</div>
+        </div>
+        <div class="qty-controls">
+          <button class="qty-btn" type="button" onclick="changeQty(${idx}, -1)">-</button>
+          <strong>${item.qty}</strong>
+          <button class="qty-btn" type="button" onclick="changeQty(${idx}, 1)">+</button>
+        </div>
+      </div>`).join("")
+    : `<p style="color:#5a695b; text-align:center; margin-top:2rem;">Your cart is empty.</p>`;
+}
+
+[cartToggle, navCartBtn].forEach(el => el.addEventListener("click", openCart));
+[cartClose, cartOverlay].forEach(el => el.addEventListener("click", closeCart));
+
+// Checkout redirect
+checkoutBtn?.addEventListener("click", () => {
+  if (!cart.length) return;
+  window.location.href = "checkout.html";
+});
+const productOverlay = document.getElementById("product-overlay");
+const productSheet = document.getElementById("product-sheet");
+const pdClose = document.getElementById("pd-close");
+const pdSaleBadge = document.getElementById("pd-sale-badge");
+const pdCategory = document.getElementById("pd-category");
+const pdTitle = document.getElementById("pd-title");
+const pdDesc = document.getElementById("pd-desc");
+const pdMacros = document.getElementById("pd-macros");
+const pdOldPrice = document.getElementById("pd-old-price");
+const pdPrice = document.getElementById("pd-price");
+const pdQtyMinus = document.getElementById("pd-qty-minus");
+const pdQtyPlus = document.getElementById("pd-qty-plus");
+const pdQtyVal = document.getElementById("pd-qty-val");
+const pdAddBtn = document.getElementById("pd-add-btn");
+
+let selectedProduct = null;
+let selectedQty = 1;
+
+function openProductDetail(name) {
+  const item = menuData.find(i => i.name === name);
+  if (!item) return;
+
+  selectedProduct = item;
+  selectedQty = 1;
+
+  pdCategory.textContent = item.category;
+  pdTitle.textContent = item.name;
+  const pdPhoto = document.querySelector(".pd-photo");
+  pdPhoto.innerHTML = `
+    ${item.onSale ? `<span id="pd-sale-badge" class="mini-sale">Sale</span>` : `<span id="pd-sale-badge" class="mini-sale" hidden>Sale</span>`}
+    ${item.image ? `<img src="${item.image}" alt="${item.name}" class="pd-img">` : `<span>Product Photo</span>`}
+  `;
+  pdSaleBadge.hidden = !item.onSale;
+  pdDesc.textContent = item.description || (
+    item.category === "Combo Meals"
+      ? "A value-packed Blendory combo crafted fresh to order. Perfect for post-workout recovery or a complete meal."
+      : `Freshly prepared ${item.category.toLowerCase().slice(0, -1)} made with quality ingredients and balanced nutrition.`
+  );
+
+  if (item.macros) {
+    pdMacros.style.display = "grid";
+    pdMacros.innerHTML = `
+      <div class="macro-box"><strong>${item.macros.kcal}</strong><span>kcal</span></div>
+      <div class="macro-box"><strong>${item.macros.protein}</strong><span>Protein</span></div>
+      <div class="macro-box"><strong>${item.macros.carbs}</strong><span>Carbs</span></div>
+      <div class="macro-box"><strong>${item.macros.fat}</strong><span>Fat</span></div>
+    `;
+  } else {
+    pdMacros.style.display = "none";
+    pdMacros.innerHTML = "";
+  }
+
+  if (item.originalPrice) {
+    pdOldPrice.hidden = false;
+    pdOldPrice.textContent = `₹${item.originalPrice}`;
+  } else {
+    pdOldPrice.hidden = true;
+  }
+
+  pdPrice.textContent = `₹${item.price}`;
+  updateProductSheetQty();
+
+  productOverlay.classList.add("open");
+  productSheet.classList.add("open");
+}
+
+function closeProductDetail() {
+  productOverlay.classList.remove("open");
+  productSheet.classList.remove("open");
+}
+
+function updateProductSheetQty() {
+  if (!selectedProduct) return;
+  pdQtyVal.textContent = selectedQty;
+  pdAddBtn.textContent = `Add to Cart • ₹${selectedProduct.price * selectedQty}`;
+}
+
+pdQtyMinus.addEventListener("click", () => {
+  if (selectedQty > 1) {
+    selectedQty -= 1;
+    updateProductSheetQty();
+  }
+});
+
+pdQtyPlus.addEventListener("click", () => {
+  selectedQty += 1;
+  updateProductSheetQty();
+});
+
+pdAddBtn.addEventListener("click", () => {
+  if (!selectedProduct) return;
+  const existing = cart.find(i => i.name === selectedProduct.name);
+  if (existing) existing.qty += selectedQty;
+  else cart.push({ name: selectedProduct.name, price: selectedProduct.price, qty: selectedQty });
+  updateCartUI();
+  closeProductDetail();
+  openCart();
+});
+
+[pdClose, productOverlay].forEach(el => el.addEventListener("click", closeProductDetail));
+// =========================================
+// ACCOUNT & MEMBERSHIP PAGE (Swap userData with Supabase later)
+// =========================================
+const accountBtn = document.getElementById("account-btn");
+const accountOverlay = document.getElementById("account-overlay");
+const accountPanel = document.getElementById("account-panel");
+const accountClose = document.getElementById("account-close");
+const membershipCard = document.getElementById("membership-card");
+const accOrdersList = document.getElementById("acc-orders-list");
+const toggleMemberDemo = document.getElementById("toggle-member-demo");
+
+let userData = {
+  name: "Daksh Mistry",
+  initials: "DM",
+  phone: "+91 98765 43210",
+  email: "daksh@example.com",
+  address: "Gokul Township, Virar West, Maharashtra 401303",
+  hasMembership: true,
+  membership: {
+    planName: "Daily Fuel Plan",
+    status: "Active", // Active | Paused | Expired
+    mealsLeft: 12,
+    mealsTotal: 20,
+    startedOn: "01 Dec 2026",
+    renewsOn: "31 Dec 2026",
+  },
+  orders: [
+    {
+      id: "BLD-482910",
+      date: "22 Dec 2026",
+      status: "Delivered",
+      summary: "1x Tandoori Chicken Bowl, 1x PB Athlete Fuel",
+      total: 528,
+    },
+    {
+      id: "BLD-471044",
+      date: "18 Dec 2026",
+      status: "Delivered",
+      summary: "1x Paneer Power Wrap",
+      total: 229,
+    },
+  ],
+};
+
+function renderAccount() {
+  document.getElementById("acc-avatar").textContent = userData.initials;
+  document.getElementById("acc-name").textContent = userData.name;
+  document.getElementById("acc-phone").textContent = userData.phone;
+  document.getElementById("acc-email").textContent = userData.email;
+  document.getElementById("acc-address").textContent = userData.address;
+
+  // Membership Card
+  if (userData.hasMembership && userData.membership) {
+    const m = userData.membership;
+    const pct = Math.round((m.mealsLeft / m.mealsTotal) * 100);
+    const statusClass =
+      m.status === "Active" ? "status-active" :
+      m.status === "Paused" ? "status-paused" : "status-expired";
+
+    membershipCard.innerHTML = `
+      <div class="member-top">
+        <span class="muted-small" style="font-weight:700; text-transform:uppercase; letter-spacing:0.04em;">Membership Plan</span>
+        <span class="status-pill ${statusClass}">${m.status}</span>
+      </div>
+      <h4 class="plan-name">${m.planName}</h4>
+      <p class="plan-meta">Daily nutritious meals delivered fresh to your door.</p>
+
+      <div class="progress-wrap">
+        <div class="progress-labels">
+          <span>${m.mealsLeft} of ${m.mealsTotal} meals left</span>
+          <span>${pct}%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" style="width:${pct}%"></div>
+        </div>
+      </div>
+
+      <div class="member-dates">
+        <span>Started: <strong>${m.startedOn}</strong></span>
+        <span>Renews: <strong>${m.renewsOn}</strong></span>
+      </div>
+
+      <div class="member-actions">
+        <button class="outline-pill-sm" type="button" onclick="togglePausePlan()">
+          ${m.status === "Paused" ? "Resume Plan" : "Pause Plan"}
+        </button>
+        <button class="primary-pill-btn" type="button" style="padding:0.65rem;" onclick="alert('Renew flow connects to Razorpay')">
+          Renew / Upgrade
+        </button>
+      </div>
+    `;
+  } else {
+    membershipCard.innerHTML = `
+      <div class="member-top">
+        <span class="muted-small" style="font-weight:700; text-transform:uppercase;">Membership Plan</span>
+        <span class="status-pill status-expired">No Active Plan</span>
+      </div>
+      <h4 class="plan-name">Subscribe &amp; Save</h4>
+      <p class="plan-meta">Get daily high-protein bowls, wraps, and shakes on autopilot with member pricing.</p>
+      <button class="primary-pill-btn full-w" type="button" onclick="closeAccount(); selectCategoryFromDrawer('Combo Meals');">
+        Explore Meal Plans
+      </button>
+    `;
+  }
+
+  // Orders List
+  accOrdersList.innerHTML = userData.orders.length
+    ? userData.orders.map(o => `
+      <div class="order-row">
+        <div class="order-row-top">
+          <strong>#${o.id}</strong>
+          <span class="mini-pill">${o.status}</span>
+        </div>
+        <p class="order-items-txt">${o.summary}</p>
+        <div class="order-row-bottom">
+          <span class="muted-small">${o.date}</span>
+          <strong>₹${o.total}</strong>
+        </div>
+      </div>
+    `).join("")
+    : `<p class="muted-small">No orders yet.</p>`;
+}
+
+function togglePausePlan() {
+  if (!userData.membership) return;
+  userData.membership.status = userData.membership.status === "Paused" ? "Active" : "Paused";
+  renderAccount();
+}
+
+function openAccount() {
+  renderAccount();
+  accountOverlay.classList.add("open");
+  accountPanel.classList.add("open");
+}
+
+function closeAccount() {
+  accountOverlay.classList.remove("open");
+  accountPanel.classList.remove("open");
+}
+
+accountBtn?.addEventListener("click", openAccount);
+[accountClose, accountOverlay].forEach(el => el?.addEventListener("click", closeAccount));
+toggleMemberDemo?.addEventListener("click", () => {
+  userData.hasMembership = !userData.hasMembership;
+  renderAccount();
+});
+renderSections();
+updateCartUI();
+if (bannerTrack && bannerDots.length > 0) {
+  let bannerIndex = 0;
+
+  function goToBanner(index) {
+    bannerIndex = index;
+    bannerTrack.scrollTo({
+      left: bannerTrack.clientWidth * bannerIndex,
+      behavior: "smooth"
+    });
+    bannerDots.forEach((dot, i) => dot.classList.toggle("active", i === bannerIndex));
+  }
+
+  // Click any dot to jump to that banner
+  bannerDots.forEach((dot, i) => {
+    dot.addEventListener("click", () => goToBanner(i));
+  });
+
+  // Auto-swipe every 4 seconds
+  setInterval(() => {
+    const next = (bannerIndex + 1) % bannerDots.length;
+    goToBanner(next);
+  }, 7000);
+
+  // Sync dots when user swipes manually
+  bannerTrack.addEventListener("scroll", () => {
+    const newIndex = Math.round(bannerTrack.scrollLeft / bannerTrack.clientWidth);
+    if (newIndex !== bannerIndex && newIndex >= 0 && newIndex < bannerDots.length) {
+      bannerIndex = newIndex;
+      bannerDots.forEach((dot, i) => dot.classList.toggle("active", i === bannerIndex));
+    }
+  });
+}
+const signOutBtn = document.getElementById("signout-btn");
+
+if (signOutBtn) {
+  signOutBtn.addEventListener("click", async () => {
+    try {
+      if (typeof supabaseClient !== "undefined") {
+        await supabaseClient.auth.signOut({ scope: "local" });
+      }
+    } catch (e) {
+      console.error("Sign out error:", e);
+    }
+
+    // Force-clear both keys from Local Storage
+    localStorage.removeItem("blendoryUser");
+    localStorage.removeItem("sb-xqobpeateznfmpkcbkpj-auth-token");
+    window.location.replace("login.html");
+  });
+}
+// =========================================
+// APP DOWNLOAD POPUP (After Intro & Login)
+// =========================================
+const appPopup = document.getElementById("app-popup-overlay");
+const appPopupClose = document.getElementById("app-popup-close");
+const appPopupLater = document.getElementById("app-popup-later");
+
+function closeAppPopup() {
+  if (appPopup) appPopup.style.display = "none";
+  sessionStorage.setItem("blendoryAppPopupDismissed", "true");
+}
+
+function showAppPopup() {
+  if (!appPopup) return;
+  if (!localStorage.getItem("blendoryUser") || sessionStorage.getItem("blendoryAppPopupDismissed")) return;
+  appPopup.style.display = "flex";
+}
+
+if (appPopup) {
+  const triggerPopupAfterIntro = () => setTimeout(showAppPopup, 400);
+  if (window.__blendoryIntroDone) {
+    triggerPopupAfterIntro();
+  } else {
+    window.addEventListener("blendory:intro-done", triggerPopupAfterIntro, { once: true });
+  }
+}
+
+if (appPopupClose) appPopupClose.addEventListener("click", closeAppPopup);
+if (appPopupLater) appPopupLater.addEventListener("click", closeAppPopup);
+// Open App Download Popup from Header Menu Button
+const drawerAppBtn = document.getElementById("drawer-app-btn");
+if (drawerAppBtn && appPopup) {
+  drawerAppBtn.addEventListener("click", () => {
+    // If your drawer uses a class like "open" or "active", close it here:
+    const menuDrawer = document.getElementById("menu-drawer");
+    if (menuDrawer) menuDrawer.classList.remove("open", "active");
+
+    appPopup.style.display = "flex";
+  });
+}
+
+// Highlight current page link as active
+const currentPage = window.location.pathname.split("/").pop() || "index.html";
+document.querySelectorAll(".header-link").forEach((link) => {
+  if (link.getAttribute("href") === currentPage) {
+    link.classList.add("active");
+  } else {
+    link.classList.remove("active");
+  }
+});
+// Drawer Menu Item -> Close drawer properly + Filter/Scroll (or open categories.html for "All")
+document.querySelectorAll(".drawer-cat-link").forEach((item) => {
+  item.addEventListener("click", () => {
+    const targetCategory = item.getAttribute("data-category");
+
+    // 1. Trigger your existing close button so BOTH the drawer and dark overlay close
+    const sideCloseBtn = document.getElementById("side-close");
+    if (sideCloseBtn) {
+      sideCloseBtn.click();
+    }
+
+    // 2. If "All" is clicked, open the dedicated split-view category page
+    if (targetCategory === "All") {
+      window.location.href = "categories.html";
+      return;
+    }
+
+    // 3. Otherwise, click the matching category chip & scroll on index.html
+    const matchingChip = document.querySelector(`.cat-chip[data-category="${targetCategory}"]`);
+    if (matchingChip) {
+      matchingChip.click();
+    }
+
+    const categoryRow = document.getElementById("category-row");
+    if (categoryRow) {
+      categoryRow.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  });
+});
+// Homepage "All" category cube -> open dedicated categories.html page
+const allCatChip = document.querySelector('.cat-chip[data-category="All"]');
+if (allCatChip) {
+  allCatChip.addEventListener("click", (e) => {
+    e.preventDefault();
+    window.location.href = "categories.html";
+  });
+}
+window.addEventListener("pageshow", () => {
+  cart = JSON.parse(localStorage.getItem("blendoryCart") || "[]");
+  const badge = document.getElementById("cart-count");
+  if (badge) {
+    badge.textContent = cart.reduce((sum, item) => sum + (item.qty || 1), 0);
+  }
+  if (typeof renderCart === "function") {
+    renderCart();
+  }
+});
+async function syncMenuWithSupabase() {
+  if (typeof supabaseClient === "undefined") return;
+
+  const { data: liveProducts, error } = await supabaseClient
+    .from("products")
+    .select("*");
+
+  if (error || !liveProducts) return;
+
+  const outOfStockNames = new Set(
+    liveProducts
+      .filter(p => !p.in_stock)
+      .map(p => p.name.trim().toLowerCase())
+  );
+
+  const activeMenu = menuData.filter(
+    item => !outOfStockNames.has(item.name.trim().toLowerCase())
+  );
+
+  const existingNames = new Set(menuData.map(i => i.name.trim().toLowerCase()));
+  liveProducts.forEach(p => {
+    if (p.in_stock && !existingNames.has(p.name.trim().toLowerCase())) {
+      activeMenu.push({
+        name: p.name,
+        category: p.category,
+        macros: p.calories
+          ? { kcal: p.calories, protein: `${p.protein_g || 0}g`, carbs: `${p.carbs_g || 0}g`, fat: `${p.fats_g || 0}g` }
+          : null,
+        price: Number(p.price),
+        image: p.image_url || "assets/vegan-green-bowl.png"
+      });
+    }
+  });
+
+  menuData.length = 0;
+  menuData.push(...activeMenu);
+  localStorage.setItem("blendoryCatalog", JSON.stringify(menuData));
+
+  // Uses your actual homepage render function
+  renderSections();
+}
+
+syncMenuWithSupabase();

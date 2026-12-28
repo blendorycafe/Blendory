@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Account — Blendory</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="checkout-body">
+  <div class="checkout-shell">
+    <!-- Top Bar -->
+    <header class="checkout-header">
+      <a href="index.html" class="checkout-back-btn" aria-label="Back to Home">&larr;</a>
+      <div>
+        <h1>My Account</h1>
+        <p>Manage your profile &amp; recent orders</p>
+      </div>
+    </header>
+
+    <main class="checkout-grid">
+      <!-- Left Column: Profile + Membership + Saved Address + Sign Out -->
+      <section class="checkout-left">
+        <div class="acc-card profile-card" style="flex-direction:column; align-items:stretch;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <div class="profile-avatar" id="acc-avatar">DM</div>
+              <div class="profile-info">
+                <h4 id="acc-name">Loading...</h4>
+                <p id="acc-email" class="muted-small"></p>
+              </div>
+            </div>
+            <button id="edit-name-btn" type="button" class="outline-pill-sm" style="padding:4px 10px; font-size:0.76rem;">
+              Edit
+            </button>
+          </div>
+
+          <!-- Hidden Edit Name Form -->
+          <div id="edit-name-form" style="display:none; margin-top:12px; gap:8px; align-items:center;">
+            <input
+              id="edit-name-input"
+              type="text"
+              placeholder="Enter your full name"
+              style="flex:1; padding:9px 12px; border-radius:12px; border:1.5px solid #d2e4da; background:#f8fbf9; font-family:inherit; font-size:0.9rem; box-sizing:border-box;"
+            />
+            <button id="save-name-btn" type="button" class="primary-pill-btn" style="padding:8px 14px;">Save</button>
+            <button id="cancel-name-btn" type="button" class="outline-pill-sm" style="padding:8px 12px;">Cancel</button>
+          </div>
+        </div>
+
+        <!-- Membership Plan Card -->
+        <div class="acc-card membership-card" id="membership-card">
+          <p>Loading membership...</p>
+        </div>
+
+        <!-- Saved Default Address Card -->
+        <div class="acc-card">
+          <div class="acc-card-header" style="display:flex; justify-content:space-between; align-items:center;">
+            <h4>Saved Address</h4>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span class="mini-pill">Default</span>
+              <button id="edit-addr-btn" type="button" class="outline-pill-sm" style="padding:4px 10px; font-size:0.76rem;">
+                Edit
+              </button>
+            </div>
+          </div>
+
+          <p id="acc-address" class="address-text">
+            No default address saved yet. Click Edit to add one.
+          </p>
+
+          <!-- Hidden Edit Form (3 Separate Boxes) -->
+          <div id="edit-addr-form" style="display:none; margin-top:10px; flex-direction:column; gap:8px;">
+            <input id="edit-flat-input" type="text" placeholder="Flat / Floor / Wing (e.g. 1901, B-Wing)" style="width:100%; padding:10px 12px; border-radius:12px; border:1.5px solid #d2e4da; background:#f8fbf9; font-family:inherit; font-size:0.9rem; box-sizing:border-box;" />
+            <input id="edit-building-input" type="text" placeholder="Building / Society Name" style="width:100%; padding:10px 12px; border-radius:12px; border:1.5px solid #d2e4da; background:#f8fbf9; font-family:inherit; font-size:0.9rem; box-sizing:border-box;" />
+            <input id="edit-area-input" type="text" placeholder="Area / Street / Landmark" style="width:100%; padding:10px 12px; border-radius:12px; border:1.5px solid #d2e4da; background:#f8fbf9; font-family:inherit; font-size:0.9rem; box-sizing:border-box;" />
+            <div style="display:flex; gap:8px; margin-top:4px;">
+              <button id="save-addr-btn" type="button" class="primary-pill-btn" style="flex:1; padding:8px;">Save</button>
+              <button id="cancel-addr-btn" type="button" class="outline-pill-sm" style="flex:1; padding:8px;">Cancel</button>
+            </div>
+          </div>
+        </div>
+
+        <button id="signout-btn" class="signout-btn" type="button">Sign Out</button>
+      </section>
+
+      <!-- Right Column: Real Recent Orders from Supabase -->
+      <aside class="checkout-right">
+        <div class="acc-card">
+          <div class="acc-card-header" style="display:flex; justify-content:space-between; align-items:center;">
+            <h4>Recent Orders</h4>
+            <a href="orders.html" class="co-pill" style="text-decoration:none;">View All</a>
+          </div>
+          <div id="acc-orders-list" class="orders-list">
+            <p>Loading your orders...</p>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script>
+    let currentUser = null;
+
+    function renderProfile(name, email) {
+      const displayName = (name || "Blendory User").trim();
+      document.getElementById("acc-name").textContent = displayName;
+      document.getElementById("acc-email").textContent = email || "";
+      const initials = displayName
+        .split(" ")
+        .filter(Boolean)
+        .map((n) => n[0])
+        .join("")
+        .toUpperCase()
+        .slice(0, 2);
+      document.getElementById("acc-avatar").textContent = initials || "BU";
+    }
+
+    async function initAccount() {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+
+      if (!session || !session.user) {
+        localStorage.removeItem("blendoryUser");
+        window.location.replace("login.html");
+        return;
+      }
+
+      const authUser = session.user;
+      const meta = authUser.user_metadata || {};
+      const liveName = meta.full_name || meta.name || "Blendory User";
+      const liveEmail = authUser.email || "";
+
+      currentUser = {
+        id: authUser.id,
+        name: liveName,
+        contact: liveEmail,
+        defaultAddress: meta.default_address || ""
+      };
+      localStorage.setItem("blendoryUser", JSON.stringify(currentUser));
+
+      renderProfile(liveName, liveEmail);
+      loadSavedAddress(authUser);
+      loadMembership();
+      loadRecentOrders();
+    }
+
+    // =========================================
+    // EDIT NAME
+    // =========================================
+    const editNameBtn = document.getElementById("edit-name-btn");
+    const editNameForm = document.getElementById("edit-name-form");
+    const editNameInput = document.getElementById("edit-name-input");
+    const saveNameBtn = document.getElementById("save-name-btn");
+    const cancelNameBtn = document.getElementById("cancel-name-btn");
+
+    editNameBtn.addEventListener("click", () => {
+      editNameInput.value = currentUser?.name || "";
+      editNameForm.style.display = "flex";
+      editNameBtn.style.display = "none";
+      editNameInput.focus();
+    });
+
+    cancelNameBtn.addEventListener("click", () => {
+      editNameForm.style.display = "none";
+      editNameBtn.style.display = "inline-block";
+    });
+
+    saveNameBtn.addEventListener("click", async () => {
+      const newName = editNameInput.value.trim();
+      if (!newName) {
+        alert("Please enter a valid name.");
+        return;
+      }
+
+      saveNameBtn.disabled = true;
+      saveNameBtn.textContent = "Saving...";
+
+      const { error } = await supabaseClient.auth.updateUser({
+        data: {
+          full_name: newName,
+          name: newName
+        }
+      });
+
+      saveNameBtn.disabled = false;
+      saveNameBtn.textContent = "Save";
+
+      if (error) {
+        alert("Could not update name: " + error.message);
+        return;
+      }
+
+      currentUser.name = newName;
+      localStorage.setItem("blendoryUser", JSON.stringify(currentUser));
+      renderProfile(newName, currentUser.contact);
+
+      editNameForm.style.display = "none";
+      editNameBtn.style.display = "inline-block";
+    });
+
+    // =========================================
+    // MEMBERSHIP PLAN
+    // =========================================
+    async function loadMembership() {
+      const card = document.getElementById("membership-card");
+      if (!card || !currentUser || !currentUser.id) return;
+
+      const { data: plans, error } = await supabaseClient
+        .from("memberships")
+        .select("*")
+        .eq("user_id", currentUser.id)
+        .order("created_at", { ascending: false })
+        .limit(1);
+
+      if (error) {
+        card.innerHTML = `<p>Could not load membership plan.</p>`;
+        return;
+      }
+
+      const plan = plans && plans[0];
+
+      if (!plan) {
+        card.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="muted-small" style="letter-spacing:0.06em;">MEMBERSHIP PLAN</span>
+            <span class="co-pill">No Active Plan</span>
+          </div>
+          <h4 style="margin:8px 0 4px;">No Membership Yet</h4>
+          <p class="muted-small" style="margin-bottom:14px;">
+            Subscribe to Flex Meal, Complete Hot &amp; Cold, or Performance Plans starting at ₹125/meal.
+          </p>
+          <a href="membership.html" class="primary-pill-btn full-w" style="display:block; text-align:center; text-decoration:none;">
+            Explore Plans &rarr;
+          </a>
+        `;
+        return;
+      }
+
+      const percent = Math.max(0, Math.min(100, Math.round((plan.meals_left / plan.total_meals) * 100)));
+      const startStr = new Date(plan.start_date).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+      const renewStr = new Date(plan.renew_date).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+      const isPaused = plan.status === "paused";
+
+      card.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="muted-small" style="letter-spacing:0.06em;">MEMBERSHIP PLAN</span>
+          <span class="co-pill" style="${isPaused ? 'background:#f3e8d2; color:#7a5200;' : 'background:#1B3B2B; color:#fff;'}">
+            ${plan.status.toUpperCase()}
+          </span>
+        </div>
+        <h4 style="margin:8px 0 4px;">${plan.plan_name}</h4>
+        <p class="muted-small" style="margin-bottom:12px;">Daily nutritious meals delivered fresh to your door.</p>
+
+        <div style="display:flex; justify-content:space-between; font-size:0.85rem; margin-bottom:6px;">
+          <span><strong>${plan.meals_left}</strong> of ${plan.total_meals} meals left</span>
+          <span>${percent}%</span>
+        </div>
+        <div style="width:100%; height:8px; background:#e5ebe7; border-radius:99px; overflow:hidden; margin-bottom:12px;">
+          <div style="width:${percent}%; height:100%; background:#1B3B2B; border-radius:99px;"></div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; font-size:0.82rem; opacity:0.75; margin-bottom:14px;">
+          <span>Started: ${startStr}</span>
+          <span>Renews: ${renewStr}</span>
+        </div>
+
+        <div style="display:flex; gap:10px;">
+          <button id="toggle-pause-btn" type="button" class="outline-pill-sm" style="flex:1; padding:10px;">
+            ${isPaused ? "Resume Plan" : "Pause Plan"}
+          </button>
+          <a href="membership.html" class="primary-pill-btn" style="flex:1; text-align:center; text-decoration:none; padding:10px;">
+            Renew / Upgrade
+          </a>
+        </div>
+      `;
+
+      document.getElementById("toggle-pause-btn").addEventListener("click", async () => {
+        const nextStatus = isPaused ? "active" : "paused";
+        const { error: updateErr } = await supabaseClient
+          .from("memberships")
+          .update({ status: nextStatus })
+          .eq("id", plan.id);
+
+        if (updateErr) {
+          alert("Could not update plan: " + updateErr.message);
+          return;
+        }
+        loadMembership();
+      });
+    }
+
+    // =========================================
+    // DEFAULT ADDRESS LOAD & EDIT (3 BOXES)
+    // =========================================
+    const accAddressEl = document.getElementById("acc-address");
+    const editAddrBtn = document.getElementById("edit-addr-btn");
+    const editAddrForm = document.getElementById("edit-addr-form");
+    const editFlatInput = document.getElementById("edit-flat-input");
+    const editBuildingInput = document.getElementById("edit-building-input");
+    const editAreaInput = document.getElementById("edit-area-input");
+    const saveAddrBtn = document.getElementById("save-addr-btn");
+    const cancelAddrBtn = document.getElementById("cancel-addr-btn");
+
+    let savedAddrParts = { flat: "", building: "", area: "" };
+
+    function formatAddress(parts) {
+      return [parts.flat, parts.building, parts.area].filter(Boolean).join(", ");
+    }
+
+    async function loadSavedAddress(authUser) {
+      const meta = authUser?.user_metadata || {};
+      if (meta.default_flat || meta.default_building || meta.default_area) {
+        savedAddrParts = {
+          flat: meta.default_flat || "",
+          building: meta.default_building || "",
+          area: meta.default_area || ""
+        };
+        localStorage.setItem("blendoryDefaultAddrParts", JSON.stringify(savedAddrParts));
+        localStorage.setItem("blendoryDefaultAddress", formatAddress(savedAddrParts));
+      } else if (meta.default_address) {
+        savedAddrParts = { flat: "", building: "", area: meta.default_address };
+        localStorage.setItem("blendoryDefaultAddress", meta.default_address);
+      } else {
+        savedAddrParts = { flat: "", building: "", area: "" };
+        localStorage.removeItem("blendoryDefaultAddrParts");
+        localStorage.removeItem("blendoryDefaultAddress");
+      }
+
+      const formatted = formatAddress(savedAddrParts);
+      accAddressEl.textContent = formatted || "No default address saved yet. Click Edit to add one.";
+    }
+
+    editAddrBtn.addEventListener("click", () => {
+      editFlatInput.value = savedAddrParts.flat || "";
+      editBuildingInput.value = savedAddrParts.building || "";
+      editAreaInput.value = savedAddrParts.area || "";
+      editAddrForm.style.display = "flex";
+      editAddrBtn.style.display = "none";
+      editFlatInput.focus();
+    });
+
+    cancelAddrBtn.addEventListener("click", () => {
+      editAddrForm.style.display = "none";
+      editAddrBtn.style.display = "inline-block";
+    });
+
+    saveAddrBtn.addEventListener("click", async () => {
+      const flat = editFlatInput.value.trim();
+      const building = editBuildingInput.value.trim();
+      const area = editAreaInput.value.trim();
+
+      if (!area) {
+        alert("Please enter at least the Area / Street / Landmark.");
+        return;
+      }
+
+      savedAddrParts = { flat, building, area };
+      const fullAddr = formatAddress(savedAddrParts);
+
+      saveAddrBtn.disabled = true;
+      saveAddrBtn.textContent = "Saving...";
+
+      if (currentUser) {
+        currentUser.defaultAddress = fullAddr;
+        localStorage.setItem("blendoryUser", JSON.stringify(currentUser));
+      }
+      localStorage.setItem("blendoryDefaultAddress", fullAddr);
+      localStorage.setItem("blendoryDefaultAddrParts", JSON.stringify(savedAddrParts));
+
+      const { error } = await supabaseClient.auth.updateUser({
+        data: {
+          default_flat: flat,
+          default_building: building,
+          default_area: area,
+          default_address: fullAddr
+        }
+      });
+      if (error) {
+        console.warn("Could not sync address to Supabase:", error.message);
+      }
+
+      accAddressEl.textContent = fullAddr;
+      editAddrForm.style.display = "none";
+      editAddrBtn.style.display = "inline-block";
+      saveAddrBtn.disabled = false;
+      saveAddrBtn.textContent = "Save";
+    });
+
+    // =========================================
+    // RECENT ORDERS
+    // =========================================
+    async function loadRecentOrders() {
+      const container = document.getElementById("acc-orders-list");
+      if (!currentUser || !currentUser.id) return;
+
+      const { data: orders, error } = await supabaseClient
+        .from("orders")
+        .select("*")
+        .eq("user_id", currentUser.id)
+        .order("created_at", { ascending: false })
+        .limit(3);
+
+      if (error) {
+        container.innerHTML = `<p>Could not load orders: ${error.message}</p>`;
+        return;
+      }
+
+      if (!orders || orders.length === 0) {
+        container.innerHTML = `
+          <div class="co-empty">
+            <p>No orders yet.</p>
+            <a href="index.html">Browse Menu &rarr;</a>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = orders.map((order) => {
+        const shortId = `#BLD-${order.id.slice(0, 6).toUpperCase()}`;
+        const itemsText = (order.items || [])
+          .map((item) => `${item.qty}× ${item.name}`)
+          .join(", ");
+        const date = new Date(order.created_at).toLocaleDateString("en-IN", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric"
+        });
+        const statusLabel = order.status === "paid" ? "Paid" : "COD Pending";
+
+        return `
+          <div style="background:#f5f7f5; border-radius:14px; padding:14px 16px; margin-top:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong>${shortId}</strong>
+              <span class="co-pill">${statusLabel}</span>
+            </div>
+            <p style="margin:6px 0; font-size:0.9rem; opacity:0.85;">${itemsText || "Blendory Order"}</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.9rem;">
+              <span style="opacity:0.7;">${date}</span>
+              <strong>₹${order.total_amount}</strong>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("signout-btn").addEventListener("click", async () => {
+      await supabaseClient.auth.signOut();
+      localStorage.removeItem("blendoryUser");
+      localStorage.removeItem("blendoryDefaultAddress");
+      localStorage.removeItem("blendoryDefaultAddrParts");
+      window.location.replace("login.html");
+    });
+
+    initAccount();
+  </script>
+</body>
+</html>
