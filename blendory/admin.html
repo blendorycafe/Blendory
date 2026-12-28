@@ -239,7 +239,8 @@
               <input id="b-title" class="adm-input" placeholder="Title (e.g. Wraps at 50% Off)" required />
               <input id="b-subtitle" class="adm-input" placeholder="Subtitle (e.g. Freshly grilled & high protein.)" />
               <input id="b-note" class="adm-input" placeholder="Small note (e.g. *T&C apply)" />
-              <input id="b-image" class="adm-input" style="grid-column: 1 / -1;" placeholder="Image URL (e.g. assets/wrap.png or https://...)" />
+              <input id="b-image-file" type="file" accept="image/*" class="adm-input" />
+<input id="b-image" class="adm-input" placeholder="Or paste Image URL (optional if uploading file)" />
             </div>
             <div style="display:flex; justify-content:flex-end; margin-top:10px;">
               <button type="submit" class="primary-pill-btn">+ Add Banner</button>
@@ -784,19 +785,41 @@
   }
 
   bannerForm?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const { error } = await supabaseClient.from("banners").insert([{
-      badge: document.getElementById("b-badge").value.trim(),
-      title: document.getElementById("b-title").value.trim(),
-      subtitle: document.getElementById("b-subtitle").value.trim(),
-      note: document.getElementById("b-note").value.trim(),
-      image_url: document.getElementById("b-image").value.trim(),
-      is_active: true
-    }]);
-    if (error) return alert("Failed to add banner: " + error.message);
-    bannerForm.reset();
-    loadAdminBanners();
-  });
+  e.preventDefault();
+
+  let image_url = document.getElementById("b-image").value.trim();
+  const fileInput = document.getElementById("b-image-file");
+
+  if (fileInput?.files && fileInput.files[0]) {
+    const file = fileInput.files[0];
+    const fileName = `banners/${Date.now()}-${file.name.replace(/\s+/g, "-")}`;
+    const { error: upErr } = await supabaseClient.storage
+      .from("menu-images")
+      .upload(fileName, file);
+
+    if (upErr) return alert("Banner image upload failed: " + upErr.message);
+
+    const { data: pub } = supabaseClient.storage
+      .from("menu-images")
+      .getPublicUrl(fileName);
+    image_url = pub.publicUrl;
+  }
+
+  const { error } = await supabaseClient.from("banners").insert([{
+    badge: document.getElementById("b-badge").value.trim(),
+    title: document.getElementById("b-title").value.trim(),
+    subtitle: document.getElementById("b-subtitle").value.trim(),
+    note: document.getElementById("b-note").value.trim(),
+    image_url,
+    is_active: true
+  }]);
+
+  if (error) return alert("Failed to add banner: " + error.message);
+
+  bannerForm.reset();
+  if (fileInput) fileInput.value = "";
+  loadAdminBanners();
+});
 
   window.toggleBanner = async (id, nextState) => {
     await supabaseClient.from("banners").update({ is_active: nextState }).eq("id", id);
