@@ -35,23 +35,33 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: "Invalid payment signature" });
     }
 
-    // 2. Mark order as paid in Supabase
-    const updateRes = await fetch(`${supabaseUrl}/rest/v1/orders?id=eq.${encodeURIComponent(orderId)}`, {
-      method: "PATCH",
-      headers: {
-        apikey: serviceRoleKey,
-        Authorization: `Bearer ${serviceRoleKey}`,
-        "Content-Type": "application/json",
-        Prefer: "return=representation",
-      },
-      body: JSON.stringify({ status: "paid" }),
-    });
+    // 2. Mark order as paid in Supabase and store payment ID
+    const updateRes = await fetch(
+      `${supabaseUrl}/rest/v1/orders?id=eq.${encodeURIComponent(orderId)}`,
+      {
+        method: "PATCH",
+        headers: {
+          apikey: serviceRoleKey,
+          Authorization: `Bearer ${serviceRoleKey}`,
+          "Content-Type": "application/json",
+          Prefer: "return=representation",
+        },
+        body: JSON.stringify({
+          status: "paid",
+          razorpay_payment_id,
+        }),
+      }
+    );
 
     if (!updateRes.ok) {
       const errText = await updateRes.text();
       return res.status(502).json({ error: `Failed to update order: ${errText}` });
     }
 
+    const updatedRows = await updateRes.json();
+    if (!Array.isArray(updatedRows) || updatedRows.length === 0) {
+      return res.status(404).json({ error: "Order not found to update" });
+    }
     return res.status(200).json({ verified: true, paymentId: razorpay_payment_id });
   } catch (err) {
     return res.status(500).json({ error: err.message || "Server error" });
