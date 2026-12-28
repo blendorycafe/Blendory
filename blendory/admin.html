@@ -152,6 +152,7 @@
         <button class="adm-tab" onclick="switchAdminTab('products')">Menu Items</button>
         <button class="adm-tab" onclick="switchAdminTab('coupons')">Coupons</button>
         <button class="adm-tab" onclick="switchAdminTab('slabs')">Delivery Fees</button>
+        <button class="adm-tab" onclick="switchAdminTab('banners')">Banners</button>
         <button class="adm-tab" id="refresh-btn" type="button" style="margin-left:auto;">↻ Refresh</button>
       </div>
 
@@ -228,18 +229,25 @@
         </div>
         <div id="admin-slabs-list">Loading delivery fee slabs...</div>
       </section>
-  <section class="adm-card" style="margin-top:20px;">
-  <h3>Homepage Banners</h3>
-  <form id="banner-form" style="display:grid; gap:8px; margin-bottom:14px;">
-    <input id="b-badge" placeholder="Badge (e.g. Limited Offer)" />
-    <input id="b-title" placeholder="Title (e.g. Wraps at 50% Off)" required />
-    <input id="b-subtitle" placeholder="Subtitle (e.g. Freshly grilled & high protein.)" />
-    <input id="b-note" placeholder="Small note (e.g. *T&C apply)" />
-    <input id="b-image" placeholder="Image URL (e.g. assets/wrap.png or https://...)" />
-    <button type="submit">Add Banner</button>
-  </form>
-  <div id="admin-banners-list"></div>
-</section>
+  <!-- 4. BANNERS TAB -->
+      <section id="tab-banners" class="admin-tab" style="display:none;">
+        <div class="rdr-card" style="margin-bottom:16px;">
+          <h3 style="margin:0 0 12px;">Add Homepage Banner</h3>
+          <form id="banner-form">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+              <input id="b-badge" class="adm-input" placeholder="Badge (e.g. Limited Offer)" />
+              <input id="b-title" class="adm-input" placeholder="Title (e.g. Wraps at 50% Off)" required />
+              <input id="b-subtitle" class="adm-input" placeholder="Subtitle (e.g. Freshly grilled & high protein.)" />
+              <input id="b-note" class="adm-input" placeholder="Small note (e.g. *T&C apply)" />
+              <input id="b-image" class="adm-input" style="grid-column: 1 / -1;" placeholder="Image URL (e.g. assets/wrap.png or https://...)" />
+            </div>
+            <div style="display:flex; justify-content:flex-end; margin-top:10px;">
+              <button type="submit" class="primary-pill-btn">+ Add Banner</button>
+            </div>
+          </form>
+        </div>
+        <div id="admin-banners-list">Loading banners...</div>
+      </section>
     </main>
   </div>
 
@@ -566,6 +574,7 @@
       if (tab === "products") loadAdminProducts();
       if (tab === "coupons") loadAdminCoupons();
       if (tab === "slabs") loadAdminSlabs();
+      if (tab === "banners") loadAdminBanners();
     }
 
     // ---- PRODUCTS ----
