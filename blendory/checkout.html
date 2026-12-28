@@ -438,35 +438,41 @@
     loadAvailableOrderCoupons();
     loadDeliverySlabs();
 
-    async function saveOrderToSupabase(orderDetails, paymentMethod, paymentId, status) {
-      const { error } = await supabaseClient.from("orders").insert([{
-        customer_lat: Number(document.getElementById("customer-lat").value) || null,
-        customer_lng: Number(document.getElementById("customer-lng").value) || null,
-        user_id: user?.id || null,
-        customer_name: orderDetails.name,
-        customer_email: user?.contact || "",
-        customer_phone: orderDetails.phone,
-        delivery_address: orderDetails.address + (orderDetails.note ? ` (Note: ${orderDetails.note})` : ""),
-        items: orderDetails.items,
-        total_amount: orderDetails.totalAmount,
-        payment_method: paymentMethod,
-        razorpay_payment_id: paymentId,
-        status: status,
-        promo_code: appliedPromoCode
-      }]);
+    async function saveOrderToSupabase(orderDetails, paymentMethod, paymentId, status, orderId) {
+      const { data, error } = await supabaseClient
+        .from("orders")
+        .insert([{
+          id: orderId,
+          customer_lat: Number(document.getElementById("customer-lat").value) || null,
+          customer_lng: Number(document.getElementById("customer-lng").value) || null,
+          user_id: user?.id || null,
+          customer_name: orderDetails.name,
+          customer_email: user?.contact || "",
+          customer_phone: orderDetails.phone,
+          delivery_address: orderDetails.address + (orderDetails.note ? ` (Note: ${orderDetails.note})` : ""),
+          items: orderDetails.items,
+          total_amount: orderDetails.totalAmount,
+          payment_method: paymentMethod,
+          razorpay_payment_id: paymentId,
+          status: status,
+          promo_code: appliedPromoCode
+        }])
+        .select("id")
+        .single();
 
-      if (error) {
+      if (error || !data?.id) {
         console.error("Failed to save order:", error);
-        alert("Order completed, but failed to save to database: " + error.message);
-        return false;
+        alert("Order completed, but failed to save to database: " + (error?.message || "No row returned"));
+        return null;
       }
-      return true;
+      return data.id;
     }
 
     async function startRazorpayCheckout(orderDetails, selectedPay) {
-  const orderId = crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
-  const saved = await saveOrderToSupabase(orderDetails, selectedPay, null, "pending");
-  if (!saved) return;
+      const clientOrderId = crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
+      const orderId = await saveOrderToSupabase(orderDetails, selectedPay, null, "pending", clientOrderId);
+      if (!orderId) return;
+      // rest of startRazorpayCheckout stays the same, using `orderId`
   placeOrderBtn.disabled = true;
   placeOrderBtn.textContent = "Opening Razorpay...";
 
