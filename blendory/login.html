@@ -17,6 +17,34 @@
         <p>Blend Your Life. Sign in to order fresh bowls, wraps &amp; shakes.</p>
       </div>
 
+      <div class="login-tabs">
+        <button id="tab-login" class="login-tab active" type="button">Sign In</button>
+        <button id="tab-signup" class="login-tab" type="button">Create Account</button>
+      </div>
+
+      <form id="login-form" class="login-form">
+        <div class="login-field" id="name-field" style="display: none;">
+          <label for="login-name">Full Name</label>
+          <input id="login-name" type="text" placeholder="Enter your name" />
+        </div>
+
+        <div class="login-field">
+          <label for="login-email">Email Address</label>
+          <input id="login-email" type="email" placeholder="you@email.com" required />
+        </div>
+
+        <div class="login-field">
+          <label for="login-password">Password</label>
+          <input id="login-password" type="password" minlength="6" placeholder="Enter password" required />
+        </div>
+
+        <button id="login-submit" class="login-submit-btn" type="submit">
+          Sign In &rarr;
+        </button>
+      </form>
+
+      <div class="login-divider"><span>or</span></div>
+
       <button type="button" id="google-signin-btn" class="google-btn">
         Continue with Google
       </button>
@@ -30,8 +58,71 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
   <script>
+    const tabLogin = document.getElementById("tab-login");
+    const tabSignup = document.getElementById("tab-signup");
+    const nameField = document.getElementById("name-field");
+    const loginSubmit = document.getElementById("login-submit");
+    const loginForm = document.getElementById("login-form");
     const guestBtn = document.getElementById("guest-btn");
     const googleBtn = document.getElementById("google-signin-btn");
+
+    let mode = "login";
+
+    function saveUserAndGo(user, fallbackName) {
+      localStorage.setItem("blendoryUser", JSON.stringify({
+        id: user.id,
+        name: fallbackName || user.user_metadata?.full_name || user.email.split("@")[0],
+        contact: user.email,
+        loggedIn: true,
+        guest: false
+      }));
+      window.location.replace("account.html");
+    }
+
+    tabLogin.addEventListener("click", () => {
+      mode = "login";
+      tabLogin.classList.add("active");
+      tabSignup.classList.remove("active");
+      nameField.style.display = "none";
+      loginSubmit.textContent = "Sign In →";
+    });
+
+    tabSignup.addEventListener("click", () => {
+      mode = "signup";
+      tabSignup.classList.add("active");
+      tabLogin.classList.remove("active");
+      nameField.style.display = "flex";
+      loginSubmit.textContent = "Create Account →";
+    });
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fullName = document.getElementById("login-name").value.trim();
+      const email = document.getElementById("login-email").value.trim();
+      const password = document.getElementById("login-password").value;
+
+      loginSubmit.disabled = true;
+      try {
+        if (mode === "signup") {
+          const { data, error } = await supabaseClient.auth.signUp({
+            email,
+            password,
+            options: { data: { full_name: fullName } }
+          });
+          if (error) return alert(error.message);
+          if (!data.session) {
+            return alert("Account created. Check your email to confirm, or disable Confirm email in Supabase.");
+          }
+          saveUserAndGo(data.user, fullName);
+        } else {
+          const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+          if (error || !data.user) return alert(error?.message || "Invalid email or password.");
+          saveUserAndGo(data.user, fullName);
+        }
+      } finally {
+        loginSubmit.disabled = false;
+      }
+    });
 
     guestBtn.addEventListener("click", () => {
       localStorage.setItem("blendoryUser", JSON.stringify({
@@ -43,22 +134,16 @@
       window.location.replace("index.html");
     });
 
-    if (googleBtn) {
-      googleBtn.addEventListener("click", async () => {
-        const { error } = await supabaseClient.auth.signInWithOAuth({
-          provider: "google",
-          options: {
-            redirectTo: `${window.location.origin}/index.html`
-          }
-        });
-        if (error) {
-          alert("Google sign-in failed: " + error.message);
-        }
+    googleBtn?.addEventListener("click", async () => {
+      const { error } = await supabaseClient.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: `${window.location.origin}/index.html` }
       });
-    }
+      if (error) alert("Google sign-in failed: " + error.message);
+    });
 
-    supabaseClient.auth.getSession().then(({ data: { session } }) => {
-      if (session && session.user) {
+    supabaseClient.auth.onAuthStateChange((_event, session) => {
+      if (session?.user) {
         localStorage.setItem("blendoryUser", JSON.stringify({
           id: session.user.id,
           name: session.user.user_metadata?.full_name || session.user.email.split("@")[0],
