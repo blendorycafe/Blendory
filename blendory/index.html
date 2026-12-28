@@ -386,6 +386,50 @@
   <!-- 2. Your config file -->
   <script src="supabase-config.js"></script>
   <!-- 3. Your own JS file (always goes AFTER Supabase) -->
+  <script>
+    (async function hydrateBannersBeforeScript() {
+      const track = document.getElementById("banner-track");
+      const dotsWrap = document.getElementById("banner-dots");
+      if (!track || !dotsWrap || typeof supabaseClient === "undefined") return;
+
+      const { data, error } = await supabaseClient
+        .from("banners")
+        .select("badge, title, subtitle, note, image_url, sort_order, id")
+        .eq("is_active", true)
+        .order("sort_order", { ascending: true })
+        .order("id", { ascending: true });
+
+      if (error || !Array.isArray(data) || data.length === 0) return;
+
+      const esc = (s = "") =>
+        String(s)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+
+      track.innerHTML = data.map((b, i) => {
+        const themeClass = i % 3 === 1 ? "promo-sage" : i % 3 === 2 ? "promo-sand" : "";
+        return `
+          <div class="promo-card ${themeClass}">
+            <div class="promo-img">
+              ${b.image_url ? `<img src="${esc(b.image_url)}" alt="${esc(b.title || "Banner")}" />` : ""}
+            </div>
+            <div class="promo-text">
+              ${b.badge ? `<span class="promo-pill">${esc(b.badge)}</span>` : ""}
+              <h2>${esc(b.title || "")}</h2>
+              ${b.subtitle ? `<p>${esc(b.subtitle)}</p>` : ""}
+              ${b.note ? `<small>${esc(b.note)}</small>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      dotsWrap.innerHTML = data
+        .map((_, i) => `<span class="dot${i === 0 ? " active" : ""}" data-index="${i}"></span>`)
+        .join("");
+    })();
+  </script>
   <script src="script.js"></script>
 </body>
 </html>
