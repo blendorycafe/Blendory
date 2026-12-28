@@ -236,11 +236,12 @@
           <form id="banner-form">
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
               <input id="b-badge" class="adm-input" placeholder="Badge (e.g. Limited Offer)" />
-              <input id="b-title" class="adm-input" placeholder="Title (e.g. Wraps at 50% Off)" required />
+              <input id="b-title" class="adm-input" placeholder="Title (e.g. Wraps at 10% Off)" required />
               <input id="b-subtitle" class="adm-input" placeholder="Subtitle (e.g. Freshly grilled & high protein.)" />
               <input id="b-note" class="adm-input" placeholder="Small note (e.g. *T&C apply)" />
               <input id="b-image-file" type="file" accept="image/*" class="adm-input" />
 <input id="b-image" class="adm-input" placeholder="Or paste Image URL (optional if uploading file)" />
+              <input id="b-link" class="adm-input" style="grid-column: 1 / -1;" placeholder="Click Link (optional, e.g. membership.html or categories.html)" />
             </div>
             <div style="display:flex; justify-content:flex-end; margin-top:10px;">
               <button type="submit" class="primary-pill-btn">+ Add Banner</button>
@@ -811,6 +812,7 @@
     subtitle: document.getElementById("b-subtitle").value.trim(),
     note: document.getElementById("b-note").value.trim(),
     image_url,
+    link_url: document.getElementById("b-link").value.trim() || null,
     is_active: true
   }]);
 
