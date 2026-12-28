@@ -394,7 +394,7 @@
 
       const { data, error } = await supabaseClient
         .from("banners")
-        .select("badge, title, subtitle, note, image_url, sort_order, id")
+        .select("badge, title, subtitle, note, image_url, link_url, sort_order, id")
         .eq("is_active", true)
         .order("sort_order", { ascending: true })
         .order("id", { ascending: true });
@@ -410,8 +410,12 @@
 
       track.innerHTML = data.map((b, i) => {
         const themeClass = i % 3 === 1 ? "promo-sage" : i % 3 === 2 ? "promo-sand" : "";
+        const link = (b.link_url || "").trim();
+        const tag = link ? "a" : "div";
+        const hrefAttr = link ? `href="${esc(link)}" style="text-decoration:none; color:inherit;"` : "";
+
         return `
-          <div class="promo-card ${themeClass}">
+          <${tag} ${hrefAttr} class="promo-card ${themeClass}">
             <div class="promo-img">
               ${b.image_url ? `<img src="${esc(b.image_url)}" alt="${esc(b.title || "Banner")}" />` : ""}
             </div>
@@ -421,7 +425,7 @@
               ${b.subtitle ? `<p>${esc(b.subtitle)}</p>` : ""}
               ${b.note ? `<small>${esc(b.note)}</small>` : ""}
             </div>
-          </div>
+          </${tag}>
         `;
       }).join("");
 
