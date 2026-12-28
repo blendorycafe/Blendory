@@ -540,82 +540,91 @@ let userData = {
 };
 
 function renderAccount() {
-  document.getElementById("acc-avatar").textContent = userData.initials;
-  document.getElementById("acc-name").textContent = userData.name;
-  document.getElementById("acc-phone").textContent = userData.phone;
-  document.getElementById("acc-email").textContent = userData.email;
-  document.getElementById("acc-address").textContent = userData.address;
+  const setText = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = val ?? "";
+  };
+
+  setText("acc-avatar", userData.initials);
+  setText("acc-name", userData.name);
+  setText("acc-phone", userData.phone);
+  setText("acc-email", userData.email);
+  setText("acc-address", userData.address);
 
   // Membership Card
-  if (userData.hasMembership && userData.membership) {
-    const m = userData.membership;
-    const pct = Math.round((m.mealsLeft / m.mealsTotal) * 100);
-    const statusClass =
-      m.status === "Active" ? "status-active" :
-      m.status === "Paused" ? "status-paused" : "status-expired";
+  if (membershipCard) {
+    if (userData.hasMembership && userData.membership) {
+      const m = userData.membership;
+      const pct = Math.round((m.mealsLeft / m.mealsTotal) * 100);
+      const statusClass =
+        m.status === "Active" ? "status-active" :
+        m.status === "Paused" ? "status-paused" : "status-expired";
 
-    membershipCard.innerHTML = `
-      <div class="member-top">
-        <span class="muted-small" style="font-weight:700; text-transform:uppercase; letter-spacing:0.04em;">Membership Plan</span>
-        <span class="status-pill ${statusClass}">${m.status}</span>
-      </div>
-      <h4 class="plan-name">${m.planName}</h4>
-      <p class="plan-meta">Daily nutritious meals delivered fresh to your door.</p>
-
-      <div class="progress-wrap">
-        <div class="progress-labels">
-          <span>${m.mealsLeft} of ${m.mealsTotal} meals left</span>
-          <span>${pct}%</span>
+      membershipCard.innerHTML = `
+        <div class="member-top">
+          <span class="muted-small" style="font-weight:700; text-transform:uppercase; letter-spacing:0.04em;">Membership Plan</span>
+          <span class="status-pill ${statusClass}">${m.status}</span>
         </div>
-        <div class="progress-track">
-          <div class="progress-fill" style="width:${pct}%"></div>
+        <h4 class="plan-name">${m.planName}</h4>
+        <p class="plan-meta">Daily nutritious meals delivered fresh to your door.</p>
+
+        <div class="progress-wrap">
+          <div class="progress-labels">
+            <span>${m.mealsLeft} of ${m.mealsTotal} meals left</span>
+            <span>${pct}%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width:${pct}%"></div>
+          </div>
         </div>
-      </div>
 
-      <div class="member-dates">
-        <span>Started: <strong>${m.startedOn}</strong></span>
-        <span>Renews: <strong>${m.renewsOn}</strong></span>
-      </div>
+        <div class="member-dates">
+          <span>Started: <strong>${m.startedOn}</strong></span>
+          <span>Renews: <strong>${m.renewsOn}</strong></span>
+        </div>
 
-      <div class="member-actions">
-        <button class="outline-pill-sm" type="button" onclick="togglePausePlan()">
-          ${m.status === "Paused" ? "Resume Plan" : "Pause Plan"}
+        <div class="member-actions">
+          <button class="outline-pill-sm" type="button" onclick="togglePausePlan()">
+            ${m.status === "Paused" ? "Resume Plan" : "Pause Plan"}
+          </button>
+          <button class="primary-pill-btn" type="button" style="padding:0.65rem;" onclick="alert('Renew flow connects to Razorpay')">
+            Renew / Upgrade
+          </button>
+        </div>
+      `;
+    } else {
+      membershipCard.innerHTML = `
+        <div class="member-top">
+          <span class="muted-small" style="font-weight:700; text-transform:uppercase;">Membership Plan</span>
+          <span class="status-pill status-expired">No Active Plan</span>
+        </div>
+        <h4 class="plan-name">Subscribe &amp; Save</h4>
+        <p class="plan-meta">Get daily high-protein bowls, wraps, and shakes on autopilot with member pricing.</p>
+        <button class="primary-pill-btn full-w" type="button" onclick="closeAccount(); selectCategoryFromDrawer('Combo Meals');">
+          Explore Meal Plans
         </button>
-        <button class="primary-pill-btn" type="button" style="padding:0.65rem;" onclick="alert('Renew flow connects to Razorpay')">
-          Renew / Upgrade
-        </button>
-      </div>
-    `;
-  } else {
-    membershipCard.innerHTML = `
-      <div class="member-top">
-        <span class="muted-small" style="font-weight:700; text-transform:uppercase;">Membership Plan</span>
-        <span class="status-pill status-expired">No Active Plan</span>
-      </div>
-      <h4 class="plan-name">Subscribe &amp; Save</h4>
-      <p class="plan-meta">Get daily high-protein bowls, wraps, and shakes on autopilot with member pricing.</p>
-      <button class="primary-pill-btn full-w" type="button" onclick="closeAccount(); selectCategoryFromDrawer('Combo Meals');">
-        Explore Meal Plans
-      </button>
-    `;
+      `;
+    }
   }
 
   // Orders List
-  accOrdersList.innerHTML = userData.orders.length
-    ? userData.orders.map(o => `
-      <div class="order-row">
-        <div class="order-row-top">
-          <strong>#${o.id}</strong>
-          <span class="mini-pill">${o.status}</span>
+  if (accOrdersList) {
+    accOrdersList.innerHTML = userData.orders.length
+      ? userData.orders.map(o => `
+        <div class="order-row">
+          <div class="order-row-top">
+            <strong>#${o.id}</strong>
+            <span class="mini-pill">${o.status}</span>
+          </div>
+          <p class="order-items-txt">${o.summary}</p>
+          <div class="order-row-bottom">
+            <span class="muted-small">${o.date}</span>
+            <strong>₹${o.total}</strong>
+          </div>
         </div>
-        <p class="order-items-txt">${o.summary}</p>
-        <div class="order-row-bottom">
-          <span class="muted-small">${o.date}</span>
-          <strong>₹${o.total}</strong>
-        </div>
-      </div>
-    `).join("")
-    : `<p class="muted-small">No orders yet.</p>`;
+      `).join("")
+      : `<p class="muted-small">No orders yet.</p>`;
+  }
 }
 
 function togglePausePlan() {
