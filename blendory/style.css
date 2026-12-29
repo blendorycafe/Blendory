@@ -3371,21 +3371,7 @@ body.ny-theme #cat-modal-add {
     min-width: 40px !important;
   }
 
-  body.ny-theme .ny-cap {
-    top: -4px;
-    right: -3px;
-    width: 17px;
-    height: 17px;
-    transform: rotate(16deg);
-  }
 
-  body.ny-theme .ny-bow {
-    bottom: -4px;
-    width: 22px;
-    height: 12px;
-    transform: translateX(-50%);
-  }
-}
 
   body.ny-theme .promo-card {
     padding-top: 1.65rem;
