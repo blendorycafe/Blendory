@@ -3243,3 +3243,178 @@ body.ny-theme .cat-chip.active {
   background: #f5e6be !important;
   border-color: #1c321d !important;
 }
+/* =========================================================
+   SITEWIDE NEW YEAR 2027 THEME (Auto-expires Jan 5, 2027)
+   ========================================================= */
+body.ny-theme,
+body.ny-theme.checkout-body,
+body.ny-theme .app-shell,
+body.ny-theme .checkout-shell {
+  background-color: #faf5e8;
+}
+
+/* Top bars & headers across index + subpages */
+body.ny-theme .top-bar,
+body.ny-theme .checkout-header {
+  padding-top: 1.15rem;
+  background: linear-gradient(180deg, #fffdf5 0%, #f8efd4 100%);
+  border-bottom: 1.5px solid #d6b25e;
+  box-shadow: 0 4px 18px rgba(214, 178, 94, 0.16);
+}
+
+/* Logo cap & bow */
+body.ny-theme .logo-btn {
+  position: relative;
+  overflow: visible !important;
+  border: 2px solid #d4a63a;
+  box-shadow: 0 4px 14px rgba(184, 140, 42, 0.28);
+}
+
+body.ny-theme .logo-btn img {
+  border-radius: 50%;
+}
+
+body.ny-theme .ny-cap {
+  position: absolute;
+  top: -10px;
+  right: -6px;
+  transform: rotate(16deg) scale(0.78);
+  pointer-events: none;
+  z-index: 5;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.18));
+}
+
+body.ny-theme .ny-bow {
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%) scale(0.82);
+  pointer-events: none;
+  z-index: 5;
+  filter: drop-shadow(0 2px 4px rgba(158, 113, 24, 0.35));
+}
+
+@media (max-width: 768px) {
+  body.ny-theme .ny-cap {
+    top: -8px;
+    right: -4px;
+    transform: rotate(14deg) scale(0.66);
+  }
+
+  body.ny-theme .ny-bow {
+    bottom: -9px;
+    transform: translateX(-50%) scale(0.72);
+  }
+}
+
+/* Hero banner */
+body.ny-theme .promo-card {
+  position: relative;
+  overflow: hidden;
+  border: 1.5px solid #d4a63a;
+  background:
+    radial-gradient(circle at 12% 24%, rgba(255, 255, 255, 0.7) 2px, transparent 3px),
+    radial-gradient(circle at 86% 72%, rgba(255, 255, 255, 0.65) 2.5px, transparent 3.5px),
+    radial-gradient(circle at 74% 20%, rgba(212, 166, 58, 0.28) 2px, transparent 3px),
+    radial-gradient(circle at 22% 78%, rgba(212, 166, 58, 0.22) 2px, transparent 3px),
+    linear-gradient(135deg, #fff9e6 0%, #f1e1b3 48%, #f8ecc9 100%);
+  box-shadow: 0 10px 26px rgba(184, 140, 42, 0.16);
+}
+
+body.ny-theme .promo-card::after {
+  content: "✨ 2027";
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #6b4e10;
+  background: rgba(255, 252, 240, 0.92);
+  border: 1px solid #d4a63a;
+  padding: 0.22rem 0.6rem;
+  border-radius: 999px;
+}
+
+body.ny-theme .promo-pill,
+body.ny-theme .mini-sale,
+body.ny-theme .co-pill {
+  background: #1c321d;
+  color: #f6df9e;
+  border: 1px solid #d4a63a;
+}
+
+body.ny-theme .dot.active {
+  background: #c8962e;
+}
+
+/* Categories, menu grid & item cards */
+body.ny-theme .cat-chip {
+  background: #fbf4e0 !important;
+  border-color: #e2cfa0 !important;
+}
+
+body.ny-theme .cat-chip.active {
+  background: #f5e6be !important;
+  border-color: #1c321d !important;
+}
+
+body.ny-theme .section-header h3 {
+  color: #1c321d;
+  border-left: 3px solid #d4a63a;
+  padding-left: 0.55rem;
+}
+
+body.ny-theme .section-link {
+  color: #8f6514;
+}
+
+body.ny-theme .item-card,
+body.ny-theme .menu-card,
+body.ny-theme .product-card {
+  border-color: #e4cb8d;
+  background: linear-gradient(180deg, #ffffff 0%, #fdf8ea 100%);
+}
+
+/* Checkout, membership checkout, account & about cards */
+body.ny-theme .checkout-card,
+body.ny-theme .membership-card,
+body.ny-theme .plan-card,
+body.ny-theme .account-card,
+body.ny-theme .about-card,
+body.ny-theme .summary-card,
+body.ny-theme .rdr-card {
+  border: 1px solid #e4cb8d;
+  background: linear-gradient(180deg, #fffefb 0%, #fbf4e2 100%);
+  box-shadow: 0 6px 20px rgba(184, 140, 42, 0.08);
+}
+
+/* Inputs & primary CTAs */
+body.ny-theme .search-box,
+body.ny-theme .checkout-input,
+body.ny-theme input[type="text"],
+body.ny-theme input[type="tel"],
+body.ny-theme input[type="email"],
+body.ny-theme textarea,
+body.ny-theme select {
+  border-color: #dfc37d;
+  background-color: #fffdf7;
+}
+
+body.ny-theme .add-pill,
+body.ny-theme .primary-pill-btn,
+body.ny-theme .checkout-btn,
+body.ny-theme .membership-cta {
+  border-color: #c8962e;
+  box-shadow: 0 4px 12px rgba(184, 140, 42, 0.18);
+}
+
+/* Bottom nav & footer */
+body.ny-theme .bottom-nav {
+  border-color: #d6b25e;
+  box-shadow: 0 10px 28px rgba(158, 113, 24, 0.16);
+}
+
+body.ny-theme .site-footer {
+  border-top: 1px solid #e4cb8d;
+  background: linear-gradient(180deg, transparent 0%, #f7edd2 100%);
+}
