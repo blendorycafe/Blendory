@@ -3629,29 +3629,3 @@ body.ny-theme #cat-modal-add {
     text-overflow: ellipsis;
   }
 }
-@media (max-width: 768px) {
-  body.ny-theme .logo-btn,
-  body.ny-theme #menu-drawer-btn {
-    width: 38px;
-    height: 38px;
-    min-width: 38px;
-    padding: 0;
-    border-radius: 50%;
-  }
-
-  body.ny-theme .logo-btn img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  body.ny-theme .ny-cap svg {
-    width: 24px;
-    height: 24px;
-  }
-
-  body.ny-theme .ny-bow svg {
-    width: 28px;
-    height: 16px;
-  }
-}
