@@ -3097,27 +3097,25 @@ body.ny-theme .logo-btn img {
 
 /* Balanced SVG cap & bow (no compounding scale overrides) */
 body.ny-theme .ny-cap {
-  position: absolute;
-  top: -8px;
-  right: -5px;
-  width: 22px;
-  height: 22px;
-  transform: rotate(16deg);
-  pointer-events: none;
-  z-index: 5;
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.18));
+  top: -6px;
+  right: -4px;
+  width: 24px;
+  height: 24px;
+  transform: rotate(18deg);
 }
 
 body.ny-theme .ny-bow {
-  position: absolute;
-  bottom: -7px;
-  left: 50%;
-  width: 26px;
-  height: 15px;
+  bottom: -6px;
+  width: 30px;
+  height: 16px;
   transform: translateX(-50%);
-  pointer-events: none;
-  z-index: 5;
-  filter: drop-shadow(0 2px 4px rgba(158, 113, 24, 0.35));
+}
+
+body.ny-theme .ny-cap svg,
+body.ny-theme .ny-bow svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 /* Banner */
@@ -3125,6 +3123,9 @@ body.ny-theme .promo-card {
   position: relative;
   overflow: hidden;
   border: 1.5px solid #d4a63a;
+  justify-content: flex-start;
+  gap: 2rem;
+  padding: 1.75rem 2.5rem;
   background:
     radial-gradient(circle at 12% 24%, rgba(255, 255, 255, 0.7) 2px, transparent 3px),
     radial-gradient(circle at 86% 72%, rgba(255, 255, 255, 0.65) 2.5px, transparent 3.5px),
@@ -3359,23 +3360,22 @@ body.ny-theme #cat-modal-add {
   body.ny-theme .logo-btn {
     width: 40px !important;
     height: 40px !important;
-    min-width: 40px;
-    border-width: 1.5px;
+    min-width: 40px !important;
   }
 
   body.ny-theme .ny-cap {
-    top: -6px;
-    right: -4px;
-    width: 18px;
-    height: 18px;
-    transform: rotate(15deg) scale(0.85);
+    top: -4px;
+    right: -3px;
+    width: 17px;
+    height: 17px;
+    transform: rotate(16deg);
   }
 
   body.ny-theme .ny-bow {
-    bottom: -6px;
+    bottom: -4px;
     width: 22px;
-    height: 13px;
-    transform: translateX(-50%) scale(0.85);
+    height: 12px;
+    transform: translateX(-50%);
   }
 }
 
