@@ -3099,7 +3099,7 @@ body.ny-theme .logo-btn img {
 /* Desktop / default cap & bow */
 body.ny-theme .ny-cap {
   position: absolute;
-  top: -20px;
+  top: -25px;
   right: 30px;
   width: 24px;
   height: 50px;
@@ -3372,17 +3372,17 @@ body.ny-theme #cat-modal-add {
   }
 
   body.ny-theme .ny-cap {
-    top: -4px;
+    top: -20px;
     right: -3px;
-    width: 17px;
-    height: 17px;
+    width: 5px;
+    height: 10px;
     transform: rotate(16deg);
   }
 
   body.ny-theme .ny-bow {
     bottom: -4px;
-    width: 22px;
-    height: 12px;
+    width: 15px;
+    height: 8px;
     transform: translateX(-50%);
   }
 }
