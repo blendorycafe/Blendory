@@ -3418,3 +3418,214 @@ body.ny-theme .site-footer {
   border-top: 1px solid #e4cb8d;
   background: linear-gradient(180deg, transparent 0%, #f7edd2 100%);
 }
+/* =========================================================
+   NEW YEAR 2027 — About, Membership, Categories & Item Modal
+   ========================================================= */
+
+/* 1. About Us (about.html) */
+body.ny-theme .ab-hero {
+  background: linear-gradient(135deg, #1c321d 0%, #2a4a2c 60%, #4b3d17 100%);
+  border: 1.5px solid #d4a63a;
+  box-shadow: 0 18px 40px rgba(184, 140, 42, 0.22);
+}
+
+body.ny-theme .ab-badge {
+  background: rgba(255, 243, 184, 0.16);
+  border-color: #d4a63a;
+  color: #f6df9e;
+}
+
+body.ny-theme .ab-stat-card,
+body.ny-theme .ab-card {
+  background: linear-gradient(180deg, #fffefb 0%, #fbf4e2 100%);
+  border-color: #e4cb8d;
+  box-shadow: 0 8px 24px rgba(184, 140, 42, 0.08);
+}
+
+body.ny-theme .ab-logo-showcase,
+body.ny-theme .ab-pillar {
+  background: #f8efd4;
+  border-color: #dfc37d;
+}
+
+body.ny-theme .ab-pillar:hover {
+  background: #f3e5be;
+}
+
+body.ny-theme .ab-cta {
+  background: linear-gradient(135deg, #fff9e6 0%, #f1e1b3 100%);
+  border-color: #d4a63a;
+}
+
+/* 2. Membership Page (membership.html) */
+body.ny-theme .mp-hero {
+  background: linear-gradient(135deg, #1c321d 0%, #2b4d2e 58%, #4d3f18 100%);
+  border: 1.5px solid #d4a63a;
+  box-shadow: 0 18px 40px rgba(184, 140, 42, 0.22);
+}
+
+body.ny-theme .mp-code-pill {
+  background: #fff3cc;
+  color: #5d430d;
+  border: 1px solid #d4a63a;
+}
+
+body.ny-theme .mp-wa-btn,
+body.ny-theme .mem-confirm-btn {
+  background: #f6df9e;
+  color: #1c321d;
+  border: 1.5px solid #c8962e;
+}
+
+body.ny-theme .mp-card {
+  background: linear-gradient(180deg, #fffefb 0%, #fbf4e2 100%);
+  border-color: #e4cb8d;
+}
+
+body.ny-theme .mp-card.featured {
+  background: linear-gradient(160deg, #fff9e6 0%, #f1e1b3 100%);
+  border: 2px solid #c8962e;
+}
+
+body.ny-theme .mp-table-wrap {
+  border-color: #dfc37d;
+}
+
+body.ny-theme .mp-table thead {
+  background: #f5e6be;
+  color: #1c321d;
+}
+
+body.ny-theme .mp-table th,
+body.ny-theme .mp-table td {
+  border-bottom-color: #efe1bc;
+}
+
+body.ny-theme .mp-table tbody tr:hover {
+  background: #fdf6e3;
+}
+
+body.ny-theme .mp-box {
+  background: #f8efd4;
+  border-color: #dfc37d;
+}
+
+body.ny-theme .mp-box:hover {
+  background: #f3e5be;
+}
+
+body.ny-theme .mem-cta-bar {
+  background: linear-gradient(180deg, #fffdf5 0%, #f5e6be 100%);
+  border-top: 1.5px solid #d4a63a;
+}
+
+/* 3. Categories & Menu Grid (categories.html) */
+body.ny-theme.catpage-body,
+body.ny-theme .catpage-shell {
+  background: #faf5e8;
+}
+
+body.ny-theme .catpage-sidebar {
+  background: linear-gradient(180deg, #fffdf5 0%, #f8efd4 100%);
+  border-right: 1px solid #e4cb8d;
+}
+
+body.ny-theme .catpage-tab {
+  border-color: #dfc37d;
+  background: #fffdf7;
+  color: #1c321d;
+}
+
+body.ny-theme .catpage-tab.active {
+  background: #1c321d;
+  color: #f6df9e;
+  border-color: #d4a63a;
+}
+
+body.ny-theme .catpage-card {
+  background: linear-gradient(180deg, #fffefb 0%, #fbf4e2 100%);
+  border: 1.5px solid #e4cb8d;
+}
+
+body.ny-theme .catpage-img-wrap {
+  background: #f8efd4;
+}
+
+body.ny-theme .catpage-add-btn,
+body.ny-theme .catpage-cart-btn {
+  border-color: #c8962e;
+}
+
+/* 4. Product Detail Modal / Sheet (index.html + categories.html) */
+body.ny-theme .product-sheet,
+body.ny-theme #cat-modal-overlay .app-popup-card {
+  background: linear-gradient(180deg, #fffefb 0%, #fbf4e2 100%);
+  border: 1.5px solid #d4a63a;
+}
+
+body.ny-theme .pd-photo,
+body.ny-theme .pd-macros > *,
+body.ny-theme .pd-category {
+  background-color: #f8efd4;
+  border-color: #e4cb8d;
+}
+
+body.ny-theme .pd-category {
+  color: #6b4e10;
+}
+
+body.ny-theme #pd-add-btn,
+body.ny-theme #cat-modal-add {
+  background: #1c321d;
+  color: #f6df9e;
+  border: 1.5px solid #d4a63a;
+}
+/* =========================================================
+   MOBILE FIXES FOR NEW YEAR 2027 (Logo scale + 2027 badge)
+   ========================================================= */
+@media (max-width: 768px) {
+  body.ny-theme .top-bar {
+    padding-top: 0.65rem;
+    padding-bottom: 0.65rem;
+    gap: 0.45rem;
+  }
+
+  /* Keep the logo compact so cap + bow don't crowd the header */
+  body.ny-theme .logo-btn {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    border-width: 1.5px;
+  }
+
+  body.ny-theme .ny-cap {
+    top: -9px;
+    right: -5px;
+    transform: rotate(15deg) scale(0.56);
+  }
+
+  body.ny-theme .ny-bow {
+    bottom: -9px;
+    transform: translateX(-50%) scale(0.58);
+  }
+
+  /* Push banner content down slightly or tuck 2027 into the true corner */
+  body.ny-theme .promo-card {
+    padding-top: 1.65rem;
+  }
+
+  body.ny-theme .promo-card::after {
+    top: 8px;
+    right: 8px;
+    font-size: 0.64rem;
+    padding: 0.14rem 0.48rem;
+    z-index: 2;
+  }
+
+  body.ny-theme .promo-card .promo-pill {
+    max-width: calc(100% - 68px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
