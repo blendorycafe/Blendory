@@ -3098,8 +3098,10 @@ body.ny-theme .logo-btn img {
 /* Balanced SVG cap & bow (no compounding scale overrides) */
 body.ny-theme .ny-cap {
   position: absolute;
-  top: -12px;
-  right: -7px;
+  top: -8px;
+  right: -5px;
+  width: 22px;
+  height: 22px;
   transform: rotate(16deg);
   pointer-events: none;
   z-index: 5;
@@ -3108,8 +3110,10 @@ body.ny-theme .ny-cap {
 
 body.ny-theme .ny-bow {
   position: absolute;
-  bottom: -11px;
+  bottom: -7px;
   left: 50%;
+  width: 26px;
+  height: 15px;
   transform: translateX(-50%);
   pointer-events: none;
   z-index: 5;
@@ -3360,15 +3364,20 @@ body.ny-theme #cat-modal-add {
   }
 
   body.ny-theme .ny-cap {
-    top: -9px;
-    right: -5px;
-    transform: rotate(15deg);
+    top: -6px;
+    right: -4px;
+    width: 18px;
+    height: 18px;
+    transform: rotate(15deg) scale(0.85);
   }
 
   body.ny-theme .ny-bow {
-    bottom: -9px;
-    transform: translateX(-50%);
+    bottom: -6px;
+    width: 22px;
+    height: 13px;
+    transform: translateX(-50%) scale(0.85);
   }
+}
 
   body.ny-theme .promo-card {
     padding-top: 1.65rem;
