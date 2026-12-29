@@ -3374,15 +3374,15 @@ body.ny-theme #cat-modal-add {
   body.ny-theme .ny-cap {
     top: -20px;
     right: -3px;
-    width: 5px;
-    height: 10px;
+    width: -5px;
+    height: -1px;
     transform: rotate(16deg);
   }
 
   body.ny-theme .ny-bow {
     bottom: -4px;
-    width: 15px;
-    height: 8px;
+    width: 5px;
+    height: -2px;
     transform: translateX(-50%);
   }
 }
