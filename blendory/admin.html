@@ -404,7 +404,14 @@
         ordersWrap.innerHTML = `<div class="adm-card">No orders yet.</div>`;
         return;
       }
-
+function escapeHtml(value = "") {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
       ordersWrap.innerHTML = orders.map((o) => {
         const shortId = `#BLD-${o.id.slice(0, 6).toUpperCase()}`;
         const itemsText = (o.items || []).map(i => `${i.qty}× ${i.name}`).join(", ");
@@ -428,6 +435,14 @@
                 </span>
                 <span style="opacity:0.65; font-size:0.85rem; margin-left:6px;">• ${timeStr}</span>
                 <p style="margin:6px 0 4px; font-size:0.95rem;">${itemsText || "Blendory Order"}</p>
+                <div style="margin:6px 0; font-size:0.9rem; line-height:1.45;">
+  <strong>${o.customer_name || "Guest"}</strong>
+  ${o.customer_phone ? ` &bull; <a href="tel:${o.customer_phone}">${o.customer_phone}</a>` : ""}<br />
+  <span style="color:#4b5a4c;">📍 ${o.delivery_address || "No address provided"}</span>
+  ${o.customer_lat && o.customer_lng
+    ? ` &bull; <a href="https://maps.google.com/?q=${o.customer_lat},${o.customer_lng}" target="_blank" rel="noopener">Open Map</a>`
+    : ""}
+</div>
                 <strong>₹${o.total_amount}</strong>
               </div>
               <div style="display:flex; align-items:center; gap:8px;">
