@@ -3096,26 +3096,27 @@ body.ny-theme .logo-btn img {
 }
 
 /* Balanced SVG cap & bow (no compounding scale overrides) */
+/* Desktop / default cap & bow */
 body.ny-theme .ny-cap {
-  top: -6px;
+  position: absolute;
+  top: -7px;
   right: -4px;
   width: 24px;
   height: 24px;
   transform: rotate(18deg);
+  pointer-events: none;
+  z-index: 5;
 }
 
 body.ny-theme .ny-bow {
+  position: absolute;
   bottom: -6px;
+  left: 50%;
   width: 30px;
   height: 16px;
   transform: translateX(-50%);
-}
-
-body.ny-theme .ny-cap svg,
-body.ny-theme .ny-bow svg {
-  width: 100%;
-  height: 100%;
-  display: block;
+  pointer-events: none;
+  z-index: 5;
 }
 
 /* Banner */
@@ -3126,6 +3127,7 @@ body.ny-theme .promo-card {
   justify-content: flex-start;
   gap: 2rem;
   padding: 1.75rem 2.5rem;
+  }
   background:
     radial-gradient(circle at 12% 24%, rgba(255, 255, 255, 0.7) 2px, transparent 3px),
     radial-gradient(circle at 86% 72%, rgba(255, 255, 255, 0.65) 2.5px, transparent 3.5px),
@@ -3134,6 +3136,12 @@ body.ny-theme .promo-card {
     linear-gradient(135deg, #fff9e6 0%, #f1e1b3 48%, #f8ecc9 100%);
   box-shadow: 0 10px 26px rgba(184, 140, 42, 0.16);
 }
+
+body.ny-theme .promo-text {
+    flex: 1;
+    max-width: none;
+    min-width: 0;
+  }
 
 body.ny-theme .promo-card::after {
   content: "✨ 2027";
