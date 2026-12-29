@@ -68,6 +68,14 @@
     let pendingQrOrder = null;
     const riderMaps = {};
 
+    function escapeHtml(value = "") {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
     async function loadRiderOrders() {
       const wrap = document.getElementById("rider-orders");
       const { data: orders, error } = await supabaseClient
@@ -88,6 +96,8 @@
 
       wrap.innerHTML = orders.map((o) => {
         const shortId = `#BLD-${o.id.slice(0, 6).toUpperCase()}`;
+        const itemsText = (o.items || []).map(i => `${i.qty}× ${i.name}`).join(", ");
+
         const isTracking = activeOrderId === o.id;
         const destLat = o.customer_lat || 19.4585;
         const destLng = o.customer_lng || 72.8150;
@@ -106,7 +116,13 @@
               </div>
               <span class="co-pill">₹${o.total_amount}</span>
             </div>
-            <p style="margin:6px 0;">${(o.items || []).map(i => `${i.qty}× ${i.name}`).join(", ")}</p>
+            
+            <p style="margin:6px 0;">${escapeHtml(itemsText)}</p>
+            <div style="margin:6px 0 8px; font-size:0.88rem; line-height:1.45; color:#1B3B2B;">
+              <strong>${escapeHtml(o.customer_name || "Guest")}</strong>
+              ${o.customer_phone ? ` &bull; <a href="tel:${encodeURIComponent(o.customer_phone)}">${escapeHtml(o.customer_phone)}</a>` : ""}<br />
+              <span style="color:#4b5a4c;">📍 ${escapeHtml(o.delivery_address || "No address provided")}</span>
+            </div>
 
             <div id="rdr-map-${o.id}" style="height:200px; border-radius:12px; margin-top:8px; border:1px solid #e2e8e4;"></div>
             <a class="rdr-gmaps" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=${destLat},${destLng}">
