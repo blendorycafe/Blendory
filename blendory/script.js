@@ -210,7 +210,9 @@ function renderSections() {
   const specials = menuData.filter(i => i.onSale || i.category === "Combo Meals");
 
   popularRow.innerHTML = popular.map(buildCardHTML).join("");
-  specialRow.innerHTML = specials.map(buildCardHTML).join("");
+  if (specialsRow) {
+    specialsRow.innerHTML = specials.map(buildCardHTML).join("");
+  }
   renderGrid();
 }
 

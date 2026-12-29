@@ -3127,7 +3127,6 @@ body.ny-theme .promo-card {
   justify-content: flex-start;
   gap: 2rem;
   padding: 1.75rem 2.5rem;
-  }
   background:
     radial-gradient(circle at 12% 24%, rgba(255, 255, 255, 0.7) 2px, transparent 3px),
     radial-gradient(circle at 86% 72%, rgba(255, 255, 255, 0.65) 2.5px, transparent 3.5px),
@@ -3371,7 +3370,22 @@ body.ny-theme #cat-modal-add {
     min-width: 40px !important;
   }
 
+  body.ny-theme .ny-cap {
+    top: -25px;
+    right: 25px;
+    width: 5px;
+    height: -25px;
+    transform: rotate(16deg);
+  }
 
+  body.ny-theme .ny-bow {
+    bottom: 5px;
+    left: 12%;
+    width: 12px;
+    height: 6px;
+    transform: translateX(-50%);
+  }
+}
 
   body.ny-theme .promo-card {
     padding-top: 1.65rem;
@@ -3390,4 +3404,3 @@ body.ny-theme #cat-modal-add {
     overflow: hidden;
     text-overflow: ellipsis;
   }
-}
