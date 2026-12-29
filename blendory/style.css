@@ -3100,9 +3100,9 @@ body.ny-theme .logo-btn img {
 body.ny-theme .ny-cap {
   position: absolute;
   top: -7px;
-  right: -10px;
+  right: 10px;
   width: 24px;
-  height: 30px;
+  height: 35px;
   transform: rotate(18deg);
   pointer-events: none;
   z-index: 5;
@@ -3111,7 +3111,7 @@ body.ny-theme .ny-cap {
 body.ny-theme .ny-bow {
   position: absolute;
   bottom: -6px;
-  left: 55%;
+  left: 40%;
   width: 30px;
   height: 16px;
   transform: translateX(-50%);
