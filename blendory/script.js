@@ -391,9 +391,21 @@ function updateCartUI() {
 [cartToggle, navCartBtn].forEach(el => el.addEventListener("click", openCart));
 [cartClose, cartOverlay].forEach(el => el.addEventListener("click", closeCart));
 
+function isBlendoryOpen() {
+  const istTime = new Date(
+    new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" })
+  );
+  const hour = istTime.getHours(); // 0–23
+  return hour >= 11 || hour < 2; // Open 11:00 AM – 1:59 AM, closed 2:00 AM – 10:59 AM
+}
+
 // Checkout redirect
 checkoutBtn?.addEventListener("click", () => {
   if (!cart.length) return;
+  if (!isBlendoryOpen()) {
+  alert("Blendory is currently closed. We accept orders between 11:00 AM and 2:00 AM.");
+  return;
+}
   window.location.href = "checkout.html";
 });
 const productOverlay = document.getElementById("product-overlay");

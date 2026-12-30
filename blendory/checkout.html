@@ -287,8 +287,14 @@
       }
 
       totalEl.textContent = `₹${currentFinalTotal}`;
-      placeOrderBtn.disabled = cart.length === 0 || !isWithinDeliveryRange;
-      placeOrderBtn.textContent = cart.length === 0 ? "Cart is Empty" : `Place Order • ₹${currentFinalTotal} →`;
+      const isOpen = isBlendoryOpen();
+placeOrderBtn.disabled = cart.length === 0 || !isWithinDeliveryRange || !isOpen;
+placeOrderBtn.textContent =
+  cart.length === 0
+    ? "Cart is Empty"
+    : !isOpen
+      ? "Closed • Opens 11:00 AM"
+      : `Place Order • ₹${currentFinalTotal} →`;
 
       if (cart.length === 0) {
         cartListEl.innerHTML = `
@@ -469,6 +475,14 @@
       return data.id;
     }
 
+function isBlendoryOpen() {
+  const istTime = new Date(
+    new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" })
+  );
+  const hour = istTime.getHours(); // 0–23
+  return hour >= 11 || hour < 2; // Open 11:00 AM – 1:59 AM, closed 2:00 AM – 10:59 AM
+}
+
     async function startRazorpayCheckout(orderDetails, selectedPay) {
       const clientOrderId = crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
       const orderId = await saveOrderToSupabase(orderDetails, selectedPay, null, "pending", clientOrderId);
@@ -539,6 +553,10 @@
 }
 
     placeOrderBtn.addEventListener("click", async () => {
+      if (!isBlendoryOpen()) {
+  alert("Blendory is currently closed. Orders are accepted between 11:00 AM and 2:00 AM.");
+  return;
+}
       if (!isWithinDeliveryRange) {
         alert(`Sorry, we only deliver within ${MAX_DELIVERY_KM} km of Blendory Virar West.`);
         return;
