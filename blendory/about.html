@@ -217,6 +217,9 @@
       border-radius: 20px;
       padding: 1.25rem;
       transition: transform 0.25s ease, background 0.25s ease;
+      cursor: pointer;
+      text-align: left;
+      position: relative;
     }
 
     .ab-pillar:hover {
@@ -242,6 +245,91 @@
       color: #455646;
       line-height: 1.5;
     }
+
+.ab-pillar:focus-visible {
+  outline: 2px solid #1c321d;
+  outline-offset: 2px;
+}
+
+.ab-pillar-hint {
+  display: inline-block;
+  margin-top: 0.65rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #1c321d;
+  opacity: 0.75;
+}
+
+/* Expanded Big Box Modal */
+.ab-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(20, 34, 21, 0.56);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+}
+
+.ab-modal-backdrop.open {
+  display: flex;
+}
+
+.ab-modal-card {
+  width: 100%;
+  max-width: 640px;
+  background: #f6f3eb;
+  border: 2px solid #1c321d;
+  border-radius: 28px;
+  padding: 2rem 1.75rem;
+  box-shadow: 0 24px 60px rgba(18, 34, 19, 0.28);
+  position: relative;
+  animation: abModalPop 0.22s ease-out;
+}
+
+@keyframes abModalPop {
+  from { opacity: 0; transform: translateY(10px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.ab-modal-close {
+  position: absolute;
+  top: 1.15rem;
+  right: 1.15rem;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 1.5px solid #1c321d;
+  background: #ffffff;
+  color: #1c321d;
+  font-size: 1.2rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ab-modal-icon {
+  font-size: 2.3rem;
+  display: inline-block;
+  margin-bottom: 0.65rem;
+}
+
+.ab-modal-card h3 {
+  font-size: 1.55rem;
+  color: #1c321d;
+  margin: 0 0 0.75rem;
+}
+
+.ab-modal-body {
+  background: #ffffff;
+  border: 1.5px solid #d2e4da;
+  border-radius: 20px;
+  padding: 1.35rem;
+  font-size: 1.03rem;
+  line-height: 1.75;
+  color: #2f3f30;
+}
 
     /* CTA Bar */
     .ab-cta {
@@ -355,22 +443,25 @@
     <section class="ab-card reveal">
       <h2>What Drives Every Blend</h2>
       <div class="ab-grid">
-        <div class="ab-pillar">
-          <span class="ab-pillar-icon">&#127793;</span>
-          <strong>Our Mission</strong>
-          <span>Deliver honest, macro-balanced meals made with real ingredients that actually taste great.</span>
-        </div>
-        <div class="ab-pillar">
-          <span class="ab-pillar-icon">&#128293;</span>
-          <strong>Our Vision</strong>
-          <span>Become Virar's go-to daily nutrition partner—making clean eating the easiest choice on the menu.</span>
-        </div>
-        <div class="ab-pillar">
-          <span class="ab-pillar-icon">&#9878;&#65039;</span>
-          <strong>Full Transparency</strong>
-          <span>Every bowl, wrap, and shake lists exact calories, protein, carbs, and fats—zero guesswork.</span>
-        </div>
-      </div>
+  <div class="ab-pillar" role="button" tabindex="0">
+    <span class="ab-pillar-icon">&#127793;</span>
+    <strong>Our Mission</strong>
+    <span>Deliver honest, macro-balanced meals made with real ingredients that actually taste great.</span>
+    <span class="ab-pillar-hint">Tap to expand &rarr;</span>
+  </div>
+  <div class="ab-pillar" role="button" tabindex="0">
+    <span class="ab-pillar-icon">&#128293;</span>
+    <strong>Our Vision</strong>
+    <span>Become Virar's go-to daily nutrition partner—making clean eating the easiest choice on the menu.</span>
+    <span class="ab-pillar-hint">Tap to expand &rarr;</span>
+  </div>
+  <div class="ab-pillar" role="button" tabindex="0">
+    <span class="ab-pillar-icon">&#9878;&#65039;</span>
+    <strong>Full Transparency</strong>
+    <span>Every bowl, wrap, and shake lists exact calories, protein, carbs, and fats—zero guesswork.</span>
+    <span class="ab-pillar-hint">Tap to expand &rarr;</span>
+  </div>
+</div>
     </section>
 
     <section class="ab-cta reveal">
@@ -413,5 +504,57 @@
       }, 30);
     });
   </script>
+  <div id="ab-pillar-modal" class="ab-modal-backdrop" aria-hidden="true">
+  <div class="ab-modal-card" role="dialog" aria-modal="true" aria-labelledby="ab-modal-title">
+    <button type="button" class="ab-modal-close" id="ab-modal-close" aria-label="Close">&times;</button>
+    <span class="ab-modal-icon" id="ab-modal-icon"></span>
+    <h3 id="ab-modal-title"></h3>
+    <div class="ab-modal-body" id="ab-modal-body"></div>
+  </div>
+</div>
+
+<script>
+  (() => {
+    const modal = document.getElementById("ab-pillar-modal");
+    const closeBtn = document.getElementById("ab-modal-close");
+    const iconEl = document.getElementById("ab-modal-icon");
+    const titleEl = document.getElementById("ab-modal-title");
+    const bodyEl = document.getElementById("ab-modal-body");
+    let lastFocusedPillar = null;
+
+    function openPillarModal(pillar) {
+      lastFocusedPillar = pillar;
+      iconEl.textContent = pillar.querySelector(".ab-pillar-icon")?.textContent || "";
+      titleEl.textContent = pillar.querySelector("strong")?.textContent || "";
+      bodyEl.textContent = pillar.querySelector("span:not(.ab-pillar-icon):not(.ab-pillar-hint)")?.textContent || "";
+      modal.classList.add("open");
+      modal.setAttribute("aria-hidden", "false");
+    }
+
+    function closePillarModal() {
+      modal.classList.remove("open");
+      modal.setAttribute("aria-hidden", "true");
+      lastFocusedPillar?.focus();
+    }
+
+    document.querySelectorAll(".ab-pillar").forEach((pillar) => {
+      pillar.addEventListener("click", () => openPillarModal(pillar));
+      pillar.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openPillarModal(pillar);
+        }
+      });
+    });
+
+    closeBtn?.addEventListener("click", closePillarModal);
+    modal?.addEventListener("click", (e) => {
+      if (e.target === modal) closePillarModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modal.classList.contains("open")) closePillarModal();
+    });
+  })();
+</script>
 </body>
 </html>
