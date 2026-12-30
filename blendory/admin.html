@@ -308,6 +308,7 @@
       pollInterval = setInterval(() => {
         if (document.visibilityState === "visible") {
           loadOrders();
+          loadMemberships();
         }
       }, 5000);
     }
@@ -385,6 +386,15 @@
       showLogin();
     });
 
+    function escapeHtml(value = "") {
+    return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+  }
+
     async function loadOrders() {
       const { data: orders, error } = await supabaseClient
         .from("orders")
@@ -404,14 +414,7 @@
         ordersWrap.innerHTML = `<div class="adm-card">No orders yet.</div>`;
         return;
       }
-function escapeHtml(value = "") {
-  return String(value)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
+
       ordersWrap.innerHTML = orders.map((o) => {
         const shortId = `#BLD-${o.id.slice(0, 6).toUpperCase()}`;
         const itemsText = (o.items || []).map(i => `${i.qty}× ${i.name}`).join(", ");
@@ -513,6 +516,13 @@ function escapeHtml(value = "") {
             <div class="adm-row">
               <div>
                 <strong>${p.plan_name}</strong>
+                const clientName = p.customer_name || p.client_name || p.full_name || "Member";
+                const clientPhone = p.customer_phone || p.phone || "";
+                const clientEmail = p.customer_email || p.email || "";
+                const clientAddress = p.delivery_address || p.address || "";
+                const slotTiming = p.delivery_slot || p.timing_slot || p.tiffin_slot || "";
+                const notes = p.delivery_notes || p.notes || "";
+                const renewDate = p.renew_date ? escapeHtml(p.renew_date) : "—";
                 <p style="margin:6px 0 4px; font-size:0.9rem; opacity:0.8;">
                   ${mealsLeft} / ${totalMeals} meals left • Renews ${p.renew_date}
                 </p>
