@@ -210,7 +210,7 @@ function renderSections() {
   const specials = menuData.filter(i => i.onSale || i.category === "Combo Meals");
 
   popularRow.innerHTML = popular.map(buildCardHTML).join("");
-  if (specialsRow) {
+  if (specialRow) {
     specialsRow.innerHTML = specials.map(buildCardHTML).join("");
   }
   renderGrid();
@@ -223,13 +223,19 @@ const menuGrid = document.getElementById("menu-grid");
 
 let currentView = "home"; // "home" | "category" | "search"
 
-function toggleHomeSections(show) {
-  document.querySelector(".banner-section").style.display = show ? "" : "none";
-  document.querySelector("#category-row").closest(".section-block").style.display = show ? "" : "none";
-  document.querySelector("#popular-row").closest(".section-block").style.display = show ? "" : "none";
-  document.querySelector("#special-row").closest(".section-block").style.display = show ? "" : "none";
+function setSectionVisibility(selector, show) {
+  const el = document.querySelector(selector);
+  const block = el?.closest(".section-block") || el;
+  if (block) block.style.display = show ? "" : "none";
 }
 
+function toggleHomeSections(show) {
+  setSectionVisibility(".banner-section", show);
+  setSectionVisibility("#category-row", show);
+  setSectionVisibility("#popular-row", show);
+  setSectionVisibility("#nutrition-section", show);
+  setSectionVisibility("#special-row", show);
+}
 function openHomeView() {
   currentView = "home";
   activeCategory = "All";
@@ -296,14 +302,7 @@ if (catBackBtn) catBackBtn.addEventListener("click", openHomeView);
 
 searchInput.addEventListener("input", renderGrid);
 
-// Category chips + side drawer
-catChips.forEach(chip => {
-  chip.addEventListener("click", () => {
-    activeCategory = chip.dataset.category;
-    catChips.forEach(c => c.classList.toggle("active", c === chip));
-    renderGrid();
-  });
-});
+
 
 function selectCategoryFromDrawer(category) {
   activeCategory = category;
