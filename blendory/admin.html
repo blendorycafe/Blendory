@@ -522,10 +522,17 @@
           <div class="adm-card">
             <div class="adm-row">
               <div>
-                <strong>${p.plan_name}</strong>              
-                <p style="margin:6px 0 4px; font-size:0.9rem; opacity:0.8;">
-                  ${mealsLeft} / ${totalMeals} meals left • Renews ${p.renew_date}
-                </p>
+                <strong>${escapeHtml(p.plan_name)}</strong>
+${p.promo_code ? `<span style="margin-left:8px; font-size:0.78rem; opacity:0.75;">• Code: ${escapeHtml(p.promo_code)}</span>` : ""}
+<div style="margin:6px 0 4px; font-size:0.9rem; line-height:1.45;">
+  <strong>${escapeHtml(clientName)}</strong>
+  ${clientPhone ? ` &bull; <a href="tel:${escapeHtml(clientPhone)}">${escapeHtml(clientPhone)}</a>` : ""}<br />
+  <span style="color:#4b5a4c;">📍 ${escapeHtml(clientAddress || "No address saved")}</span>
+  ${slotTiming ? `<br /><span style="color:#1B3B2B;">🕒 ${escapeHtml(slotTiming)}</span>` : ""}
+</div>
+<p style="margin:4px 0 0; font-size:0.9rem; opacity:0.8;">
+  ${mealsLeft} / ${totalMeals} meals left • Renews ${renewDate}
+</p>
               </div>
               <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                 <div style="display:flex; align-items:center; gap:4px; background:#f5f7f5; padding:4px; border-radius:12px; border:1px solid #d5ddd8;">

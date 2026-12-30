@@ -567,17 +567,23 @@
           return;
         }
 
+        const address = document.getElementById("mem-address").value.trim();
+
         const { error } = await supabaseClient.from("memberships").insert([{
-          id: membershipId,
-          user_id: user.id,
-          plan_name: fullPlanName,
-          total_meals: tier.meals,
-          meals_left: tier.meals,
-          start_date: startStr,
-          renew_date: renewDate.toISOString().split("T")[0],
-          status: "active",
-          promo_code: appliedCoupon ? appliedCoupon.code : null
-        }]);
+      id: membershipId,
+      user_id: user.id,
+      plan_name: fullPlanName,
+      total_meals: tier.meals,
+      meals_left: tier.meals,
+      start_date: startStr,
+      renew_date: renewDate.toISOString().split("T")[0],
+      status: "active",
+      promo_code: appliedCoupon ? appliedCoupon.code : null,
+      customer_name: name,
+      customer_phone: phone,
+      delivery_address: address,
+      delivery_slot: slot
+      }]);  
 
         if (error) {
           alert("Payment received (" + response.razorpay_payment_id + "), but failed to save membership: " + error.message);
