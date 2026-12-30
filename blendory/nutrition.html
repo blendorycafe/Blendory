@@ -11,9 +11,10 @@
     .static-card h2 { margin-top: 0; font-size: 1.25rem; color: #1f3322; }
     .static-card p { line-height: 1.65; color: #3d4d3e; font-size: 0.95rem; }
     .pillar-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.85rem; margin-top: 1rem; }
-    .pillar-box { background: #f4f7f4; border-radius: 14px; padding: 1rem; }
-    .pillar-box strong { display: block; color: #1f3322; margin-bottom: 0.3rem; }
-    .pillar-box span { font-size: 0.88rem; color: #4d5d4e; line-height: 1.5; }
+    .pillar-box { background: #f4f7f4; border-radius: 14px; padding: 1rem; scroll-margin-top: 5rem; }
+    .pillar-box strong { display: block; color: #1f3322; margin-bottom: 0.35rem; font-size: 1rem; }
+    .pillar-box p { font-size: 0.88rem; color: #4d5d4e; line-height: 1.55; margin: 0; }
+    .pillar-box:target { outline: 2px solid #1c321d; background: #e7efe4; }
     .page-nav { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 1.2rem; }
     .back-link { text-decoration: none; color: #1f3322; font-weight: 700; font-size: 0.95rem; padding: 0.45rem 0.9rem; background: #eef3ee; border-radius: 999px; }
   </style>
@@ -30,30 +31,30 @@
         <h2>Our 6 Nutrition Pillars</h2>
         <p>Every Blendory bowl, wrap, and shake is built around six core standards so your meals work as hard as you do.</p>
         <div class="pillar-grid">
-          <div class="pillar-box">
+          <article id="pillar-1" class="pillar-box">
             <strong>1. High Protein First</strong>
-            <span>Designed to support recovery, lean muscle, and lasting fullness with 18g–42g protein per serving.</span>
-          </div>
-          <div class="pillar-box">
+            <p>Designed to support recovery, lean muscle, and lasting fullness with 18g–42g protein per serving from lean poultry, paneer, Greek yogurt, and clean blends.</p>
+          </article>
+          <article id="pillar-2" class="pillar-box">
             <strong>2. Transparent Macros</strong>
-            <span>Clear calories, protein, carbs, and fats displayed right on the menu for easy tracking.</span>
-          </div>
-          <div class="pillar-box">
+            <p>Clear calories, protein, carbs, and fats displayed right on the menu so you can hit daily targets without guesswork.</p>
+          </article>
+          <article id="pillar-3" class="pillar-box">
             <strong>3. Freshly Prepared</strong>
-            <span>No pre-packaged trays sitting around—meals are grilled, tossed, and blended to order.</span>
-          </div>
-          <div class="pillar-box">
+            <p>No pre-packaged trays sitting around—meals are grilled, tossed, and blended to order in our kitchen.</p>
+          </article>
+          <article id="pillar-4" class="pillar-box">
             <strong>4. Clean Carbs</strong>
-            <span>Balanced energy from quinoa, whole grains, fresh fruits, and crisp greens.</span>
-          </div>
-          <div class="pillar-box">
+            <p>Balanced energy from quinoa, whole grains, fresh fruits, and crisp greens to avoid heavy post-meal crashes.</p>
+          </article>
+          <article id="pillar-5" class="pillar-box">
             <strong>5. Healthy Fats</strong>
-            <span>Thoughtful portions of nuts, seeds, peanut butter, and whole ingredients.</span>
-          </div>
-          <div class="pillar-box">
+            <p>Thoughtful portions of nuts, seeds, peanut butter, and whole ingredients for hormone and satiety support.</p>
+          </article>
+          <article id="pillar-6" class="pillar-box">
             <strong>6. Consistency Made Easy</strong>
-            <span>Flexible daily meal memberships so staying on track feels automatic.</span>
-          </div>
+            <p>Flexible daily meal memberships and quick repeat ordering so staying on track feels automatic.</p>
+          </article>
         </div>
       </section>
     </main>

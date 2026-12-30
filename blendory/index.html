@@ -5,123 +5,167 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Blendory — Blend Your Life.</title>
   <link rel="stylesheet" href="style.css" />
+  <style>
+    .nutrition-home-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+    @media (min-width: 900px) {
+      .nutrition-home-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem;
+      }
+    }
+    .nutrition-box-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      text-decoration: none;
+      color: inherit;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 0.95rem;
+      box-shadow: var(--shadow-soft);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .nutrition-box-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--brand-green);
+    }
+    .nutrition-box-card strong {
+      font-size: 0.95rem;
+      color: var(--brand-green);
+    }
+    .nutrition-box-card span {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+    .nutrition-box-cta {
+      margin-top: auto;
+      padding-top: 0.35rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--brand-green);
+    }
+  </style>
 </head>
 <body>
   <script src="ny-theme.js"></script>
   <div id="blendory-intro">
-  <div class="intro-content">
-    <!-- Replace with your actual logo path if you have one -->
-    <img src="assets/logo.jpg" alt="Blendory" class="intro-logo" onerror="this.style.display='none';" />
-    <h1 class="intro-title">BLENDORY</h1>
-    <p class="intro-tagline">Freshly Crafted in Virar</p>
+    <div class="intro-content">
+      <img src="assets/logo.jpg" alt="Blendory" class="intro-logo" onerror="this.style.display='none';" />
+      <h1 class="intro-title">BLENDORY</h1>
+      <p class="intro-tagline">Freshly Crafted in Virar</p>
+    </div>
   </div>
-</div>
 
-<style>
-  #blendory-intro {
-    position: fixed;
-    inset: 0;
-    z-index: 2147483647; /* Above modals, drawers, and app install popups */
-    background: #1B3B2B; /* Matches Blendory brand green */
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    opacity: 1;
-    visibility: visible;
-    transition: opacity 0.7s ease, visibility 0.7s ease;
-  }
-
-  #blendory-intro.intro-hidden {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-  }
-
-  .intro-content {
-    text-align: center;
-    color: #ffffff;
-  }
-
-  .intro-logo {
-    width: 96px;
-    height: 96px;
-    object-fit: contain;
-    opacity: 0;
-    transform: scale(0.75);
-    animation: blendoryPop 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  }
-
-  .intro-title {
-    margin: 14px 0 4px;
-    font-size: 2rem;
-    letter-spacing: 0.25em;
-    opacity: 0;
-    transform: translateY(14px);
-    animation: blendorySlide 0.75s ease 0.4s forwards;
-  }
-
-  .intro-tagline {
-    margin: 0;
-    font-size: 0.9rem;
-    letter-spacing: 0.1em;
-    color: #d7e4dc;
-    opacity: 0;
-    animation: blendoryFade 0.65s ease 0.8s forwards;
-  }
-
-  @keyframes blendoryPop {
-    to { opacity: 1; transform: scale(1); }
-  }
-
-  @keyframes blendorySlide {
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  @keyframes blendoryFade {
-    to { opacity: 1; }
-  }
-</style>
-
-<script>
-  (function () {
-    const intro = document.getElementById("blendory-intro");
-    if (!intro) return;
-
-    function finishIntro() {
-      window.__blendoryIntroDone = true;
-      window.dispatchEvent(new Event("blendory:intro-done"));
+  <style>
+    #blendory-intro {
+      position: fixed;
+      inset: 0;
+      z-index: 2147483647;
+      background: #1B3B2B;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.7s ease, visibility 0.7s ease;
     }
 
-    // Comment out the next 3 lines while testing on mobile/desktop if you want it every reload
-    if (sessionStorage.getItem("blendory_intro_seen") === "1") {
-      intro.remove();
-      finishIntro();
-      return;
+    #blendory-intro.intro-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
     }
 
-    let dismissed = false;
+    .intro-content {
+      text-align: center;
+      color: #ffffff;
+    }
 
-    function hideIntro() {
-      if (dismissed) return;
-      dismissed = true;
-      sessionStorage.setItem("blendory_intro_seen", "1");
-      intro.classList.add("intro-hidden");
-      setTimeout(() => {
+    .intro-logo {
+      width: 96px;
+      height: 96px;
+      object-fit: contain;
+      opacity: 0;
+      transform: scale(0.75);
+      animation: blendoryPop 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .intro-title {
+      margin: 14px 0 4px;
+      font-size: 2rem;
+      letter-spacing: 0.25em;
+      opacity: 0;
+      transform: translateY(14px);
+      animation: blendorySlide 0.75s ease 0.4s forwards;
+    }
+
+    .intro-tagline {
+      margin: 0;
+      font-size: 0.9rem;
+      letter-spacing: 0.1em;
+      color: #d7e4dc;
+      opacity: 0;
+      animation: blendoryFade 0.65s ease 0.8s forwards;
+    }
+
+    @keyframes blendoryPop {
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes blendorySlide {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes blendoryFade {
+      to { opacity: 1; }
+    }
+  </style>
+
+  <script>
+    (function () {
+      const intro = document.getElementById("blendory-intro");
+      if (!intro) return;
+
+      function finishIntro() {
+        window.__blendoryIntroDone = true;
+        window.dispatchEvent(new Event("blendory:intro-done"));
+      }
+
+      if (sessionStorage.getItem("blendory_intro_seen") === "1") {
         intro.remove();
         finishIntro();
-      }, 720);
-    }
+        return;
+      }
 
-    // Start the timer on load (or immediately if load already fired), with a safety fallback
-    const startTimer = () => setTimeout(hideIntro, 2600);
-    if (document.readyState === "complete") {
-      startTimer();
-    } else {
-      window.addEventListener("load", startTimer, { once: true });
-    }
-    setTimeout(hideIntro, 5000);
-  })();
-</script>
+      let dismissed = false;
+
+      function hideIntro() {
+        if (dismissed) return;
+        dismissed = true;
+        sessionStorage.setItem("blendory_intro_seen", "1");
+        intro.classList.add("intro-hidden");
+        setTimeout(() => {
+          intro.remove();
+          finishIntro();
+        }, 720);
+      }
+
+      const startTimer = () => setTimeout(hideIntro, 2600);
+      if (document.readyState === "complete") {
+        startTimer();
+      } else {
+        window.addEventListener("load", startTimer, { once: true });
+      }
+      setTimeout(hideIntro, 5000);
+    })();
+  </script>
+
   <div class="app-shell">
     <!-- Top Header: Logo/Menu | Search | Account + Cart -->
     <header class="top-bar">
@@ -131,10 +175,10 @@
       </button>
 
       <div class="search-pill">
-        <!-- Mobile-only circle search button -> opens search.html -->
         <a href="search.html" class="mobile-search-btn" aria-label="Search">🔍</a>
         <input id="search-input" type="search" placeholder="Search shakes, bowls, wraps..." />
       </div>
+
       <nav class="header-links" aria-label="Quick Links">
         <a href="about.html" class="header-link">About Us</a>
         <a href="contact.html" class="header-link">Contact</a>
@@ -157,7 +201,7 @@
         <div id="banner-track" class="banner-track">
           <div class="promo-card">
             <div class="promo-img">
-              <img src="assets/Paneer-Power-Wrap.webp" />
+              <img src="assets/Paneer-Power-Wrap.webp" alt="Paneer Power Wrap" />
             </div>
             <div class="promo-text">
               <span class="promo-pill">Limited Offer</span>
@@ -169,7 +213,7 @@
 
           <a href="membership.html" class="promo-card promo-sage" style="text-decoration:none; color:inherit;">
             <div class="promo-img">
-              <img src="assets/FIT_BOWL_COMBO1.webp" alt="Blendory Membership Plans">
+              <img src="assets/FIT_BOWL_COMBO1.webp" alt="Blendory Membership Plans" />
             </div>
             <div class="promo-text">
               <span class="promo-pill">Use Code: FIRSTBLEND</span>
@@ -181,7 +225,7 @@
 
           <div class="promo-card promo-sand">
             <div class="promo-img">
-              <img src="assets/PB-Athlete-Fuel.webp" />
+              <img src="assets/PB-Athlete-Fuel.webp" alt="PB Athlete Fuel" />
             </div>
             <div class="promo-text">
               <span class="promo-pill">Open Late</span>
@@ -199,8 +243,17 @@
         </div>
       </section>
 
-      <!-- Categories Horizontal Row -->
-      <section class="section-block">
+      <!-- 1. Most Purchased Row (Above Category) -->
+      <section class="section-block" id="most-purchased-section">
+        <div class="section-header">
+          <h3>Most Purchased</h3>
+          <span class="section-link">Swipe &rarr;</span>
+        </div>
+        <div id="popular-row" class="h-scroll cards-row"></div>
+      </section>
+
+      <!-- 2. Categories Horizontal Row -->
+      <section class="section-block" id="category-section">
         <div class="section-header">
           <h3>Category</h3>
         </div>
@@ -210,35 +263,66 @@
             <span>All</span>
           </button>
           <button class="cat-chip" data-category="Fuel Bowls" type="button">
-            <span class="cat-circle"><img src="assets/Tandoori-chicken-bowl.webp"></span>
+            <span class="cat-circle"><img src="assets/Tandoori-chicken-bowl.webp" alt="Fuel Bowls" /></span>
             <span>Fuel Bowls</span>
           </button>
           <button class="cat-chip" data-category="Smoothie Bowls" type="button">
-            <span class="cat-circle"><img src="assets/Pitaya-Protein-Bowl.png"></span>
+            <span class="cat-circle"><img src="assets/Pitaya-Protein-Bowl.png" alt="Smoothies" /></span>
             <span>Smoothies</span>
           </button>
           <button class="cat-chip" data-category="Shakes" type="button">
-            <span class="cat-circle"><img src="assets/PB-Athlete-Fuel.webp"></span>
+            <span class="cat-circle"><img src="assets/PB-Athlete-Fuel.webp" alt="Shakes" /></span>
             <span>Shakes</span>
           </button>
           <button class="cat-chip" data-category="Wraps" type="button">
-            <span class="cat-circle"><img src="assets/Tandoori-Chicken-Lean-Wrap.webp"></span>
+            <span class="cat-circle"><img src="assets/Tandoori-Chicken-Lean-Wrap.webp" alt="Wraps" /></span>
             <span>Wraps</span>
           </button>
           <button class="cat-chip" data-category="Combo Meals" type="button">
-            <span class="cat-circle"><img src="assets/MUSCLE_MEAL_COMBO1.webp"></span>
+            <span class="cat-circle"><img src="assets/MUSCLE_MEAL_COMBO1.webp" alt="Combos" /></span>
             <span>Combos</span>
           </button>
         </div>
       </section>
 
-      <!-- Most Purchased Row -->
-      <section class="section-block">
+      <!-- 3. Nutrition Pillars (Started right after Category) -->
+      <section class="section-block" id="nutrition-section">
         <div class="section-header">
-          <h3>Most Purchased</h3>
-          <span class="section-link">Swipe &rarr;</span>
+          <h3>Nutrition</h3>
+          <a href="nutrition.html" class="section-link" style="text-decoration:none;">Full Guide &rarr;</a>
         </div>
-        <div id="popular-row" class="h-scroll cards-row"></div>
+        <div class="nutrition-home-grid">
+          <a href="nutrition.html#pillar-1" class="nutrition-box-card">
+            <strong>1. High Protein First</strong>
+            <span>18g–42g protein per serving for recovery and fullness.</span>
+            <span class="nutrition-box-cta">View details &rarr;</span>
+          </a>
+          <a href="nutrition.html#pillar-2" class="nutrition-box-card">
+            <strong>2. Transparent Macros</strong>
+            <span>Clear calories, protein, carbs, and fats on every item.</span>
+            <span class="nutrition-box-cta">View details &rarr;</span>
+          </a>
+          <a href="nutrition.html#pillar-3" class="nutrition-box-card">
+            <strong>3. Freshly Prepared</strong>
+            <span>Grilled, tossed, and blended to order—no pre-packed trays.</span>
+            <span class="nutrition-box-cta">View details &rarr;</span>
+          </a>
+          <a href="nutrition.html#pillar-4" class="nutrition-box-card">
+            <strong>4. Clean Carbs</strong>
+            <span>Balanced energy from quinoa, whole grains, and fresh greens.</span>
+            <span class="nutrition-box-cta">View details &rarr;</span>
+          </a>
+          <a href="nutrition.html#pillar-5" class="nutrition-box-card">
+            <strong>5. Healthy Fats</strong>
+            <span>Thoughtful portions of nuts, seeds, and peanut butter.</span>
+            <span class="nutrition-box-cta">View details &rarr;</span>
+          </a>
+          <a href="nutrition.html#pillar-6" class="nutrition-box-card">
+            <strong>6. Consistency Made Easy</strong>
+            <span>Flexible daily meal memberships for effortless routines.</span>
+            <span class="nutrition-box-cta">View details &rarr;</span>
+          </a>
+        </div>
       </section>
 
       <!-- Dedicated Category & Search Results View (Hidden on Homepage) -->
@@ -249,14 +333,15 @@
         </div>
         <div id="menu-grid" class="menu-grid"></div>
       </section>
+
       <footer class="site-footer">
-  <a href="privacy.html">Privacy Policy</a>
-  <span>&bull;</span>
-  <a href="about.html">About Us</a>
-  <span>&bull;</span>
-  <a href="contact.html">Contact</a>
-  <p>&copy; 2026 Blendory, Virar West</p>
-</footer>
+        <a href="privacy.html">Privacy Policy</a>
+        <span>&bull;</span>
+        <a href="about.html">About Us</a>
+        <span>&bull;</span>
+        <a href="contact.html">Contact</a>
+        <p>&copy; 2026 Blendory, Virar West</p>
+      </footer>
     </main>
 
     <!-- Floating Bottom Navigation Bar -->
@@ -269,9 +354,9 @@
         <span class="nav-icon">&#127869;</span>
         <span>Menu</span>
       </button>
-      <button class="nav-item" type="button" onclick="document.getElementById('special-row').scrollIntoView({behavior: 'smooth'})">
+      <button class="nav-item" type="button" onclick="document.getElementById('popular-row').scrollIntoView({behavior: 'smooth'})">
         <span class="nav-icon">&#11088;</span>
-        <span>Specials</span>
+        <span>Popular</span>
       </button>
       <button class="nav-item" type="button" id="nav-cart-btn">
         <span class="nav-icon">&#128722;</span>
@@ -280,7 +365,7 @@
     </nav>
   </div>
 
-  <!-- Left Side Menu Drawer (opened by Logo button) -->
+  <!-- Left Side Menu Drawer -->
   <div id="side-overlay" class="overlay"></div>
   <aside id="side-drawer" class="side-drawer">
     <div class="drawer-header">
@@ -377,7 +462,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- 2. Your config file -->
   <script src="supabase-config.js"></script>
-  <!-- 3. Your own JS file (always goes AFTER Supabase) -->
+  <!-- 3. Banner Hydration -->
   <script>
     (async function hydrateBannersBeforeScript() {
       const track = document.getElementById("banner-track");
