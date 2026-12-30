@@ -510,19 +510,19 @@
       memWrap.innerHTML = plans.map((p) => {
         const mealsLeft = Number(p.meals_left || 0);
         const totalMeals = Number(p.total_meals || 0);
+        const clientName = p.customer_name || p.client_name || p.full_name || "Member";
+        const clientPhone = p.customer_phone || p.phone || "";
+        const clientEmail = p.customer_email || p.email || "";
+        const clientAddress = p.delivery_address || p.address || "";
+        const slotTiming = p.delivery_slot || p.timing_slot || p.tiffin_slot || "";
+        const notes = p.delivery_notes || p.notes || "";
+        const renewDate = p.renew_date ? escapeHtml(p.renew_date) : "—";
 
         return `
           <div class="adm-card">
             <div class="adm-row">
               <div>
-                <strong>${p.plan_name}</strong>
-                const clientName = p.customer_name || p.client_name || p.full_name || "Member";
-                const clientPhone = p.customer_phone || p.phone || "";
-                const clientEmail = p.customer_email || p.email || "";
-                const clientAddress = p.delivery_address || p.address || "";
-                const slotTiming = p.delivery_slot || p.timing_slot || p.tiffin_slot || "";
-                const notes = p.delivery_notes || p.notes || "";
-                const renewDate = p.renew_date ? escapeHtml(p.renew_date) : "—";
+                <strong>${p.plan_name}</strong>              
                 <p style="margin:6px 0 4px; font-size:0.9rem; opacity:0.8;">
                   ${mealsLeft} / ${totalMeals} meals left • Renews ${p.renew_date}
                 </p>
