@@ -8,6 +8,7 @@ export default async function handler(req, res) {
   try {
     const {
       orderId,
+      kind,
       razorpay_order_id,
       razorpay_payment_id,
       razorpay_signature,
@@ -18,10 +19,7 @@ export default async function handler(req, res) {
     }
 
     const keySecret = process.env.RAZORPAY_KEY_SECRET;
-    const supabaseUrl = process.env.SUPABASE_URL;
-    const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-
-    if (!keySecret || !supabaseUrl || !serviceRoleKey) {
+    if (!keySecret) {
       return res.status(500).json({ error: "Server keys not configured" });
     }
 
@@ -35,7 +33,18 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: "Invalid payment signature" });
     }
 
-    // 2. Mark order as paid in Supabase and store payment ID
+    // 2. Memberships are inserted by the client after signature verification
+    if (kind === "membership") {
+      return res.status(200).json({ verified: true, paymentId: razorpay_payment_id });
+    }
+
+    // 3. Regular orders: mark paid in Supabase and store payment ID
+    const supabaseUrl = process.env.SUPABASE_URL;
+    const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    if (!supabaseUrl || !serviceRoleKey) {
+      return res.status(500).json({ error: "Server keys not configured" });
+    }
+
     const updateRes = await fetch(
       `${supabaseUrl}/rest/v1/orders?id=eq.${encodeURIComponent(orderId)}`,
       {
@@ -62,6 +71,7 @@ export default async function handler(req, res) {
     if (!Array.isArray(updatedRows) || updatedRows.length === 0) {
       return res.status(404).json({ error: "Order not found to update" });
     }
+
     return res.status(200).json({ verified: true, paymentId: razorpay_payment_id });
   } catch (err) {
     return res.status(500).json({ error: err.message || "Server error" });
