@@ -17,6 +17,36 @@
     .rdr-qr { background: #f0f4ff; color: #1a56db; border: 1px solid #1a56db; }
     .rdr-status { font-size: 0.82rem; margin-top: 8px; opacity: 0.75; }
     .rdr-gmaps { display: inline-block; margin-top: 8px; font-size: 0.82rem; font-weight: 600; color: #1B3B2B; text-decoration: underline; }
+    .rdr-logout-btn { padding: 7px 13px; border-radius: 999px; border: 1px solid #cfd8d2; background: #fff; color: #1B3B2B; font-weight: 600; font-size: 0.82rem; cursor: pointer; }
+
+    /* Login Gate */
+    #rider-login-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      background: #f4f7f5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .rdr-login-card {
+      width: 100%;
+      max-width: 380px;
+      background: #fff;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(27, 59, 43, 0.12);
+    }
+    .rdr-input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px 12px;
+      border: 1px solid #cfd8d2;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      margin-bottom: 10px;
+    }
 
     /* QR Modal */
     .qr-modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 16px; }
@@ -26,12 +56,31 @@
   </style>
 </head>
 <body class="checkout-body">
-  <div class="checkout-shell">
-    <header class="checkout-header">
-      <a href="admin.html" class="checkout-back-btn">&larr;</a>
-      <div>
-        <h1>Rider Live GPS</h1>
-        <p>Keep this screen open while delivering</p>
+  <!-- Rider Login Gate -->
+  <div id="rider-login-gate">
+    <form class="rdr-login-card" id="rider-login-form">
+      <h2 style="margin:0 0 4px; color:#1B3B2B;">Rider Sign In</h2>
+      <p style="margin:0 0 16px; font-size:0.88rem; opacity:0.7;">Sign in with your Blendory rider account</p>
+      <input id="rider-email" type="email" class="rdr-input" placeholder="Rider email" required autocomplete="email" />
+      <input id="rider-password" type="password" class="rdr-input" placeholder="Password" required autocomplete="current-password" />
+      <button type="submit" id="rider-login-btn" class="rdr-btn rdr-start">Sign In</button>
+      <p id="rider-login-error" style="color:#d93025; font-size:0.85rem; margin:10px 0 0;" hidden></p>
+    </form>
+  </div>
+
+  <!-- Rider Shell (Hidden until authorized) -->
+  <div class="checkout-shell" id="rider-shell" style="display:none;">
+    <header class="checkout-header" style="justify-content: space-between; align-items: center;">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <a href="admin.html" class="checkout-back-btn">&larr;</a>
+        <div>
+          <h1>Rider Live GPS</h1>
+          <p>Keep this screen open while delivering</p>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <small id="rider-user-label" style="opacity:0.75;"></small>
+        <button type="button" class="rdr-logout-btn" id="rider-logout-btn">Log Out</button>
       </div>
     </header>
 
@@ -60,13 +109,22 @@
   <script src="supabase-config.js"></script>
   <script>
     // Replace with Blendory's real UPI ID
-    const BLENDORY_UPI_ID = "your-upi-id@okaxis";
+    const BLENDORY_UPI_ID = "";
     const BLENDORY_UPI_NAME = "Blendory Cafe";
 
     let watchId = null;
     let activeOrderId = null;
     let pendingQrOrder = null;
+    let riderChannel = null;
+    let authInitialized = false;
     const riderMaps = {};
+
+    const riderGate = document.getElementById("rider-login-gate");
+    const riderShell = document.getElementById("rider-shell");
+    const riderLoginForm = document.getElementById("rider-login-form");
+    const riderLoginError = document.getElementById("rider-login-error");
+    const riderUserLabel = document.getElementById("rider-user-label");
+    const riderLogoutBtn = document.getElementById("rider-logout-btn");
 
     function escapeHtml(value = "") {
       return String(value)
@@ -76,6 +134,14 @@
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
     }
+
+    function clearRiderMaps() {
+      Object.keys(riderMaps).forEach((id) => {
+        riderMaps[id].map?.remove();
+        delete riderMaps[id];
+      });
+    }
+
     async function loadRiderOrders() {
       const wrap = document.getElementById("rider-orders");
       const { data: orders, error } = await supabaseClient
@@ -85,22 +151,25 @@
         .order("created_at", { ascending: false });
 
       if (error) {
-        wrap.innerHTML = `<div class="rdr-card">Error: ${error.message}</div>`;
+        wrap.innerHTML = `<div class="rdr-card">Error: ${escapeHtml(error.message)}</div>`;
         return;
       }
 
       if (!orders || !orders.length) {
+        clearRiderMaps();
         wrap.innerHTML = `<div class="rdr-card">No orders are currently <strong>Out for Delivery</strong>. Set an order to Out for Delivery in <code>admin.html</code> first.</div>`;
         return;
       }
+
+      clearRiderMaps();
 
       wrap.innerHTML = orders.map((o) => {
         const shortId = `#BLD-${o.id.slice(0, 6).toUpperCase()}`;
         const itemsText = (o.items || []).map(i => `${i.qty}× ${i.name}`).join(", ");
 
         const isTracking = activeOrderId === o.id;
-        const destLat = o.customer_lat || 19.4585;
-        const destLng = o.customer_lng || 72.8150;
+        const destLat = Number(o.customer_lat) || 19.4585;
+        const destLng = Number(o.customer_lng) || 72.8150;
         const isCod = o.status !== "paid";
         const payBg = isCod ? "#fff4e5" : "#e6f4ea";
         const payColor = isCod ? "#b06000" : "#137333";
@@ -114,9 +183,9 @@
                   ${isCod ? "Collect COD" : "Paid Online"}
                 </span>
               </div>
-              <span class="co-pill">₹${o.total_amount}</span>
+              <span class="co-pill">₹${escapeHtml(o.total_amount)}</span>
             </div>
-            
+
             <p style="margin:6px 0;">${escapeHtml(itemsText)}</p>
             <div style="margin:6px 0 8px; font-size:0.88rem; line-height:1.45; color:#1B3B2B;">
               <strong>${escapeHtml(o.customer_name || "Guest")}</strong>
@@ -125,19 +194,20 @@
             </div>
 
             <div id="rdr-map-${o.id}" style="height:200px; border-radius:12px; margin-top:8px; border:1px solid #e2e8e4;"></div>
-            <a class="rdr-gmaps" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=${destLat},${destLng}">
+            <a class="rdr-gmaps" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${destLat},${destLng}">
               Open Turn-by-Turn in Google Maps &rarr;
             </a>
 
             <div class="rdr-actions" style="${isCod ? 'grid-template-columns: 1fr;' : ''}">
               <button
+                type="button"
                 class="rdr-btn ${isTracking ? "rdr-stop" : "rdr-start"}"
                 onclick="${isTracking ? "stopTracking()" : `startTracking('${o.id}', ${destLat}, ${destLng})`}">
                 ${isTracking ? "Stop Live GPS" : "Start Live GPS"}
               </button>
 
               ${!isCod ? `
-                <button class="rdr-btn rdr-done" onclick="markDelivered('${o.id}', false, ${o.total_amount})">
+                <button type="button" class="rdr-btn rdr-done" onclick="markDelivered('${o.id}', false, ${Number(o.total_amount) || 0})">
                   Mark Delivered
                 </button>
               ` : ""}
@@ -145,10 +215,10 @@
 
             ${isCod ? `
               <div class="rdr-actions" style="margin-top:8px;">
-                <button class="rdr-btn rdr-qr" onclick="openQrModal('${o.id}', '${shortId}', ${o.total_amount})">
-                  Show UPI QR (₹${o.total_amount})
+                <button type="button" class="rdr-btn rdr-qr" onclick="openQrModal('${o.id}', '${shortId}', ${Number(o.total_amount) || 0})">
+                  Show UPI QR (₹${escapeHtml(o.total_amount)})
                 </button>
-                <button class="rdr-btn rdr-done" onclick="markDelivered('${o.id}', true, ${o.total_amount})">
+                <button type="button" class="rdr-btn rdr-done" onclick="markDelivered('${o.id}', true, ${Number(o.total_amount) || 0})">
                   Cash &amp; Deliver
                 </button>
               </div>
@@ -161,15 +231,14 @@
         `;
       }).join("");
 
-      // Initialize rider maps with Customer Drop Pin + Rider Pin + Line
       orders.forEach((o) => {
         const mapEl = document.getElementById(`rdr-map-${o.id}`);
         if (!mapEl) return;
 
-        const destLat = o.customer_lat || 19.4585;
-        const destLng = o.customer_lng || 72.8150;
-        const rLat = o.rider_lat || 19.4564;
-        const rLng = o.rider_lng || 72.8115;
+        const destLat = Number(o.customer_lat) || 19.4585;
+        const destLng = Number(o.customer_lng) || 72.8150;
+        const rLat = Number(o.rider_lat) || 19.4564;
+        const rLng = Number(o.rider_lng) || 72.8115;
 
         const map = L.map(mapEl);
         L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -212,12 +281,20 @@
       markDelivered(orderId, true, amount, "UPI");
     });
 
+    function clearWatchOnly() {
+      if (watchId !== null) {
+        navigator.geolocation.clearWatch(watchId);
+        watchId = null;
+      }
+      activeOrderId = null;
+    }
+
     function startTracking(orderId, destLat, destLng) {
       if (!navigator.geolocation) {
         alert("GPS is not supported on this browser.");
         return;
       }
-      stopTracking();
+      clearWatchOnly();
       activeOrderId = orderId;
       loadRiderOrders();
 
@@ -255,11 +332,7 @@
     }
 
     function stopTracking() {
-      if (watchId !== null) {
-        navigator.geolocation.clearWatch(watchId);
-        watchId = null;
-      }
-      activeOrderId = null;
+      clearWatchOnly();
       loadRiderOrders();
     }
 
@@ -271,7 +344,7 @@
         if (!confirm("Confirm this prepaid order has been delivered to the customer?")) return;
       }
 
-      stopTracking();
+      clearWatchOnly();
 
       const updateData = { delivery_status: "delivered" };
       if (isCod) updateData.status = "paid";
@@ -288,18 +361,99 @@
       loadRiderOrders();
     }
 
-    loadRiderOrders();
-    // Auto-refresh Rider list whenever admin changes an order to/from Out for Delivery
-    supabaseClient
-      .channel("rider-orders-live")
-      .on("postgres_changes", { event: "*", schema: "public", table: "orders" }, (payload) => {
-        // Don't interrupt active GPS tracking on the rider's own coordinate updates
-        if (activeOrderId && payload.new && payload.new.id === activeOrderId && payload.new.delivery_status === "out_for_delivery") {
-          return;
-        }
-        loadRiderOrders();
-      })
-      .subscribe();
+    async function hasRiderAccess(userId) {
+      const { data, error } = await supabaseClient
+        .from("staff_roles")
+        .select("role")
+        .eq("user_id", userId)
+        .in("role", ["rider", "admin"])
+        .maybeSingle();
+      return !error && !!data;
+    }
+
+    function showRiderGate(message = "") {
+      clearWatchOnly();
+      clearRiderMaps();
+      if (riderChannel) {
+        supabaseClient.removeChannel(riderChannel);
+        riderChannel = null;
+      }
+      riderUserLabel.textContent = "";
+      riderShell.style.display = "none";
+      riderGate.style.display = "flex";
+      riderLoginError.textContent = message;
+      riderLoginError.hidden = !message;
+    }
+
+    async function startRiderSession(session) {
+      if (!session?.user) {
+        showRiderGate();
+        return;
+      }
+
+      const allowed = await hasRiderAccess(session.user.id);
+      if (!allowed) {
+        await supabaseClient.auth.signOut();
+        showRiderGate("This account is not authorized for Rider access.");
+        return;
+      }
+
+      riderGate.style.display = "none";
+      riderShell.style.display = "block";
+      riderUserLabel.textContent = session.user.email || "";
+
+      loadRiderOrders();
+
+      if (!riderChannel) {
+        riderChannel = supabaseClient
+          .channel("rider-orders-live")
+          .on("postgres_changes", { event: "*", schema: "public", table: "orders" }, (payload) => {
+            if (activeOrderId && payload.new && payload.new.id === activeOrderId && payload.new.delivery_status === "out_for_delivery") {
+              return;
+            }
+            loadRiderOrders();
+          })
+          .subscribe();
+      }
+    }
+
+    riderLoginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      riderLoginError.hidden = true;
+      const btn = document.getElementById("rider-login-btn");
+      btn.disabled = true;
+      btn.textContent = "Signing in...";
+
+      const email = document.getElementById("rider-email").value.trim();
+      const password = document.getElementById("rider-password").value;
+      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+
+      btn.disabled = false;
+      btn.textContent = "Sign In";
+
+      if (error) {
+        riderLoginError.textContent = error.message;
+        riderLoginError.hidden = false;
+        return;
+      }
+      startRiderSession(data.session);
+    });
+
+    riderLogoutBtn.addEventListener("click", async () => {
+      await supabaseClient.auth.signOut();
+      showRiderGate();
+    });
+
+    supabaseClient.auth.onAuthStateChange((_event, session) => {
+      if (!authInitialized) return;
+      startRiderSession(session);
+    });
+
+    (async () => {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      authInitialized = true;
+      startRiderSession(session);
+    })();
   </script>
 </body>
 </html>
