@@ -83,7 +83,7 @@
     }
 
     .ab-hero p {
-      max-width: 560px;
+      max-width: 600px;
       font-size: 0.98rem;
       line-height: 1.65;
       color: #dce9df;
@@ -149,7 +149,13 @@
       color: #445445;
       line-height: 1.68;
       font-size: 0.96rem;
+      margin: 0 0 0.75rem;
     }
+
+    .ab-card p:last-child {
+      margin-bottom: 0;
+    }
+
     /* Our Story Split Layout */
     .ab-story-split {
       display: grid;
@@ -173,10 +179,14 @@
       border-radius: 26px;
       padding: 1.5rem;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
+      text-align: center;
+      gap: 1rem;
       box-shadow: 0 8px 24px rgba(28, 50, 29, 0.05);
       transition: transform 0.3s ease, box-shadow 0.3s ease;
+      height: 100%;
     }
 
     .ab-logo-showcase:hover {
@@ -185,12 +195,20 @@
     }
 
     .ab-logo-showcase img {
-      width: 220px;
-      height: 220px;
+      width: 210px;
+      height: 210px;
       object-fit: cover;
       border-radius: 50%;
       border: 4px solid #ffffff;
       box-shadow: 0 10px 26px rgba(28, 50, 29, 0.12);
+    }
+
+    .ab-tagline {
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #1c321d;
     }
 
     @media (max-width: 700px) {
@@ -220,6 +238,8 @@
       cursor: pointer;
       text-align: left;
       position: relative;
+      display: flex;
+      flex-direction: column;
     }
 
     .ab-pillar:hover {
@@ -240,96 +260,107 @@
       margin-bottom: 0.3rem;
     }
 
-    .ab-pillar span {
+    .ab-pillar span.ab-pillar-preview {
       font-size: 0.88rem;
       color: #455646;
       line-height: 1.5;
+      flex: 1;
     }
 
-.ab-pillar:focus-visible {
-  outline: 2px solid #1c321d;
-  outline-offset: 2px;
-}
+    .ab-pillar:focus-visible {
+      outline: 2px solid #1c321d;
+      outline-offset: 2px;
+    }
 
-.ab-pillar-hint {
-  display: block;
-  margin-top: 0.75rem;
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: #1c321d;
-  opacity: 0.75;
-}
+    .ab-pillar-hint {
+      display: block;
+      margin-top: 0.75rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #1c321d;
+      opacity: 0.75;
+    }
 
-/* Expanded Big Box Modal */
-.ab-modal-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 1200;
-  background: rgba(20, 34, 21, 0.56);
-  backdrop-filter: blur(4px);
-  display: none;
-  align-items: center;
-  justify-content: center;
-  padding: 1.25rem;
-}
+    /* Expanded Big Box Modal */
+    .ab-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1200;
+      background: rgba(20, 34, 21, 0.56);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+    }
 
-.ab-modal-backdrop.open {
-  display: flex;
-}
+    .ab-modal-backdrop.open {
+      display: flex;
+    }
 
-.ab-modal-card {
-  width: 100%;
-  max-width: 640px;
-  background: #f6f3eb;
-  border: 2px solid #1c321d;
-  border-radius: 28px;
-  padding: 2rem 1.75rem;
-  box-shadow: 0 24px 60px rgba(18, 34, 19, 0.28);
-  position: relative;
-  animation: abModalPop 0.22s ease-out;
-}
+    .ab-modal-card {
+      width: 100%;
+      max-width: 640px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background: #f6f3eb;
+      border: 2px solid #1c321d;
+      border-radius: 28px;
+      padding: 2rem 1.75rem;
+      box-shadow: 0 24px 60px rgba(18, 34, 19, 0.28);
+      position: relative;
+      animation: abModalPop 0.22s ease-out;
+    }
 
-@keyframes abModalPop {
-  from { opacity: 0; transform: translateY(10px) scale(0.97); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
+    @keyframes abModalPop {
+      from { opacity: 0; transform: translateY(10px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
 
-.ab-modal-close {
-  position: absolute;
-  top: 1.15rem;
-  right: 1.15rem;
-  width: 38px;
-  height: 38px;
-  border-radius: 999px;
-  border: 1.5px solid #1c321d;
-  background: #ffffff;
-  color: #1c321d;
-  font-size: 1.2rem;
-  font-weight: 700;
-  cursor: pointer;
-}
+    .ab-modal-close {
+      position: absolute;
+      top: 1.15rem;
+      right: 1.15rem;
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: 1.5px solid #1c321d;
+      background: #ffffff;
+      color: #1c321d;
+      font-size: 1.2rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
 
-.ab-modal-icon {
-  font-size: 2.3rem;
-  display: inline-block;
-  margin-bottom: 0.65rem;
-}
+    .ab-modal-icon {
+      font-size: 2.3rem;
+      display: inline-block;
+      margin-bottom: 0.65rem;
+    }
 
-.ab-modal-card h3 {
-  font-size: 1.55rem;
-  color: #1c321d;
-  margin: 0 0 0.75rem;
-}
+    .ab-modal-card h3 {
+      font-size: 1.55rem;
+      color: #1c321d;
+      margin: 0 0 0.75rem;
+    }
 
-.ab-modal-body {
-  background: #ffffff;
-  border: 1.5px solid #d2e4da;
-  border-radius: 20px;
-  padding: 1.35rem;
-  font-size: 1.03rem;
-  line-height: 1.75;
-  color: #2f3f30;
-}
+    .ab-modal-body {
+      background: #ffffff;
+      border: 1.5px solid #d2e4da;
+      border-radius: 20px;
+      padding: 1.35rem;
+      font-size: 1rem;
+      line-height: 1.72;
+      color: #2f3f30;
+    }
+
+    .ab-modal-body p {
+      margin: 0 0 0.85rem;
+    }
+
+    .ab-modal-body p:last-child {
+      margin-bottom: 0;
+    }
 
     /* CTA Bar */
     .ab-cta {
@@ -406,10 +437,10 @@
     </div>
 
     <section class="ab-hero reveal visible">
-      <span class="ab-badge">Crafted Fresh in Virar</span>
-      <h1>Clean Nutrition.<br />Zero Compromise on Taste.</h1>
+      <span class="ab-badge">Good Food. Better Living.</span>
+      <h1>More Than a Meal.<br />A Better Way of Living.</h1>
       <p>
-        Blendory was built to make high-protein, macro-balanced food effortless for everyday life—whether you're grinding at the gym, working late, or fueling a busy schedule.
+        Bringing taste, nutrition, and convenience together. At Blendory, we make better food choices easier through protein-focused bowls, flavourful wraps, smoothies, shakes, and flexible meal subscriptions—crafted fresh in Virar West daily from <strong>11:00 AM to 2:00 AM</strong>.
       </p>
     </section>
 
@@ -432,46 +463,77 @@
       <div class="ab-card">
         <h2>Our Story</h2>
         <p>
-          Healthy food shouldn't feel boring, complicated, or impossible to find after 10 PM. We started Blendory in Virar West with a clear promise: real ingredients, honest macro labels, and bold flavors—delivered hot and cold daily from <strong>11:00 AM to 2:00 AM</strong>.
+          Blendory was established around a simple idea: making healthy eating more enjoyable, convenient, and accessible. With increasingly busy lifestyles, maintaining consistent eating habits can become challenging—finding meals that combine taste, convenience, and thoughtful nutrition isn't always easy.
+        </p>
+        <p>
+          We are a fitness-focused food ordering and meal subscription company bringing together protein-focused meals, healthy bowls, wraps, smoothies, shakes, breakfast selections, and more upcoming items—built to complement your lifestyle and routine.
         </p>
       </div>
       <div class="ab-logo-showcase">
         <img src="assets/logo.jpg" alt="Blendory Logo" />
+        <span class="ab-tagline">Blend Your Taste. Blend Your Life.</span>
       </div>
     </section>
 
     <section class="ab-card reveal">
       <h2>What Drives Every Blend</h2>
       <div class="ab-grid">
-  <div class="ab-pillar" role="button" tabindex="0">
-    <span class="ab-pillar-icon">&#127793;</span>
-    <strong>Our Mission</strong>
-    <span>Deliver honest, macro-balanced meals made with real ingredients that actually taste great.</span>
-    <span class="ab-pillar-hint">Tap to expand &rarr;</span>
-  </div>
-  <div class="ab-pillar" role="button" tabindex="0">
-    <span class="ab-pillar-icon">&#128293;</span>
-    <strong>Our Vision</strong>
-    <span>Become Virar's go-to daily nutrition partner—making clean eating the easiest choice on the menu.</span>
-    <span class="ab-pillar-hint">Tap to expand &rarr;</span>
-  </div>
-  <div class="ab-pillar" role="button" tabindex="0">
-    <span class="ab-pillar-icon">&#9878;&#65039;</span>
-    <strong>Full Transparency</strong>
-    <span>Every bowl, wrap, and shake lists exact calories, protein, carbs, and fats—zero guesswork.</span>
-    <span class="ab-pillar-hint">Tap to expand &rarr;</span>
-  </div>
-</div>
+        <div
+          class="ab-pillar"
+          role="button"
+          tabindex="0"
+          data-modal-copy="Deliver honest, macro-balanced meals made with real ingredients that actually taste great.||At Blendory, our mission is to make nutritious, flavourful and convenient food a natural part of everyday living. We aim to bring together quality ingredients, thoughtful preparation and diverse food options that make better eating choices easier and more enjoyable.||Through individual food ordering and flexible meal subscriptions, we strive to simplify everyday meal planning while offering choices that complement different lifestyles, food preferences and fitness routines. Our goal is to create more than just a food service—an experience built around taste, convenience, consistency and customer satisfaction."
+        >
+          <span class="ab-pillar-icon">&#127793;</span>
+          <strong>Our Mission</strong>
+          <span class="ab-pillar-preview">Deliver honest, macro-balanced meals made with real ingredients that actually taste great.</span>
+          <span class="ab-pillar-hint">Tap to expand &rarr;</span>
+        </div>
+
+        <div
+          class="ab-pillar"
+          role="button"
+          tabindex="0"
+          data-modal-copy="Become Virar's go-to daily nutrition partner—making clean eating the easiest choice on the menu.||Our vision is to establish Blendory as a trusted and recognised healthy food brand that brings taste, nutrition and convenience together. We aspire to continuously expand our menu, introduce innovative food options and strengthen our subscription services to meet evolving customer preferences.||As we grow, we aim to extend our reach, improve accessibility and create a brand that becomes a reliable part of people's everyday food choices—becoming a destination for people who value good food, thoughtful nutrition and a more convenient way of living."
+        >
+          <span class="ab-pillar-icon">&#128293;</span>
+          <strong>Our Vision</strong>
+          <span class="ab-pillar-preview">Become Virar's go-to daily nutrition partner—making clean eating the easiest choice on the menu.</span>
+          <span class="ab-pillar-hint">Tap to expand &rarr;</span>
+        </div>
+
+        <div
+          class="ab-pillar"
+          role="button"
+          tabindex="0"
+          data-modal-copy="Every bowl, wrap, and shake lists exact calories, protein, carbs, and fats—zero guesswork.||We believe healthy eating should never mean compromising on taste or giving up the food you enjoy. Our philosophy revolves around three essentials: quality ingredients, nutritional variety and enjoyable food experiences.||Better eating isn't about restriction; it's about creating a lifestyle where good food and better choices naturally come together—blend your taste, blend your life."
+        >
+          <span class="ab-pillar-icon">&#9878;&#65039;</span>
+          <strong>Full Transparency</strong>
+          <span class="ab-pillar-preview">Every bowl, wrap, and shake lists exact calories, protein, carbs, and fats—zero guesswork.</span>
+          <span class="ab-pillar-hint">Tap to expand &rarr;</span>
+        </div>
+      </div>
     </section>
 
     <section class="ab-cta reveal">
       <h2>Ready to Fuel Your Routine?</h2>
-      <p>Explore our fresh menu or lock in daily meals with a Blendory Membership.</p>
+      <p>Explore our fresh menu, check our nutrition breakdown, or lock in daily meals with a Blendory Membership.</p>
       <div class="ab-cta-btns">
         <a href="index.html" class="ab-btn-primary">Order Now</a>
-        <a href="membership.html" class="ab-btn-outline">View Memberships</a>
+        <a href="nutrition.html" class="ab-btn-outline">Nutrition Guide</a>
+        <a href="membership.html" class="ab-btn-outline">Explore Subscriptions</a>
       </div>
     </section>
+  </div>
+
+  <div id="ab-pillar-modal" class="ab-modal-backdrop" aria-hidden="true">
+    <div class="ab-modal-card" role="dialog" aria-modal="true" aria-labelledby="ab-modal-title">
+      <button type="button" class="ab-modal-close" id="ab-modal-close" aria-label="Close">&times;</button>
+      <span class="ab-modal-icon" id="ab-modal-icon"></span>
+      <h3 id="ab-modal-title"></h3>
+      <div class="ab-modal-body" id="ab-modal-body"></div>
+    </div>
   </div>
 
   <script>
@@ -483,7 +545,7 @@
           observer.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.15 });
+    }, { threshold: 0.12 });
 
     document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
 
@@ -503,58 +565,58 @@
         }
       }, 30);
     });
-  </script>
-  <div id="ab-pillar-modal" class="ab-modal-backdrop" aria-hidden="true">
-  <div class="ab-modal-card" role="dialog" aria-modal="true" aria-labelledby="ab-modal-title">
-    <button type="button" class="ab-modal-close" id="ab-modal-close" aria-label="Close">&times;</button>
-    <span class="ab-modal-icon" id="ab-modal-icon"></span>
-    <h3 id="ab-modal-title"></h3>
-    <div class="ab-modal-body" id="ab-modal-body"></div>
-  </div>
-</div>
 
-<script>
-  (() => {
-    const modal = document.getElementById("ab-pillar-modal");
-    const closeBtn = document.getElementById("ab-modal-close");
-    const iconEl = document.getElementById("ab-modal-icon");
-    const titleEl = document.getElementById("ab-modal-title");
-    const bodyEl = document.getElementById("ab-modal-body");
-    let lastFocusedPillar = null;
+    // Expandable Pillar Modal
+    (() => {
+      const modal = document.getElementById("ab-pillar-modal");
+      const closeBtn = document.getElementById("ab-modal-close");
+      const iconEl = document.getElementById("ab-modal-icon");
+      const titleEl = document.getElementById("ab-modal-title");
+      const bodyEl = document.getElementById("ab-modal-body");
+      let lastFocusedPillar = null;
 
-    function openPillarModal(pillar) {
-      lastFocusedPillar = pillar;
-      iconEl.textContent = pillar.querySelector(".ab-pillar-icon")?.textContent || "";
-      titleEl.textContent = pillar.querySelector("strong")?.textContent || "";
-      bodyEl.textContent = pillar.querySelector("span:not(.ab-pillar-icon):not(.ab-pillar-hint)")?.textContent || "";
-      modal.classList.add("open");
-      modal.setAttribute("aria-hidden", "false");
-    }
+      function openPillarModal(pillar) {
+        lastFocusedPillar = pillar;
+        iconEl.textContent = pillar.querySelector(".ab-pillar-icon")?.textContent || "";
+        titleEl.textContent = pillar.querySelector("strong")?.textContent || "";
+        const modalCopy =
+          pillar.dataset.modalCopy ||
+          pillar.querySelector(".ab-pillar-preview")?.textContent ||
+          "";
+        bodyEl.innerHTML = "";
+        modalCopy.split("||").forEach((para) => {
+          const p = document.createElement("p");
+          p.textContent = para.trim();
+          bodyEl.appendChild(p);
+        });
+        modal.classList.add("open");
+        modal.setAttribute("aria-hidden", "false");
+      }
 
-    function closePillarModal() {
-      modal.classList.remove("open");
-      modal.setAttribute("aria-hidden", "true");
-      lastFocusedPillar?.focus();
-    }
+      function closePillarModal() {
+        modal.classList.remove("open");
+        modal.setAttribute("aria-hidden", "true");
+        lastFocusedPillar?.focus();
+      }
 
-    document.querySelectorAll(".ab-pillar").forEach((pillar) => {
-      pillar.addEventListener("click", () => openPillarModal(pillar));
-      pillar.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          openPillarModal(pillar);
-        }
+      document.querySelectorAll(".ab-pillar").forEach((pillar) => {
+        pillar.addEventListener("click", () => openPillarModal(pillar));
+        pillar.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openPillarModal(pillar);
+          }
+        });
       });
-    });
 
-    closeBtn?.addEventListener("click", closePillarModal);
-    modal?.addEventListener("click", (e) => {
-      if (e.target === modal) closePillarModal();
-    });
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && modal.classList.contains("open")) closePillarModal();
-    });
-  })();
-</script>
+      closeBtn?.addEventListener("click", closePillarModal);
+      modal?.addEventListener("click", (e) => {
+        if (e.target === modal) closePillarModal();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && modal.classList.contains("open")) closePillarModal();
+      });
+    })();
+  </script>
 </body>
 </html>

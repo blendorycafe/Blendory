@@ -11,15 +11,85 @@
     .static-card h2 { margin-top: 0; font-size: 1.25rem; color: #1f3322; }
     .static-card p { line-height: 1.65; color: #3d4d3e; font-size: 0.95rem; }
     .pillar-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.85rem; margin-top: 1rem; }
-    .pillar-box { background: #f4f7f4; border-radius: 14px; padding: 1rem; scroll-margin-top: 5rem; }
+    .pillar-box {
+      background: #f4f7f4;
+      border: 1.5px solid #d5e2d8;
+      border-radius: 14px;
+      padding: 1rem;
+      scroll-margin-top: 5rem;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+    .pillar-box:hover { transform: translateY(-3px); background: #e8f1eb; border-color: #1c321d; }
     .pillar-box strong { display: block; color: #1f3322; margin-bottom: 0.35rem; font-size: 1rem; }
     .pillar-box p { font-size: 0.88rem; color: #4d5d4e; line-height: 1.55; margin: 0; }
+    .pillar-hint { display: block; margin-top: 0.65rem; font-size: 0.78rem; font-weight: 700; color: #1c321d; opacity: 0.8; }
     .pillar-box:target { outline: 2px solid #1c321d; background: #e7efe4; }
     .page-nav { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 1.2rem; }
     .back-link { text-decoration: none; color: #1f3322; font-weight: 700; font-size: 0.95rem; padding: 0.45rem 0.9rem; background: #eef3ee; border-radius: 999px; }
+
+    /* Expandable Modal (matches About Us) */
+    .ab-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1200;
+      background: rgba(20, 34, 21, 0.56);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+    }
+    .ab-modal-backdrop.open { display: flex; }
+    .ab-modal-card {
+      width: 100%;
+      max-width: 640px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background: #f6f3eb;
+      border: 2px solid #1c321d;
+      border-radius: 28px;
+      padding: 2rem 1.75rem;
+      box-shadow: 0 24px 60px rgba(18, 34, 19, 0.28);
+      position: relative;
+      animation: abModalPop 0.22s ease-out;
+    }
+    @keyframes abModalPop {
+      from { opacity: 0; transform: translateY(10px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .ab-modal-close {
+      position: absolute;
+      top: 1.15rem;
+      right: 1.15rem;
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: 1.5px solid #1c321d;
+      background: #ffffff;
+      color: #1c321d;
+      font-size: 1.2rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .ab-modal-icon { font-size: 2.3rem; display: inline-block; margin-bottom: 0.65rem; }
+    .ab-modal-card h3 { font-size: 1.55rem; color: #1c321d; margin: 0 0 0.75rem; }
+    .ab-modal-body {
+      background: #ffffff;
+      border: 1.5px solid #d2e4da;
+      border-radius: 20px;
+      padding: 1.35rem;
+      font-size: 1rem;
+      line-height: 1.72;
+      color: #2f3f30;
+    }
+    .ab-modal-body p { margin: 0 0 0.85rem; }
+    .ab-modal-body p:last-child { margin-bottom: 0; }
   </style>
 </head>
 <body>
+  <script src="ny-theme.js"></script>
   <div class="app-shell">
     <main class="static-wrap">
       <div class="page-nav">
@@ -31,33 +101,161 @@
         <h2>Our 6 Nutrition Pillars</h2>
         <p>Every Blendory bowl, wrap, and shake is built around six core standards so your meals work as hard as you do.</p>
         <div class="pillar-grid">
-          <article id="pillar-1" class="pillar-box">
-            <strong>1. High Protein First</strong>
-            <p>Designed to support recovery, lean muscle, and lasting fullness with 18g–42g protein per serving from lean poultry, paneer, Greek yogurt, and clean blends.</p>
+          <article
+            id="pillar-1"
+            class="pillar-box"
+            role="button"
+            tabindex="0"
+            data-icon="&#127947;"
+            data-modal-copy="Protein is one of the most important nutrients for muscle development, tissue repair and maintaining normal body functions. It is made up of amino acids, including nine essential amino acids that must come from our diet.||Our menu incorporates different protein sources such as chicken, eggs, paneer, tofu, Greek yogurt, chickpeas and whey protein. These ingredients provide varying amino acid profiles, helping customers explore protein-conscious meal options that complement active lifestyles and everyday nutritional needs."
+          >
+            <strong>1. PROTEIN — BUILD, REPAIR &amp; MAINTAIN</strong>
+            <p>Muscle development, tissue repair, and normal body functions with nine essential amino acids.</p>
+            <span class="pillar-hint">Tap to expand &rarr;</span>
           </article>
-          <article id="pillar-2" class="pillar-box">
-            <strong>2. Transparent Macros</strong>
-            <p>Clear calories, protein, carbs, and fats displayed right on the menu so you can hit daily targets without guesswork.</p>
+
+          <article
+            id="pillar-2"
+            class="pillar-box"
+            role="button"
+            tabindex="0"
+            data-icon="&#9889;"
+            data-modal-copy="Carbohydrates are the body's primary source of energy, supporting brain function, physical activity and everyday movement. They are particularly important for maintaining energy availability during exercise and replenishing muscle glycogen.||Our menu includes carbohydrate sources such as brown rice, quinoa, oats and fruits. We focus on incorporating these ingredients into meals to provide energy alongside other essential nutrients."
+          >
+            <strong>2. CARBOHYDRATES — ENERGY FOR EVERYDAY PERFORMANCE</strong>
+            <p>Primary energy for brain function, physical activity, and muscle glycogen replenishment.</p>
+            <span class="pillar-hint">Tap to expand &rarr;</span>
           </article>
-          <article id="pillar-3" class="pillar-box">
-            <strong>3. Freshly Prepared</strong>
-            <p>No pre-packaged trays sitting around—meals are grilled, tossed, and blended to order in our kitchen.</p>
+
+          <article
+            id="pillar-3"
+            class="pillar-box"
+            role="button"
+            tabindex="0"
+            data-icon="&#129372;"
+            data-modal-copy="Dietary fats play an important role in hormone production, cell structure and the absorption of fat-soluble vitamins. Essential fatty acids also contribute to normal body functions.||We incorporate ingredients such as chia seeds, flaxseeds, almonds, pumpkin seeds and other selected fat sources to add nutritional variety and beneficial fatty acids to our food combinations."
+          >
+            <strong>3. HEALTHY FATS — ESSENTIAL FOR BODY FUNCTION</strong>
+            <p>Hormone production, cell structure, and fat-soluble vitamin absorption.</p>
+            <span class="pillar-hint">Tap to expand &rarr;</span>
           </article>
-          <article id="pillar-4" class="pillar-box">
-            <strong>4. Clean Carbs</strong>
-            <p>Balanced energy from quinoa, whole grains, fresh fruits, and crisp greens to avoid heavy post-meal crashes.</p>
+
+          <article
+            id="pillar-4"
+            class="pillar-box"
+            role="button"
+            tabindex="0"
+            data-icon="&#127807;"
+            data-modal-copy="Dietary fibre contributes to digestive health, bowel regularity and maintaining a feeling of fullness. It also supports beneficial gut bacteria and plays a role in overall digestive function.||Our meals incorporate fibre-containing ingredients such as vegetables, fruits, chickpeas, oats, quinoa and other selected plant-based foods to make fibre an important part of our menu."
+          >
+            <strong>4. FIBRE — SUPPORTING DIGESTIVE HEALTH</strong>
+            <p>Digestive health, bowel regularity, fullness, and gut bacteria support.</p>
+            <span class="pillar-hint">Tap to expand &rarr;</span>
           </article>
-          <article id="pillar-5" class="pillar-box">
-            <strong>5. Healthy Fats</strong>
-            <p>Thoughtful portions of nuts, seeds, peanut butter, and whole ingredients for hormone and satiety support.</p>
+
+          <article
+            id="pillar-5"
+            class="pillar-box"
+            role="button"
+            tabindex="0"
+            data-icon="&#10024;"
+            data-modal-copy="Vitamins are micronutrients required for various functions, including immunity, energy metabolism, cell function and maintaining healthy tissues.||We incorporate a variety of fruits, vegetables, dairy products and other nutrient-rich ingredients that naturally contribute vitamins such as A, B-complex, C, D, E and K, depending on the ingredients used."
+          >
+            <strong>5. VITAMINS — SUPPORTING ESSENTIAL BODY PROCESSES</strong>
+            <p>Micronutrients for immunity, energy metabolism, cell function, and healthy tissues.</p>
+            <span class="pillar-hint">Tap to expand &rarr;</span>
           </article>
-          <article id="pillar-6" class="pillar-box">
-            <strong>6. Consistency Made Easy</strong>
-            <p>Flexible daily meal memberships and quick repeat ordering so staying on track feels automatic.</p>
+
+          <article
+            id="pillar-6"
+            class="pillar-box"
+            role="button"
+            tabindex="0"
+            data-icon="&#9878;&#65039;"
+            data-modal-copy="Minerals contribute to important functions such as bone development, oxygen transport, muscle contraction, nerve signalling and fluid balance.||Ingredients across our menu, including leafy vegetables, dairy products, legumes, nuts, seeds and whole grains, provide minerals such as calcium, iron, magnesium, zinc and potassium."
+          >
+            <strong>6. MINERALS — MAINTAINING THE BODY'S BALANCE</strong>
+            <p>Bone development, oxygen transport, muscle contraction, nerve signalling, and fluid balance.</p>
+            <span class="pillar-hint">Tap to expand &rarr;</span>
           </article>
         </div>
       </section>
     </main>
   </div>
+
+  <div id="nutri-modal" class="ab-modal-backdrop" aria-hidden="true">
+    <div class="ab-modal-card" role="dialog" aria-modal="true" aria-labelledby="nutri-modal-title">
+      <button type="button" class="ab-modal-close" id="nutri-modal-close" aria-label="Close and return to Home">&times;</button>
+      <span class="ab-modal-icon" id="nutri-modal-icon"></span>
+      <h3 id="nutri-modal-title"></h3>
+      <div class="ab-modal-body" id="nutri-modal-body"></div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const modal = document.getElementById("nutri-modal");
+      const closeBtn = document.getElementById("nutri-modal-close");
+      const iconEl = document.getElementById("nutri-modal-icon");
+      const titleEl = document.getElementById("nutri-modal-title");
+      const bodyEl = document.getElementById("nutri-modal-body");
+
+      let openedFromDeepLink = false;
+      let lastFocusedPillar = null;
+
+      function openPillarModal(pillar, fromDeepLink = false) {
+        if (!pillar) return;
+        openedFromDeepLink = fromDeepLink;
+        lastFocusedPillar = pillar;
+
+        iconEl.innerHTML = pillar.dataset.icon || "";
+        titleEl.textContent = pillar.querySelector("strong")?.textContent || "";
+
+        const modalCopy = pillar.dataset.modalCopy || pillar.querySelector("p")?.textContent || "";
+        bodyEl.innerHTML = "";
+        modalCopy.split("||").forEach((para) => {
+          const p = document.createElement("p");
+          p.textContent = para.trim();
+          bodyEl.appendChild(p);
+        });
+
+        modal.classList.add("open");
+        modal.setAttribute("aria-hidden", "false");
+        closeBtn?.focus();
+      }
+
+      function closePillarModal() {
+  modal.classList.remove("open");
+  modal.setAttribute("aria-hidden", "true");
+  lastFocusedPillar?.focus();
+}
+
+      document.querySelectorAll(".pillar-box").forEach((pillar) => {
+        pillar.addEventListener("click", () => openPillarModal(pillar, false));
+        pillar.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openPillarModal(pillar, false);
+          }
+        });
+      });
+
+      closeBtn?.addEventListener("click", closePillarModal);
+      modal?.addEventListener("click", (e) => {
+        if (e.target === modal) closePillarModal();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && modal.classList.contains("open")) closePillarModal();
+      });
+
+      const hashId = (window.location.hash || "").replace(/^#/, "");
+      if (hashId) {
+        const targetPillar = document.getElementById(hashId);
+        if (targetPillar && targetPillar.classList.contains("pillar-box")) {
+          openPillarModal(targetPillar, true);
+        }
+      }
+    })();
+  </script>
 </body>
 </html>
