@@ -125,6 +125,67 @@
     @keyframes blendoryFade {
       to { opacity: 1; }
     }
+    .brand-intro-card {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 1.15rem 1.25rem;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+    .brand-intro-kicker {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--brand-green);
+      margin: 0;
+    }
+    .brand-intro-card h2 {
+      margin: 0;
+      font-size: clamp(1.15rem, 2.5vw, 1.45rem);
+      color: var(--brand-green);
+      line-height: 1.25;
+    }
+    .brand-intro-card p {
+      margin: 0;
+      font-size: 0.9rem;
+      line-height: 1.62;
+      color: var(--text-muted);
+    }
+    .brand-intro-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      padding-top: 0.2rem;
+    }
+    .brand-btn-primary,
+    .brand-btn-secondary {
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 700;
+      padding: 0.65rem 1.15rem;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .brand-btn-primary {
+      background: var(--brand-green, #1b3b2b);
+      color: #ffffff;
+    }
+    .brand-btn-secondary {
+      background: #eef4ef;
+      color: var(--brand-green, #1b3b2b);
+      border: 1.5px solid var(--brand-green, #1b3b2b);
+    }
+    .brand-btn-primary:hover,
+    .brand-btn-secondary:hover {
+      transform: translateY(-1px);
+    }
   </style>
 
   <script>
@@ -240,6 +301,21 @@
           <span class="dot active" data-index="0"></span>
           <span class="dot" data-index="1"></span>
           <span class="dot" data-index="2"></span>
+        </div>
+      </section>
+
+<!-- Brand Intro Block -->
+      <section class="section-block" id="brand-intro-section">
+        <div class="brand-intro-card">
+          <p class="brand-intro-kicker">Good Food. Better Living.</p>
+          <h2>Bringing Taste, Nutrition &amp; Convenience Together.</h2>
+          <p>
+            Eating well should be more than an occasional choice. It should be something you genuinely enjoy every day. At Blendory, we bring together thoughtfully prepared meals, quality ingredients and nutrition-conscious food choices to complement your everyday lifestyle. Whether you're looking for a satisfying meal, exploring healthier food options or seeking a convenient meal subscription, we make it easier to bring better eating into your routine. From protein-focused bowls and flavourful wraps to refreshing smoothies, shakes and breakfast options and more upcoming items, discover food that fits your taste and lifestyle.
+          </p>
+          <div class="brand-intro-actions">
+            <a href="#category-section" class="brand-btn-primary">Order Now</a>
+            <a href="membership.html" class="brand-btn-secondary">Explore Subscriptions</a>
+          </div>
         </div>
       </section>
 

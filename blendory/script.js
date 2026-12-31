@@ -235,6 +235,7 @@ function toggleHomeSections(show) {
   setSectionVisibility("#popular-row", show);
   setSectionVisibility("#nutrition-section", show);
   setSectionVisibility("#special-row", show);
+  setSectionVisibility("#brand-intro-section", show);
 }
 function openHomeView() {
   currentView = "home";
