@@ -211,7 +211,7 @@ function renderSections() {
 
   popularRow.innerHTML = popular.map(buildCardHTML).join("");
   if (specialRow) {
-    specialsRow.innerHTML = specials.map(buildCardHTML).join("");
+    specialRow.innerHTML = specials.map(buildCardHTML).join("");
   }
   renderGrid();
 }
@@ -302,8 +302,6 @@ if (catBackBtn) catBackBtn.addEventListener("click", openHomeView);
 
 searchInput.addEventListener("input", renderGrid);
 
-
-
 function selectCategoryFromDrawer(category) {
   activeCategory = category;
   catChips.forEach(c => c.classList.toggle("active", c.dataset.category === category));
@@ -312,8 +310,6 @@ function selectCategoryFromDrawer(category) {
   sideOverlay.classList.remove("open");
   document.getElementById("all-items-section").scrollIntoView({ behavior: "smooth" });
 }
-
-searchInput.addEventListener("input", renderGrid);
 
 // Banner carousel dots
 bannerTrack.addEventListener("scroll", () => {
@@ -386,7 +382,7 @@ function updateCartUI() {
         </div>
       </div>`).join("")
     : `<p style="color:#5a695b; text-align:center; margin-top:2rem;">Your cart is empty.</p>`;
-    localStorage.setItem("blendoryCart", JSON.stringify(cart));
+  localStorage.setItem("blendoryCart", JSON.stringify(cart));
 }
 
 [cartToggle, navCartBtn].forEach(el => el.addEventListener("click", openCart));
@@ -404,11 +400,12 @@ function isBlendoryOpen() {
 checkoutBtn?.addEventListener("click", () => {
   if (!cart.length) return;
   if (!isBlendoryOpen()) {
-  alert("Blendory is currently closed. We accept orders between 11:00 AM and 2:00 AM.");
-  return;
-}
+    alert("Blendory is currently closed. We accept orders between 11:00 AM and 2:00 AM.");
+    return;
+  }
   window.location.href = "checkout.html";
 });
+
 const productOverlay = document.getElementById("product-overlay");
 const productSheet = document.getElementById("product-sheet");
 const pdClose = document.getElementById("pd-close");
@@ -506,27 +503,27 @@ function openProductDetail(name) {
   pdPrice.textContent = `₹${item.price}`;
   const pdAddonsEl = document.getElementById("pd-addons");
   if (pdAddonsEl) {
-  const list = availableAddons.filter(a => {
-    const matchesCat = !a.category || a.category === "All" || a.category === item.category;
-    return matchesCat && matchesAddonTargets(a, item.name);
-  });
-  pdAddonsEl.innerHTML = list.length
-    ? `<strong style="font-size:0.84rem; color:#1B3B2B;">Add-ons (Optional)</strong>` +
-      list.map(a => {
-        const safeName = escapeAddonHtml(a.name);
-        return `
-          <label style="display:flex; justify-content:space-between; align-items:center; font-size:0.85rem; padding:6px 10px; border:1px solid #d5ddd8; border-radius:10px; background:#f8fbf9; cursor:pointer;">
-            <span><input type="checkbox" class="pd-addon-cb" data-name="${safeName}" data-price="${Number(a.price)}" /> ${safeName}</span>
-            <strong>+₹${Number(a.price)}</strong>
-          </label>
-        `;
-      }).join("")
-    : "";
+    const list = availableAddons.filter(a => {
+      const matchesCat = !a.category || a.category === "All" || a.category === item.category;
+      return matchesCat && matchesAddonTargets(a, item.name);
+    });
+    pdAddonsEl.innerHTML = list.length
+      ? `<strong style="font-size:0.84rem; color:#1B3B2B;">Add-ons (Optional)</strong>` +
+        list.map(a => {
+          const safeName = escapeAddonHtml(a.name);
+          return `
+            <label style="display:flex; justify-content:space-between; align-items:center; font-size:0.85rem; padding:6px 10px; border:1px solid #d5ddd8; border-radius:10px; background:#f8fbf9; cursor:pointer;">
+              <span><input type="checkbox" class="pd-addon-cb" data-name="${safeName}" data-price="${Number(a.price)}" /> ${safeName}</span>
+              <strong>+₹${Number(a.price)}</strong>
+            </label>
+          `;
+        }).join("")
+      : "";
 
-  pdAddonsEl.querySelectorAll(".pd-addon-cb").forEach(cb => {
-    cb.addEventListener("change", updateProductSheetQty);
-  });
-}
+    pdAddonsEl.querySelectorAll(".pd-addon-cb").forEach(cb => {
+      cb.addEventListener("change", updateProductSheetQty);
+    });
+  }
   updateProductSheetQty();
 
   productOverlay.classList.add("open");
@@ -575,6 +572,7 @@ pdAddBtn.addEventListener("click", () => {
 });
 
 [pdClose, productOverlay].forEach(el => el.addEventListener("click", closeProductDetail));
+
 // =========================================
 // ACCOUNT & MEMBERSHIP PAGE (Swap userData with Supabase later)
 // =========================================
@@ -631,7 +629,6 @@ function renderAccount() {
   setText("acc-email", userData.email);
   setText("acc-address", userData.address);
 
-  // Membership Card
   if (membershipCard) {
     if (userData.hasMembership && userData.membership) {
       const m = userData.membership;
@@ -687,7 +684,6 @@ function renderAccount() {
     }
   }
 
-  // Orders List
   if (accOrdersList) {
     accOrdersList.innerHTML = userData.orders.length
       ? userData.orders.map(o => `
@@ -744,18 +740,15 @@ if (bannerTrack && bannerDots.length > 0) {
     bannerDots.forEach((dot, i) => dot.classList.toggle("active", i === bannerIndex));
   }
 
-  // Click any dot to jump to that banner
   bannerDots.forEach((dot, i) => {
     dot.addEventListener("click", () => goToBanner(i));
   });
 
-  // Auto-swipe every 4 seconds
   setInterval(() => {
     const next = (bannerIndex + 1) % bannerDots.length;
     goToBanner(next);
   }, 7000);
 
-  // Sync dots when user swipes manually
   bannerTrack.addEventListener("scroll", () => {
     const newIndex = Math.round(bannerTrack.scrollLeft / bannerTrack.clientWidth);
     if (newIndex !== bannerIndex && newIndex >= 0 && newIndex < bannerDots.length) {
@@ -776,7 +769,6 @@ if (signOutBtn) {
       console.error("Sign out error:", e);
     }
 
-    // Force-clear both keys from Local Storage
     localStorage.removeItem("blendoryUser");
     localStorage.removeItem("sb-xqobpeateznfmpkcbkpj-auth-token");
     window.location.replace("login.html");
@@ -817,11 +809,10 @@ if (appPopup) {
 
 if (appPopupClose) appPopupClose.addEventListener("click", closeAppPopup);
 if (appPopupLater) appPopupLater.addEventListener("click", closeAppPopup);
-// Open App Download Popup from Header Menu Button
+
 const drawerAppBtn = document.getElementById("drawer-app-btn");
 if (drawerAppBtn && appPopup) {
   drawerAppBtn.addEventListener("click", () => {
-    // If your drawer uses a class like "open" or "active", close it here:
     const menuDrawer = document.getElementById("menu-drawer");
     if (menuDrawer) menuDrawer.classList.remove("open", "active");
 
@@ -829,7 +820,6 @@ if (drawerAppBtn && appPopup) {
   });
 }
 
-// Highlight current page link as active
 const currentPage = window.location.pathname.split("/").pop() || "index.html";
 document.querySelectorAll(".header-link").forEach((link) => {
   if (link.getAttribute("href") === currentPage) {
@@ -838,24 +828,21 @@ document.querySelectorAll(".header-link").forEach((link) => {
     link.classList.remove("active");
   }
 });
-// Drawer Menu Item -> Close drawer properly + Filter/Scroll (or open categories.html for "All")
+
 document.querySelectorAll(".drawer-cat-link").forEach((item) => {
   item.addEventListener("click", () => {
     const targetCategory = item.getAttribute("data-category");
 
-    // 1. Trigger your existing close button so BOTH the drawer and dark overlay close
     const sideCloseBtn = document.getElementById("side-close");
     if (sideCloseBtn) {
       sideCloseBtn.click();
     }
 
-    // 2. If "All" is clicked, open the dedicated split-view category page
     if (targetCategory === "All") {
       window.location.href = "categories.html";
       return;
     }
 
-    // 3. Otherwise, click the matching category chip & scroll on index.html
     const matchingChip = document.querySelector(`.cat-chip[data-category="${targetCategory}"]`);
     if (matchingChip) {
       matchingChip.click();
@@ -867,7 +854,7 @@ document.querySelectorAll(".drawer-cat-link").forEach((item) => {
     }
   });
 });
-// Homepage "All" category cube -> open dedicated categories.html page
+
 const allCatChip = document.querySelector('.cat-chip[data-category="All"]');
 if (allCatChip) {
   allCatChip.addEventListener("click", (e) => {
@@ -875,6 +862,7 @@ if (allCatChip) {
     window.location.href = "categories.html";
   });
 }
+
 window.addEventListener("pageshow", () => {
   cart = JSON.parse(localStorage.getItem("blendoryCart") || "[]");
   const badge = document.getElementById("cart-count");
@@ -885,6 +873,7 @@ window.addEventListener("pageshow", () => {
     renderCart();
   }
 });
+
 async function syncMenuWithSupabase() {
   if (typeof supabaseClient === "undefined" || !supabaseClient) return;
 
@@ -892,32 +881,65 @@ async function syncMenuWithSupabase() {
     .from("products")
     .select("*");
 
-  if (error || !liveProducts) return;
+  if (error || !Array.isArray(liveProducts) || !liveProducts.length) return;
 
-  const outOfStockNames = new Set(
-    liveProducts
-      .filter((p) => p && !p.in_stock)
-      .map((p) => (p.name || "").trim().toLowerCase())
-  );
+  const liveByName = new Map();
+  liveProducts.forEach((p) => {
+    const key = (p?.name || "").trim().toLowerCase();
+    if (key) liveByName.set(key, p);
+  });
 
-  const activeMenu = menuData.filter(
-    (item) => !outOfStockNames.has((item.name || "").trim().toLowerCase())
-  );
+  const updatedMenu = [];
+  const seenKeys = new Set();
 
-  const existingNames = new Set(
-    menuData.map((item) => (item.name || "").trim().toLowerCase())
-  );
+  // Keep existing menuData order, drop out-of-stock items, merge live Supabase fields
+  menuData.forEach((item) => {
+    const key = (item?.name || "").trim().toLowerCase();
+    if (!key) return;
+    const live = liveByName.get(key);
 
+    if (live) {
+      if (!live.in_stock) return;
+      seenKeys.add(key);
+      updatedMenu.push({
+        ...item,
+        name: live.name || item.name,
+        category: live.category || item.category,
+        description:
+          typeof live.description === "string" && live.description.trim()
+            ? live.description.trim()
+            : item.description,
+        price: live.price != null ? Number(live.price) : item.price,
+        image: live.image_url || item.image,
+        macros: live.calories
+          ? {
+              kcal: live.calories,
+              protein: `${live.protein_g || 0}g`,
+              carbs: `${live.carbs_g || 0}g`,
+              fat: `${live.fats_g || 0}g`
+            }
+          : item.macros
+      });
+    } else {
+      seenKeys.add(key);
+      updatedMenu.push(item);
+    }
+  });
+
+  // Append any new in-stock products from Supabase
   liveProducts.forEach((p) => {
     if (!p || !p.in_stock) return;
+    const key = (p.name || "").trim().toLowerCase();
+    if (!key || seenKeys.has(key)) return;
+    seenKeys.add(key);
 
-    const normalizedName = (p.name || "").trim().toLowerCase();
-    if (!normalizedName || existingNames.has(normalizedName)) return;
-
-    existingNames.add(normalizedName);
-    activeMenu.push({
+    updatedMenu.push({
       name: p.name,
       category: p.category,
+      description:
+        typeof p.description === "string" && p.description.trim()
+          ? p.description.trim()
+          : undefined,
       macros: p.calories
         ? {
             kcal: p.calories,
@@ -932,7 +954,7 @@ async function syncMenuWithSupabase() {
   });
 
   menuData.length = 0;
-  menuData.push(...activeMenu);
+  menuData.push(...updatedMenu);
   localStorage.setItem("blendoryCatalog", JSON.stringify(menuData));
 
   if (typeof renderSections === "function") {
