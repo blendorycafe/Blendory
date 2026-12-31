@@ -47,6 +47,7 @@
     <h2 id="cat-modal-title" style="margin-bottom: 0.35rem;"></h2>
     <div id="cat-modal-macros" style="margin-bottom: 0.65rem;"></div>
     <p id="cat-modal-desc" style="font-size: 0.88rem; color: #5a6a5b; margin-bottom: 1rem;"></p>
+    <div id="cat-modal-addons" style="margin-bottom: 1rem; display: flex; flex-direction: column; gap: 6px;"></div>
     <div style="display: flex; align-items: center; justify-content: space-between;">
       <strong id="cat-modal-price" style="font-size: 1.25rem; color: #1c321d;"></strong>
       <button id="cat-modal-add" class="app-popup-download-btn" type="button" style="width: auto; margin: 0; padding: 0.7rem 1.4rem;">
@@ -55,7 +56,8 @@
     </div>
   </div>
 </div>
-
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
 <script>
   const ALL_PRODUCTS = JSON.parse(localStorage.getItem("blendoryCatalog") || "[]");
 
@@ -82,6 +84,34 @@
       .map(([key, val]) => `${val} ${key}`)
       .join(" • ");
   }
+  let ALL_ADDONS = [];
+
+(async function loadAddons() {
+  if (typeof supabaseClient === "undefined") return;
+  const { data } = await supabaseClient
+    .from("product_addons")
+    .select("*")
+    .eq("in_stock", true);
+  if (Array.isArray(data)) ALL_ADDONS = data;
+})();
+
+function renderModalAddons(category) {
+  const box = document.getElementById("cat-modal-addons");
+  const list = ALL_ADDONS.filter(a => !a.category || a.category === "All" || a.category === category);
+  if (!list.length) {
+    box.innerHTML = "";
+    return;
+  }
+  box.innerHTML = `
+    <strong style="font-size:0.85rem; color:#1c321d;">Add-ons (Optional)</strong>
+    ${list.map(a => `
+      <label style="display:flex; justify-content:space-between; align-items:center; font-size:0.86rem; padding:6px 10px; border:1px solid #d2e4da; border-radius:10px; background:#f8fbf9; cursor:pointer;">
+        <span><input type="checkbox" class="cat-addon-cb" data-name="${a.name}" data-price="${Number(a.price)}" /> ${a.name}</span>
+        <strong>+₹${Number(a.price)}</strong>
+      </label>
+    `).join("")}
+  `;
+}
 
   function addFromCatPage(name, price) {
     const cart = JSON.parse(localStorage.getItem("blendoryCart") || "[]");
@@ -94,19 +124,39 @@
   }
 
   function openProductModal(item) {
-    modalImg.src = item.image;
-    modalImg.alt = item.name;
-    modalTitle.textContent = item.name;
-    const macroText = formatMacros(item.macros);
-    modalMacros.innerHTML = macroText ? `<span class="catpage-meta">${macroText}</span>` : "";
-    modalDesc.textContent = item.description || item.category || "";
-    modalPrice.textContent = `₹${item.price}`;
-    modalAdd.onclick = () => {
-      addFromCatPage(item.name, item.price);
-      modalOverlay.style.display = "none";
-    };
-    modalOverlay.style.display = "flex";
-  }
+  modalImg.src = item.image;
+  modalImg.alt = item.name;
+  modalTitle.textContent = item.name;
+  const macroText = formatMacros(item.macros);
+  modalMacros.innerHTML = macroText ? `<span class="catpage-meta">${macroText}</span>` : "";
+  modalDesc.textContent = item.description || item.category || "";
+
+  renderModalAddons(item.category);
+
+  const basePrice = Number(item.price) || 0;
+  const updateTotal = () => {
+    const checked = document.querySelectorAll(".cat-addon-cb:checked");
+    const addonSum = Array.from(checked).reduce((sum, cb) => sum + Number(cb.dataset.price || 0), 0);
+    modalPrice.textContent = `₹${basePrice + addonSum}`;
+  };
+
+  document.querySelectorAll(".cat-addon-cb").forEach((cb) => {
+    cb.addEventListener("change", updateTotal);
+  });
+  updateTotal();
+
+  modalAdd.onclick = () => {
+    const checked = Array.from(document.querySelectorAll(".cat-addon-cb:checked"));
+    const addonSum = checked.reduce((sum, cb) => sum + Number(cb.dataset.price || 0), 0);
+    const addonNames = checked.map((cb) => cb.dataset.name);
+    const finalName = addonNames.length ? `${item.name} (+ ${addonNames.join(", ")})` : item.name;
+
+    addFromCatPage(finalName, basePrice + addonSum);
+    modalOverlay.style.display = "none";
+  };
+
+  modalOverlay.style.display = "flex";
+}
 
   modalClose.addEventListener("click", () => (modalOverlay.style.display = "none"));
   modalOverlay.addEventListener("click", (e) => {

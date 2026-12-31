@@ -386,6 +386,7 @@ function updateCartUI() {
         </div>
       </div>`).join("")
     : `<p style="color:#5a695b; text-align:center; margin-top:2rem;">Your cart is empty.</p>`;
+    localStorage.setItem("blendoryCart", JSON.stringify(cart));
 }
 
 [cartToggle, navCartBtn].forEach(el => el.addEventListener("click", openCart));
@@ -425,6 +426,25 @@ const pdAddBtn = document.getElementById("pd-add-btn");
 
 let selectedProduct = null;
 let selectedQty = 1;
+let availableAddons = [];
+
+async function loadSheetAddons() {
+  if (typeof supabaseClient === "undefined") return;
+  const { data } = await supabaseClient
+    .from("product_addons")
+    .select("*")
+    .eq("in_stock", true);
+  if (Array.isArray(data)) availableAddons = data;
+}
+loadSheetAddons();
+
+function getSelectedSheetAddons() {
+  const checked = Array.from(document.querySelectorAll(".pd-addon-cb:checked"));
+  return {
+    names: checked.map(cb => cb.dataset.name),
+    sum: checked.reduce((acc, cb) => acc + Number(cb.dataset.price || 0), 0)
+  };
+}
 
 function openProductDetail(name) {
   const item = menuData.find(i => i.name === name);
@@ -468,6 +488,25 @@ function openProductDetail(name) {
   }
 
   pdPrice.textContent = `₹${item.price}`;
+  const pdAddonsEl = document.getElementById("pd-addons");
+if (pdAddonsEl) {
+  const list = availableAddons.filter(
+    a => !a.category || a.category === "All" || a.category === item.category
+  );
+  pdAddonsEl.innerHTML = list.length
+    ? `<strong style="font-size:0.84rem; color:#1B3B2B;">Add-ons (Optional)</strong>` +
+      list.map(a => `
+        <label style="display:flex; justify-content:space-between; align-items:center; font-size:0.85rem; padding:6px 10px; border:1px solid #d5ddd8; border-radius:10px; background:#f8fbf9; cursor:pointer;">
+          <span><input type="checkbox" class="pd-addon-cb" data-name="${a.name}" data-price="${Number(a.price)}" /> ${a.name}</span>
+          <strong>+₹${Number(a.price)}</strong>
+        </label>
+      `).join("")
+    : "";
+
+  pdAddonsEl.querySelectorAll(".pd-addon-cb").forEach(cb => {
+    cb.addEventListener("change", updateProductSheetQty);
+  });
+}
   updateProductSheetQty();
 
   productOverlay.classList.add("open");
@@ -482,7 +521,8 @@ function closeProductDetail() {
 function updateProductSheetQty() {
   if (!selectedProduct) return;
   pdQtyVal.textContent = selectedQty;
-  pdAddBtn.textContent = `Add to Cart • ₹${selectedProduct.price * selectedQty}`;
+  const { sum: addonSum } = getSelectedSheetAddons();
+  pdAddBtn.textContent = `Add to Cart • ₹${(selectedProduct.price + addonSum) * selectedQty}`;
 }
 
 pdQtyMinus.addEventListener("click", () => {
@@ -499,9 +539,16 @@ pdQtyPlus.addEventListener("click", () => {
 
 pdAddBtn.addEventListener("click", () => {
   if (!selectedProduct) return;
-  const existing = cart.find(i => i.name === selectedProduct.name);
+  const { names, sum: addonSum } = getSelectedSheetAddons();
+  const unitPrice = Number(selectedProduct.price || 0) + addonSum;
+  const finalName = names.length
+    ? `${selectedProduct.name} (+ ${names.join(", ")})`
+    : selectedProduct.name;
+
+  const existing = cart.find(i => i.name === finalName);
   if (existing) existing.qty += selectedQty;
-  else cart.push({ name: selectedProduct.name, price: selectedProduct.price, qty: selectedQty });
+  else cart.push({ name: finalName, price: unitPrice, qty: selectedQty });
+
   updateCartUI();
   closeProductDetail();
   openCart();
@@ -813,7 +860,7 @@ window.addEventListener("pageshow", () => {
   }
 });
 async function syncMenuWithSupabase() {
-  if (typeof supabaseClient === "undefined") return;
+  if (typeof supabaseClient === "undefined" || !supabaseClient) return;
 
   const { data: liveProducts, error } = await supabaseClient
     .from("products")
@@ -823,35 +870,48 @@ async function syncMenuWithSupabase() {
 
   const outOfStockNames = new Set(
     liveProducts
-      .filter(p => !p.in_stock)
-      .map(p => p.name.trim().toLowerCase())
+      .filter((p) => p && !p.in_stock)
+      .map((p) => (p.name || "").trim().toLowerCase())
   );
 
   const activeMenu = menuData.filter(
-    item => !outOfStockNames.has(item.name.trim().toLowerCase())
+    (item) => !outOfStockNames.has((item.name || "").trim().toLowerCase())
   );
 
-  const existingNames = new Set(menuData.map(i => i.name.trim().toLowerCase()));
-  liveProducts.forEach(p => {
-    if (p.in_stock && !existingNames.has(p.name.trim().toLowerCase())) {
-      activeMenu.push({
-        name: p.name,
-        category: p.category,
-        macros: p.calories
-          ? { kcal: p.calories, protein: `${p.protein_g || 0}g`, carbs: `${p.carbs_g || 0}g`, fat: `${p.fats_g || 0}g` }
-          : null,
-        price: Number(p.price),
-        image: p.image_url || "assets/vegan-green-bowl.png"
-      });
-    }
+  const existingNames = new Set(
+    menuData.map((item) => (item.name || "").trim().toLowerCase())
+  );
+
+  liveProducts.forEach((p) => {
+    if (!p || !p.in_stock) return;
+
+    const normalizedName = (p.name || "").trim().toLowerCase();
+    if (!normalizedName || existingNames.has(normalizedName)) return;
+
+    existingNames.add(normalizedName);
+    activeMenu.push({
+      name: p.name,
+      category: p.category,
+      macros: p.calories
+        ? {
+            kcal: p.calories,
+            protein: `${p.protein_g || 0}g`,
+            carbs: `${p.carbs_g || 0}g`,
+            fat: `${p.fats_g || 0}g`
+          }
+        : null,
+      price: Number(p.price),
+      image: p.image_url || "assets/vegan-green-bowl.png"
+    });
   });
 
   menuData.length = 0;
   menuData.push(...activeMenu);
   localStorage.setItem("blendoryCatalog", JSON.stringify(menuData));
 
-  // Uses your actual homepage render function
-  renderSections();
+  if (typeof renderSections === "function") {
+    renderSections();
+  }
 }
 
 syncMenuWithSupabase();

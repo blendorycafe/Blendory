@@ -153,6 +153,7 @@
         <button class="adm-tab" onclick="switchAdminTab('coupons')">Coupons</button>
         <button class="adm-tab" onclick="switchAdminTab('slabs')">Delivery Fees</button>
         <button class="adm-tab" onclick="switchAdminTab('banners')">Banners</button>
+        <button class="adm-tab" onclick="switchAdminTab('addons')">Add-Ons</button>
         <button class="adm-tab" id="refresh-btn" type="button" style="margin-left:auto;">↻ Refresh</button>
       </div>
 
@@ -250,6 +251,27 @@
         </div>
         <div id="admin-banners-list">Loading banners...</div>
       </section>
+      <section id="tab-addons" class="admin-tab" style="display:none;">
+  <div class="rdr-card" style="margin-bottom:16px;">
+    <h3 style="margin:0 0 12px;">Add Product Add-On</h3>
+    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
+      <input id="ao-name" placeholder="Add-On Name (e.g. Extra Paneer)" class="adm-input" />
+      <input id="ao-price" type="number" placeholder="Price (₹)" class="adm-input" />
+      <select id="ao-cat" class="adm-input">
+        <option value="All">All Categories</option>
+        <option value="Fuel Bowls">Fuel Bowls</option>
+        <option value="Smoothie Bowls">Smoothie Bowls</option>
+        <option value="Shakes">Shakes</option>
+        <option value="Wraps">Wraps</option>
+        <option value="Combo Meals">Combo Meals</option>
+      </select>
+    </div>
+    <div style="text-align:right; margin-top:10px;">
+      <button type="button" class="primary-pill-btn" onclick="addAddon()">+ Save Add-On</button>
+    </div>
+  </div>
+  <div id="admin-addons-list">Loading add-ons...</div>
+</section>
     </main>
   </div>
 
@@ -609,6 +631,7 @@ ${p.promo_code ? `<span style="margin-left:8px; font-size:0.78rem; opacity:0.75;
       if (tab === "coupons") loadAdminCoupons();
       if (tab === "slabs") loadAdminSlabs();
       if (tab === "banners") loadAdminBanners();
+      if (tab === "addons") loadAdminAddons();
     }
 
     // ---- PRODUCTS ----
@@ -786,6 +809,51 @@ ${p.promo_code ? `<span style="margin-left:8px; font-size:0.78rem; opacity:0.75;
     }
 
     initAdminAuth();
+    async function loadAdminAddons() {
+  const wrap = document.getElementById("admin-addons-list");
+  const { data, error } = await supabaseClient
+    .from("product_addons")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) return (wrap.innerHTML = `<div class="rdr-card">Error: ${escapeHtml(error.message)}</div>`);
+  if (!data.length) return (wrap.innerHTML = `<div class="rdr-card">No add-ons yet. Add one above!</div>`);
+
+  wrap.innerHTML = data.map(a => `
+    <div class="rdr-card" style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+      <div>
+        <strong>${escapeHtml(a.name)}</strong>
+        <span class="co-pill" style="margin-left:6px;">${escapeHtml(a.category || "All")}</span>
+        <div style="font-size:0.84rem; opacity:0.75; margin-top:4px;">+₹${Number(a.price)}</div>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button type="button" class="rdr-btn" style="padding:6px 10px; background:${a.in_stock ? '#e6f4ea' : '#fce8e6'}; color:${a.in_stock ? '#137333' : '#d93025'};" onclick="toggleAddonStock('${a.id}', ${!a.in_stock})">
+          ${a.in_stock ? "Active" : "Off"}
+        </button>
+        <button type="button" class="rdr-btn" style="padding:6px 10px; background:#fce8e6; color:#d93025;" onclick="deleteRow('product_addons', '${a.id}', loadAdminAddons)">Delete</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+async function addAddon() {
+  const name = document.getElementById("ao-name").value.trim();
+  const price = Number(document.getElementById("ao-price").value);
+  const category = document.getElementById("ao-cat").value;
+  if (!name || price < 0) return alert("Enter add-on name and valid price.");
+
+  const { error } = await supabaseClient.from("product_addons").insert([{ name, price, category, in_stock: true }]);
+  if (error) return alert("Error: " + error.message);
+
+  document.getElementById("ao-name").value = "";
+  document.getElementById("ao-price").value = "";
+  loadAdminAddons();
+}
+
+async function toggleAddonStock(id, inStock) {
+  await supabaseClient.from("product_addons").update({ in_stock: inStock }).eq("id", id);
+  loadAdminAddons();
+}
   </script>
   <script>
   const bannerForm = document.getElementById("banner-form");
