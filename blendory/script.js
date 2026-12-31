@@ -794,11 +794,11 @@ function closeAppPopup() {
   sessionStorage.setItem("blendoryAppPopupDismissed", "true");
 }
 function isBlendoryNativeApp() {
-  const ua = navigator.userAgent || "";
+  const ua = (navigator.userAgent || "").toLowerCase();
   const isStandalone =
     window.matchMedia("(display-mode: standalone)").matches ||
     window.navigator.standalone === true;
-  return ua.includes("BlendoryApp") || isStandalone;
+  return ua.includes("blendoryapp") || ua.includes("median") || isStandalone;
 }
 function showAppPopup() {
   if (!appPopup || isBlendoryNativeApp()) return;
