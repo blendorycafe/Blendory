@@ -95,9 +95,13 @@
   if (Array.isArray(data)) ALL_ADDONS = data;
 })();
 
-function renderModalAddons(category) {
+function renderModalAddons(category, productName = "") {
   const box = document.getElementById("cat-modal-addons");
-  const list = ALL_ADDONS.filter(a => !a.category || a.category === "All" || a.category === category);
+  const list = ALL_ADDONS.filter(a => {
+    const matchesCat = !a.category || a.category === "All" || a.category === category;
+    const matchesProduct = !a.target_product || a.target_product.trim().toLowerCase() === productName.trim().toLowerCase();
+    return matchesCat && matchesProduct;
+  });
   if (!list.length) {
     box.innerHTML = "";
     return;
@@ -131,7 +135,7 @@ function renderModalAddons(category) {
   modalMacros.innerHTML = macroText ? `<span class="catpage-meta">${macroText}</span>` : "";
   modalDesc.textContent = item.description || item.category || "";
 
-  renderModalAddons(item.category);
+  renderModalAddons(item.category, item.name);
 
   const basePrice = Number(item.price) || 0;
   const updateTotal = () => {

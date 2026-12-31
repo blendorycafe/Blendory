@@ -265,6 +265,7 @@
         <option value="Wraps">Wraps</option>
         <option value="Combo Meals">Combo Meals</option>
       </select>
+      <input id="ao-target" placeholder="Specific Item (optional, e.g. Paneer Quinoa Bowl)" class="adm-input" />
     </div>
     <div style="text-align:right; margin-top:10px;">
       <button type="button" class="primary-pill-btn" onclick="addAddon()">+ Save Add-On</button>
@@ -840,13 +841,21 @@ async function addAddon() {
   const name = document.getElementById("ao-name").value.trim();
   const price = Number(document.getElementById("ao-price").value);
   const category = document.getElementById("ao-cat").value;
-  if (!name || price < 0) return alert("Enter add-on name and valid price.");
+  const target_product = document.getElementById("ao-target").value.trim() || null;
 
-  const { error } = await supabaseClient.from("product_addons").insert([{ name, price, category, in_stock: true }]);
+  if (!name || Number.isNaN(price) || price <= 0) {
+    return alert("Enter add-on name and a valid price.");
+  }
+
+  const { error } = await supabaseClient
+    .from("product_addons")
+    .insert([{ name, price, category, target_product, in_stock: true }]);
+
   if (error) return alert("Error: " + error.message);
 
   document.getElementById("ao-name").value = "";
   document.getElementById("ao-price").value = "";
+  document.getElementById("ao-target").value = "";
   loadAdminAddons();
 }
 

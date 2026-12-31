@@ -490,9 +490,11 @@ function openProductDetail(name) {
   pdPrice.textContent = `₹${item.price}`;
   const pdAddonsEl = document.getElementById("pd-addons");
 if (pdAddonsEl) {
-  const list = availableAddons.filter(
-    a => !a.category || a.category === "All" || a.category === item.category
-  );
+  const list = availableAddons.filter(a => {
+  const matchesCat = !a.category || a.category === "All" || a.category === item.category;
+  const matchesProduct = !a.target_product || a.target_product.trim().toLowerCase() === item.name.trim().toLowerCase();
+  return matchesCat && matchesProduct;
+});
   pdAddonsEl.innerHTML = list.length
     ? `<strong style="font-size:0.84rem; color:#1B3B2B;">Add-ons (Optional)</strong>` +
       list.map(a => `
