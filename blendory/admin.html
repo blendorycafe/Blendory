@@ -95,7 +95,7 @@
   </style>
 </head>
 <body class="checkout-body">
-  <!-- Login Gate (Shown when logged out) -->
+  <!-- Login Gate -->
   <div id="login-gate">
     <div class="login-card">
       <h2>Blendory Admin</h2>
@@ -121,7 +121,7 @@
     </div>
   </div>
 
-  <!-- Admin Dashboard (Hidden until authenticated) -->
+  <!-- Admin Dashboard -->
   <div class="checkout-shell" id="admin-dashboard" style="display:none;">
     <header class="checkout-header" style="justify-content: space-between; align-items: center;">
       <div style="display:flex; align-items:center; gap:12px;">
@@ -149,22 +149,22 @@
       <div class="adm-tabs">
         <button class="adm-tab active" id="tab-orders" type="button">Live Orders</button>
         <button class="adm-tab" id="tab-memberships" type="button">Memberships</button>
-        <button class="adm-tab" onclick="switchAdminTab('products')">Menu Items</button>
-        <button class="adm-tab" onclick="switchAdminTab('coupons')">Coupons</button>
-        <button class="adm-tab" onclick="switchAdminTab('slabs')">Delivery Fees</button>
-        <button class="adm-tab" onclick="switchAdminTab('banners')">Banners</button>
-        <button class="adm-tab" onclick="switchAdminTab('addons')">Add-Ons</button>
+        <button class="adm-tab" type="button" onclick="switchAdminTab('products')">Menu Items</button>
+        <button class="adm-tab" type="button" onclick="switchAdminTab('coupons')">Coupons</button>
+        <button class="adm-tab" type="button" onclick="switchAdminTab('slabs')">Delivery Fees</button>
+        <button class="adm-tab" type="button" onclick="switchAdminTab('banners')">Banners</button>
+        <button class="adm-tab" type="button" onclick="switchAdminTab('addons')">Add-Ons</button>
         <button class="adm-tab" id="refresh-btn" type="button" style="margin-left:auto;">↻ Refresh</button>
       </div>
 
       <div id="adm-orders-wrap">Loading orders...</div>
       <div id="adm-mem-wrap" style="display:none;">Loading memberships...</div>
 
-      <!-- 1. MENU ITEMS / PRODUCTS TAB -->
+      <!-- 1. MENU ITEMS -->
       <section id="tab-products" class="admin-tab" style="display:none;">
         <div class="rdr-card" style="margin-bottom:16px;">
           <h3 style="margin:0 0 12px;">Add New Menu Item</h3>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px;">
             <input id="p-name" placeholder="Item Name (e.g. Vegan Green Bowl)" class="adm-input" />
             <select id="p-cat" class="adm-input">
               <option value="Fuel Bowls">Fuel Bowls</option>
@@ -183,17 +183,17 @@
           <textarea id="p-desc" placeholder="Short attractive description..." class="adm-input" style="width:100%; margin-top:10px;" rows="2"></textarea>
           <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
             <label><input type="checkbox" id="p-veg" checked /> Pure Veg</label>
-            <button class="primary-pill-btn" onclick="addProduct()">+ Save Menu Item</button>
+            <button type="button" class="primary-pill-btn" onclick="addProduct()">+ Save Menu Item</button>
           </div>
         </div>
         <div id="admin-products-list">Loading products...</div>
       </section>
 
-      <!-- 2. COUPONS TAB -->
+      <!-- 2. COUPONS -->
       <section id="tab-coupons" class="admin-tab" style="display:none;">
         <div class="rdr-card" style="margin-bottom:16px;">
           <h3 style="margin:0 0 12px;">Create Offer / Coupon</h3>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px;">
             <input id="c-code" placeholder="Code (e.g. FIRSTBLEND)" class="adm-input" style="text-transform:uppercase;" />
             <select id="c-type" class="adm-input">
               <option value="percent">Percentage (%)</option>
@@ -209,39 +209,40 @@
           </div>
           <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
             <label><input type="checkbox" id="c-once" /> One-time use per customer</label>
-            <button class="primary-pill-btn" onclick="addCoupon()">+ Save Coupon</button>
+            <button type="button" class="primary-pill-btn" onclick="addCoupon()">+ Save Coupon</button>
           </div>
         </div>
         <div id="admin-coupons-list">Loading coupons...</div>
       </section>
 
-      <!-- 3. DELIVERY FEE SLABS (DISTANCE-BASED) TAB -->
+      <!-- 3. DELIVERY FEE SLABS -->
       <section id="tab-slabs" class="admin-tab" style="display:none;">
         <div class="rdr-card" style="margin-bottom:16px;">
           <h3 style="margin:0 0 12px;">Add Distance Delivery Fee Slab</h3>
-          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:10px;">
             <input id="s-km" type="number" step="0.5" placeholder="Max Distance (km, e.g. 3)" class="adm-input" />
             <input id="s-fee" type="number" placeholder="Delivery Fee (₹, e.g. 20)" class="adm-input" />
             <input id="s-free" type="number" placeholder="Free Above Order (₹)" class="adm-input" value="499" />
           </div>
           <div style="text-align:right; margin-top:10px;">
-            <button class="primary-pill-btn" onclick="addSlab()">+ Add Fee Slab</button>
+            <button type="button" class="primary-pill-btn" onclick="addSlab()">+ Add Fee Slab</button>
           </div>
         </div>
         <div id="admin-slabs-list">Loading delivery fee slabs...</div>
       </section>
-  <!-- 4. BANNERS TAB -->
+
+      <!-- 4. BANNERS -->
       <section id="tab-banners" class="admin-tab" style="display:none;">
         <div class="rdr-card" style="margin-bottom:16px;">
           <h3 style="margin:0 0 12px;">Add Homepage Banner</h3>
           <form id="banner-form">
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px;">
               <input id="b-badge" class="adm-input" placeholder="Badge (e.g. Limited Offer)" />
               <input id="b-title" class="adm-input" placeholder="Title (e.g. Wraps at 10% Off)" required />
               <input id="b-subtitle" class="adm-input" placeholder="Subtitle (e.g. Freshly grilled & high protein.)" />
               <input id="b-note" class="adm-input" placeholder="Small note (e.g. *T&C apply)" />
               <input id="b-image-file" type="file" accept="image/*" class="adm-input" />
-<input id="b-image" class="adm-input" placeholder="Or paste Image URL (optional if uploading file)" />
+              <input id="b-image" class="adm-input" placeholder="Or paste Image URL (optional if uploading file)" />
               <input id="b-link" class="adm-input" style="grid-column: 1 / -1;" placeholder="Click Link (optional, e.g. membership.html or categories.html)" />
             </div>
             <div style="display:flex; justify-content:flex-end; margin-top:10px;">
@@ -251,36 +252,37 @@
         </div>
         <div id="admin-banners-list">Loading banners...</div>
       </section>
+
+      <!-- 5. ADD-ONS -->
       <section id="tab-addons" class="admin-tab" style="display:none;">
-  <div class="rdr-card" style="margin-bottom:16px;">
-    <h3 style="margin:0 0 12px;">Add Product Add-On</h3>
-    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
-      <input id="ao-name" placeholder="Add-On Name (e.g. Extra Paneer)" class="adm-input" />
-      <input id="ao-price" type="number" placeholder="Price (₹)" class="adm-input" />
-      <select id="ao-cat" class="adm-input">
-        <option value="All">All Categories</option>
-        <option value="Fuel Bowls">Fuel Bowls</option>
-        <option value="Smoothie Bowls">Smoothie Bowls</option>
-        <option value="Shakes">Shakes</option>
-        <option value="Wraps">Wraps</option>
-        <option value="Combo Meals">Combo Meals</option>
-      </select>
-      <div style="grid-column: 1 / -1; position: relative; margin-top: 10px;">
-      <button type="button" id="ao-targets-btn" class="adm-input" style="text-align:left; background:#fff; cursor:pointer;" onclick="toggleAddonTargetsBox()">
-        Specific Items: All in Category (tap to select multiple)
-      </button>
-      <div id="ao-targets-box" style="display:none; margin-top:6px; padding:10px; border:1px solid #d7e0da; border-radius:10px; background:#fff; max-height:190px; overflow-y:auto;">
-        Loading menu items...
-      </div>
-    </div>
-    
-    </div>
-    <div style="text-align:right; margin-top:10px;">
-      <button type="button" class="primary-pill-btn" onclick="addAddon()">+ Save Add-On</button>
-    </div>
-  </div>
-  <div id="admin-addons-list">Loading add-ons...</div>
-</section>
+        <div class="rdr-card" style="margin-bottom:16px;">
+          <h3 style="margin:0 0 12px;">Add Product Add-On</h3>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px;">
+            <input id="ao-name" placeholder="Add-On Name (e.g. Extra Paneer)" class="adm-input" />
+            <input id="ao-price" type="number" placeholder="Price (₹)" class="adm-input" />
+            <select id="ao-cat" class="adm-input">
+              <option value="All">All Categories</option>
+              <option value="Fuel Bowls">Fuel Bowls</option>
+              <option value="Smoothie Bowls">Smoothie Bowls</option>
+              <option value="Shakes">Shakes</option>
+              <option value="Wraps">Wraps</option>
+              <option value="Combo Meals">Combo Meals</option>
+            </select>
+            <div style="grid-column: 1 / -1; position: relative;">
+              <button type="button" id="ao-targets-btn" class="adm-input" style="text-align:left; background:#fff; cursor:pointer;" onclick="toggleAddonTargetsBox()">
+                Specific Items: All in Category (tap to select multiple)
+              </button>
+              <div id="ao-targets-box" style="display:none; margin-top:6px; padding:10px; border:1px solid #d7e0da; border-radius:10px; background:#fff; max-height:210px; overflow-y:auto;">
+                Loading menu items...
+              </div>
+            </div>
+          </div>
+          <div style="text-align:right; margin-top:10px;">
+            <button type="button" class="primary-pill-btn" onclick="addAddon()">+ Save Add-On</button>
+          </div>
+        </div>
+        <div id="admin-addons-list">Loading add-ons...</div>
+      </section>
     </main>
   </div>
 
@@ -303,45 +305,13 @@
     let pollInterval = null;
     let dashboardStarted = false;
 
-    async function startDashboard(session) {
-  const { data: isAdmin, error } = await supabaseClient.rpc("is_admin");
-  if (error || !isAdmin) {
-    await supabaseClient.auth.signOut();
-    showLogin();
-    loginError.textContent = "This account is not authorized for Blendory Admin.";
-    loginError.hidden = false;
-    return;
-  }
-
-  loginGate.style.display = "none";
-  adminDashboard.style.display = "block";
-  userLabel.textContent = session.user.email || "";
-  // ...leave the rest of your existing function exactly as it is
-
-      if (dashboardStarted) return;
-      dashboardStarted = true;
-
-      loadOrders();
-      loadMemberships();
-
-      // Auto-refresh Admin whenever any order or membership is created or updated
-      realtimeChannel = supabaseClient
-        .channel("admin-orders-live")
-        .on("postgres_changes", { event: "*", schema: "public", table: "orders" }, () => {
-          loadOrders();
-        })
-        .on("postgres_changes", { event: "*", schema: "public", table: "memberships" }, () => {
-          loadMemberships();
-        })
-        .subscribe();
-
-      // Backup auto-sync every 5 seconds in case the WebSocket pauses
-      pollInterval = setInterval(() => {
-        if (document.visibilityState === "visible") {
-          loadOrders();
-          loadMemberships();
-        }
-      }, 5000);
+    function escapeHtml(value = "") {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
     }
 
     function showLogin() {
@@ -359,21 +329,50 @@
       userLabel.textContent = "";
     }
 
+    async function startDashboard(session) {
+      const { data: isAdmin, error } = await supabaseClient.rpc("is_admin");
+      if (error || !isAdmin) {
+        await supabaseClient.auth.signOut();
+        showLogin();
+        loginError.textContent = "This account is not authorized for Blendory Admin.";
+        loginError.hidden = false;
+        return;
+      }
+
+      loginGate.style.display = "none";
+      adminDashboard.style.display = "block";
+      userLabel.textContent = session.user.email || "";
+
+      if (dashboardStarted) return;
+      dashboardStarted = true;
+
+      loadOrders();
+      loadMemberships();
+      loadAddonTargetOptions();
+
+      realtimeChannel = supabaseClient
+        .channel("admin-orders-live")
+        .on("postgres_changes", { event: "*", schema: "public", table: "orders" }, () => loadOrders())
+        .on("postgres_changes", { event: "*", schema: "public", table: "memberships" }, () => loadMemberships())
+        .subscribe();
+
+      pollInterval = setInterval(() => {
+        if (document.visibilityState === "visible") {
+          loadOrders();
+          loadMemberships();
+        }
+      }, 5000);
+    }
+
     async function initAdminAuth() {
       const { data: { session } } = await supabaseClient.auth.getSession();
-      if (session) {
-        startDashboard(session);
-      } else {
-        showLogin();
-      }
+      if (session) startDashboard(session);
+      else showLogin();
     }
 
     supabaseClient.auth.onAuthStateChange((_event, session) => {
-      if (session) {
-        startDashboard(session);
-      } else {
-        showLogin();
-      }
+      if (session) startDashboard(session);
+      else showLogin();
     });
 
     loginForm.addEventListener("submit", async (e) => {
@@ -384,7 +383,6 @@
 
       const email = document.getElementById("admin-email").value.trim();
       const password = document.getElementById("admin-password").value;
-
       const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
 
       loginBtn.disabled = false;
@@ -417,15 +415,6 @@
       showLogin();
     });
 
-    function escapeHtml(value = "") {
-    return String(value)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-  }
-
     async function loadOrders() {
       const { data: orders, error } = await supabaseClient
         .from("orders")
@@ -433,7 +422,7 @@
         .order("created_at", { ascending: false });
 
       if (error) {
-        ordersWrap.innerHTML = `<div class="adm-card">Error: ${error.message}</div>`;
+        ordersWrap.innerHTML = `<div class="adm-card">Error: ${escapeHtml(error.message)}</div>`;
         return;
       }
 
@@ -447,16 +436,12 @@
       }
 
       ordersWrap.innerHTML = orders.map((o) => {
-        const shortId = `#BLD-${o.id.slice(0, 6).toUpperCase()}`;
-        const itemsText = (o.items || []).map(i => `${i.qty}× ${i.name}`).join(", ");
+        const shortId = `#BLD-${String(o.id).slice(0, 6).toUpperCase()}`;
+        const itemsText = (o.items || []).map(i => `${escapeHtml(i.qty)}× ${escapeHtml(i.name)}`).join(", ");
         const timeStr = new Date(o.created_at).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
-
-        // Separate Payment badge
         const payLabel = o.status === "paid" ? "Paid" : "COD Pending";
         const payBg = o.status === "paid" ? "#e6f4ea" : "#fff4e5";
         const payColor = o.status === "paid" ? "#137333" : "#b06000";
-
-        // Separate Delivery Progress
         const progress = o.delivery_status || "confirmed";
 
         return `
@@ -464,27 +449,21 @@
             <div class="adm-row">
               <div>
                 <strong>${shortId}</strong>
-                <span style="display:inline-block; margin-left:8px; padding:3px 10px; border-radius:99px; font-size:0.78rem; font-weight:700; background:${payBg}; color:${payColor};">
-                  ${payLabel}
-                </span>
+                <span style="display:inline-block; margin-left:8px; padding:3px 10px; border-radius:99px; font-size:0.78rem; font-weight:700; background:${payBg}; color:${payColor};">${payLabel}</span>
                 <span style="opacity:0.65; font-size:0.85rem; margin-left:6px;">• ${timeStr}</span>
                 <p style="margin:6px 0 4px; font-size:0.95rem;">${itemsText || "Blendory Order"}</p>
                 <div style="margin:6px 0; font-size:0.9rem; line-height:1.45;">
-  <strong>${o.customer_name || "Guest"}</strong>
-  ${o.customer_phone ? ` &bull; <a href="tel:${o.customer_phone}">${o.customer_phone}</a>` : ""}<br />
-  <span style="color:#4b5a4c;">📍 ${o.delivery_address || "No address provided"}</span>
-  ${o.customer_lat && o.customer_lng
-    ? ` &bull; <a href="https://maps.google.com/?q=${o.customer_lat},${o.customer_lng}" target="_blank" rel="noopener">Open Map</a>`
-    : ""}
-</div>
-                <strong>₹${o.total_amount}</strong>
+                  <strong>${escapeHtml(o.customer_name || "Guest")}</strong>
+                  ${o.customer_phone ? ` &bull; <a href="tel:${escapeHtml(o.customer_phone)}">${escapeHtml(o.customer_phone)}</a>` : ""}<br />
+                  <span style="color:#4b5a4c;">📍 ${escapeHtml(o.delivery_address || "No address provided")}</span>
+                  ${o.customer_lat && o.customer_lng
+                    ? ` &bull; <a href="https://maps.google.com/?q=${Number(o.customer_lat)},${Number(o.customer_lng)}" target="_blank" rel="noopener">Open Map</a>`
+                    : ""}
+                </div>
+                <strong>₹${Number(o.total_amount || 0)}</strong>
               </div>
               <div style="display:flex; align-items:center; gap:8px;">
-                ${o.status !== "paid" ? `
-                  <button type="button" class="adm-paid-btn" onclick="markOrderPaid('${o.id}')">
-                    Mark Paid
-                  </button>
-                ` : ""}
+                ${o.status !== "paid" ? `<button type="button" class="adm-paid-btn" onclick="markOrderPaid('${o.id}')">Mark Paid</button>` : ""}
                 <select class="adm-select" onchange="updateOrderStatus('${o.id}', this.value)">
                   <option value="confirmed" ${progress === "confirmed" ? "selected" : ""}>Confirmed</option>
                   <option value="preparing" ${progress === "preparing" ? "selected" : ""}>Preparing</option>
@@ -499,23 +478,14 @@
     }
 
     async function updateOrderStatus(id, delivery_status) {
-      const { error } = await supabaseClient
-        .from("orders")
-        .update({ delivery_status })
-        .eq("id", id);
+      const { error } = await supabaseClient.from("orders").update({ delivery_status }).eq("id", id);
       if (error) alert("Failed to update status: " + error.message);
     }
 
     async function markOrderPaid(id) {
       if (!confirm("Confirm cash payment received for this order?")) return;
-      const { error } = await supabaseClient
-        .from("orders")
-        .update({ status: "paid" })
-        .eq("id", id);
-      if (error) {
-        alert("Failed to update payment status: " + error.message);
-        return;
-      }
+      const { error } = await supabaseClient.from("orders").update({ status: "paid" }).eq("id", id);
+      if (error) return alert("Failed to update payment status: " + error.message);
       loadOrders();
     }
 
@@ -526,7 +496,7 @@
         .order("created_at", { ascending: false });
 
       if (error) {
-        memWrap.innerHTML = `<div class="adm-card">Error: ${error.message}</div>`;
+        memWrap.innerHTML = `<div class="adm-card">Error: ${escapeHtml(error.message)}</div>`;
         return;
       }
 
@@ -543,10 +513,8 @@
         const totalMeals = Number(p.total_meals || 0);
         const clientName = p.customer_name || p.client_name || p.full_name || "Member";
         const clientPhone = p.customer_phone || p.phone || "";
-        const clientEmail = p.customer_email || p.email || "";
         const clientAddress = p.delivery_address || p.address || "";
         const slotTiming = p.delivery_slot || p.timing_slot || p.tiffin_slot || "";
-        const notes = p.delivery_notes || p.notes || "";
         const renewDate = p.renew_date ? escapeHtml(p.renew_date) : "—";
 
         return `
@@ -554,16 +522,14 @@
             <div class="adm-row">
               <div>
                 <strong>${escapeHtml(p.plan_name)}</strong>
-${p.promo_code ? `<span style="margin-left:8px; font-size:0.78rem; opacity:0.75;">• Code: ${escapeHtml(p.promo_code)}</span>` : ""}
-<div style="margin:6px 0 4px; font-size:0.9rem; line-height:1.45;">
-  <strong>${escapeHtml(clientName)}</strong>
-  ${clientPhone ? ` &bull; <a href="tel:${escapeHtml(clientPhone)}">${escapeHtml(clientPhone)}</a>` : ""}<br />
-  <span style="color:#4b5a4c;">📍 ${escapeHtml(clientAddress || "No address saved")}</span>
-  ${slotTiming ? `<br /><span style="color:#1B3B2B;">🕒 ${escapeHtml(slotTiming)}</span>` : ""}
-</div>
-<p style="margin:4px 0 0; font-size:0.9rem; opacity:0.8;">
-  ${mealsLeft} / ${totalMeals} meals left • Renews ${renewDate}
-</p>
+                ${p.promo_code ? `<span style="margin-left:8px; font-size:0.78rem; opacity:0.75;">• Code: ${escapeHtml(p.promo_code)}</span>` : ""}
+                <div style="margin:6px 0 4px; font-size:0.9rem; line-height:1.45;">
+                  <strong>${escapeHtml(clientName)}</strong>
+                  ${clientPhone ? ` &bull; <a href="tel:${escapeHtml(clientPhone)}">${escapeHtml(clientPhone)}</a>` : ""}<br />
+                  <span style="color:#4b5a4c;">📍 ${escapeHtml(clientAddress || "No address saved")}</span>
+                  ${slotTiming ? `<br /><span style="color:#1B3B2B;">🕒 ${escapeHtml(slotTiming)}</span>` : ""}
+                </div>
+                <p style="margin:4px 0 0; font-size:0.9rem; opacity:0.8;">${mealsLeft} / ${totalMeals} meals left • Renews ${renewDate}</p>
               </div>
               <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                 <div style="display:flex; align-items:center; gap:4px; background:#f5f7f5; padding:4px; border-radius:12px; border:1px solid #d5ddd8;">
@@ -585,15 +551,8 @@ ${p.promo_code ? `<span style="margin-left:8px; font-size:0.78rem; opacity:0.75;
 
     async function updateMealsLeft(id, newMealsLeft, totalMeals) {
       const clamped = Math.max(0, Math.min(totalMeals, newMealsLeft));
-      const { error } = await supabaseClient
-        .from("memberships")
-        .update({ meals_left: clamped })
-        .eq("id", id);
-
-      if (error) {
-        alert("Failed to update meals left: " + error.message);
-        return;
-      }
+      const { error } = await supabaseClient.from("memberships").update({ meals_left: clamped }).eq("id", id);
+      if (error) return alert("Failed to update meals left: " + error.message);
       loadMemberships();
     }
 
@@ -606,7 +565,7 @@ ${p.promo_code ? `<span style="margin-left:8px; font-size:0.78rem; opacity:0.75;
     document.getElementById("tab-orders").addEventListener("click", (e) => {
       document.querySelectorAll(".adm-tab").forEach(btn => btn.classList.remove("active"));
       e.target.classList.add("active");
-      document.querySelectorAll(".admin-tab").forEach(el => el.style.display = "none");
+      document.querySelectorAll(".admin-tab").forEach(el => (el.style.display = "none"));
       ordersWrap.style.display = "block";
       memWrap.style.display = "none";
     });
@@ -614,7 +573,7 @@ ${p.promo_code ? `<span style="margin-left:8px; font-size:0.78rem; opacity:0.75;
     document.getElementById("tab-memberships").addEventListener("click", (e) => {
       document.querySelectorAll(".adm-tab").forEach(btn => btn.classList.remove("active"));
       e.target.classList.add("active");
-      document.querySelectorAll(".admin-tab").forEach(el => el.style.display = "none");
+      document.querySelectorAll(".admin-tab").forEach(el => (el.style.display = "none"));
       ordersWrap.style.display = "none";
       memWrap.style.display = "block";
     });
@@ -624,15 +583,14 @@ ${p.promo_code ? `<span style="margin-left:8px; font-size:0.78rem; opacity:0.75;
       loadMemberships();
     });
 
-    // Tab switcher
     function switchAdminTab(tab) {
       document.querySelectorAll(".adm-tab").forEach(btn => btn.classList.remove("active"));
       const clickedBtn = document.querySelector(`.adm-tabs button[onclick="switchAdminTab('${tab}')"]`);
       if (clickedBtn) clickedBtn.classList.add("active");
 
-      document.getElementById("adm-orders-wrap").style.display = "none";
-      document.getElementById("adm-mem-wrap").style.display = "none";
-      document.querySelectorAll(".admin-tab").forEach(el => el.style.display = "none");
+      ordersWrap.style.display = "none";
+      memWrap.style.display = "none";
+      document.querySelectorAll(".admin-tab").forEach(el => (el.style.display = "none"));
 
       const target = document.getElementById(`tab-${tab}`);
       if (target) target.style.display = "block";
@@ -640,32 +598,35 @@ ${p.promo_code ? `<span style="margin-left:8px; font-size:0.78rem; opacity:0.75;
       if (tab === "coupons") loadAdminCoupons();
       if (tab === "slabs") loadAdminSlabs();
       if (tab === "banners") loadAdminBanners();
-      if (tab === "addons") loadAdminAddons();loadAddonTargetOptions();
+      if (tab === "addons") {
+        loadAdminAddons();
+        loadAddonTargetOptions();
+      }
     }
 
     // ---- PRODUCTS ----
     async function loadAdminProducts() {
       const wrap = document.getElementById("admin-products-list");
       const { data, error } = await supabaseClient.from("products").select("*").order("created_at", { ascending: false });
-      if (error) return (wrap.innerHTML = `<div class="rdr-card">Error: ${error.message}</div>`);
+      if (error) return (wrap.innerHTML = `<div class="rdr-card">Error: ${escapeHtml(error.message)}</div>`);
       if (!data.length) return (wrap.innerHTML = `<div class="rdr-card">No menu items yet. Add one above!</div>`);
 
       wrap.innerHTML = data.map(p => `
         <div class="rdr-card" style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
           <div style="display:flex; align-items:center; gap:10px;">
-            ${p.image_url ? `<img src="${p.image_url}" style="width:44px;height:44px;object-fit:cover;border-radius:10px;" />` : ""}
+            ${p.image_url ? `<img src="${escapeHtml(p.image_url)}" style="width:44px;height:44px;object-fit:cover;border-radius:10px;" />` : ""}
             <div>
-              <strong>${p.name}</strong> <span class="co-pill">${p.category}</span>
+              <strong>${escapeHtml(p.name)}</strong> <span class="co-pill">${escapeHtml(p.category)}</span>
               <div style="font-size:0.84rem; opacity:0.75; margin-top:4px;">
-                ₹${p.price} • ${p.is_veg ? "Veg" : "Non-Veg"} ${p.protein_g ? `• ${p.protein_g}g P` : ""} ${p.calories ? `• ${p.calories} kcal` : ""}
+                ₹${Number(p.price)} • ${p.is_veg ? "Veg" : "Non-Veg"} ${p.protein_g ? `• ${p.protein_g}g P` : ""} ${p.calories ? `• ${p.calories} kcal` : ""}
               </div>
             </div>
           </div>
           <div style="display:flex; gap:6px;">
-            <button class="rdr-btn" style="padding:6px 10px; background:${p.in_stock ? '#e6f4ea' : '#fce8e6'}; color:${p.in_stock ? '#137333' : '#d93025'};" onclick="toggleProductStock('${p.id}', ${!p.in_stock})">
+            <button type="button" class="rdr-btn" style="padding:6px 10px; background:${p.in_stock ? '#e6f4ea' : '#fce8e6'}; color:${p.in_stock ? '#137333' : '#d93025'};" onclick="toggleProductStock('${p.id}', ${!p.in_stock})">
               ${p.in_stock ? "In Stock" : "Out"}
             </button>
-            <button class="rdr-btn" style="padding:6px 10px; background:#fce8e6; color:#d93025;" onclick="deleteRow('products', '${p.id}', loadAdminProducts)">Delete</button>
+            <button type="button" class="rdr-btn" style="padding:6px 10px; background:#fce8e6; color:#d93025;" onclick="deleteRow('products', '${p.id}', loadAdminProducts)">Delete</button>
           </div>
         </div>
       `).join("");
@@ -681,14 +642,9 @@ ${p.promo_code ? `<span style="margin-left:8px; font-size:0.78rem; opacity:0.75;
       if (fileInput.files && fileInput.files[0]) {
         const file = fileInput.files[0];
         const fileName = `${Date.now()}-${file.name.replace(/\s+/g, "-")}`;
-        const { error: upErr } = await supabaseClient.storage
-          .from("menu-images")
-          .upload(fileName, file);
+        const { error: upErr } = await supabaseClient.storage.from("menu-images").upload(fileName, file);
         if (upErr) return alert("Image upload failed: " + upErr.message);
-
-        const { data: pub } = supabaseClient.storage
-          .from("menu-images")
-          .getPublicUrl(fileName);
+        const { data: pub } = supabaseClient.storage.from("menu-images").getPublicUrl(fileName);
         image_url = pub.publicUrl;
       }
 
@@ -706,7 +662,7 @@ ${p.promo_code ? `<span style="margin-left:8px; font-size:0.78rem; opacity:0.75;
       }]);
       if (error) return alert("Error: " + error.message);
 
-      ["p-name","p-price","p-desc","p-cal","p-pro","p-carb","p-fat"].forEach(id => document.getElementById(id).value = "");
+      ["p-name","p-price","p-desc","p-cal","p-pro","p-carb","p-fat"].forEach(id => (document.getElementById(id).value = ""));
       fileInput.value = "";
       loadAdminProducts();
     }
@@ -720,30 +676,22 @@ ${p.promo_code ? `<span style="margin-left:8px; font-size:0.78rem; opacity:0.75;
     async function loadAdminCoupons() {
       const wrap = document.getElementById("admin-coupons-list");
       const { data, error } = await supabaseClient.from("coupons").select("*").order("created_at", { ascending: false });
-      if (error) return (wrap.innerHTML = `<div class="rdr-card">Error: ${error.message}</div>`);
+      if (error) return (wrap.innerHTML = `<div class="rdr-card">Error: ${escapeHtml(error.message)}</div>`);
       if (!data.length) return (wrap.innerHTML = `<div class="rdr-card">No coupons yet. Create one above!</div>`);
 
-      const scopeLabels = {
-        all: "All (Orders + Membership)",
-        orders: "Orders Only",
-        membership: "Membership Only"
-      };
-
-      wrap.innerHTML = data.map(c => {
-        const scope = c.applies_to || "all";
-        return `
-          <div class="rdr-card" style="display:flex; justify-content:space-between; align-items:center;">
-            <div>
-              <strong>${c.code}</strong>
-              <span class="co-pill" style="margin-left:6px; font-size:0.75rem;">${scopeLabels[scope] || scopeLabels.all}</span>
-              <div style="font-size:0.84rem; opacity:0.75; margin-top:4px;">
-                ${c.discount_type === "percent" ? c.discount_value + "% OFF" : "₹" + c.discount_value + " OFF"} • Min ₹${c.min_order} ${c.one_time_per_user ? "• 1x/user" : ""}
-              </div>
+      const scopeLabels = { all: "All (Orders + Membership)", orders: "Orders Only", membership: "Membership Only" };
+      wrap.innerHTML = data.map(c => `
+        <div class="rdr-card" style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <strong>${escapeHtml(c.code)}</strong>
+            <span class="co-pill" style="margin-left:6px; font-size:0.75rem;">${scopeLabels[c.applies_to || "all"]}</span>
+            <div style="font-size:0.84rem; opacity:0.75; margin-top:4px;">
+              ${c.discount_type === "percent" ? `${Number(c.discount_value)}% OFF` : `₹${Number(c.discount_value)} OFF`} • Min ₹${Number(c.min_order)} ${c.one_time_per_user ? "• 1x/user" : ""}
             </div>
-            <button class="rdr-btn" style="padding:6px 10px; background:#fce8e6; color:#d93025;" onclick="deleteRow('coupons', '${c.id}', loadAdminCoupons)">Delete</button>
           </div>
-        `;
-      }).join("");
+          <button type="button" class="rdr-btn" style="padding:6px 10px; background:#fce8e6; color:#d93025;" onclick="deleteRow('coupons', '${c.id}', loadAdminCoupons)">Delete</button>
+        </div>
+      `).join("");
     }
 
     async function addCoupon() {
@@ -759,21 +707,17 @@ ${p.promo_code ? `<span style="margin-left:8px; font-size:0.78rem; opacity:0.75;
         applies_to: document.getElementById("c-scope").value
       }]);
       if (error) return alert("Error: " + error.message);
-      ["c-code","c-val"].forEach(id => document.getElementById(id).value = "");
+      ["c-code","c-val"].forEach(id => (document.getElementById(id).value = ""));
       document.getElementById("c-min").value = "0";
       document.getElementById("c-scope").value = "all";
       loadAdminCoupons();
     }
 
-    // ---- DELIVERY FEE SLABS ----
+    // ---- DELIVERY SLABS ----
     async function loadAdminSlabs() {
       const wrap = document.getElementById("admin-slabs-list");
-      const { data, error } = await supabaseClient
-        .from("delivery_slabs")
-        .select("*")
-        .order("max_km", { ascending: true });
-
-      if (error) return (wrap.innerHTML = `<div class="rdr-card">Error: ${error.message}</div>`);
+      const { data, error } = await supabaseClient.from("delivery_slabs").select("*").order("max_km", { ascending: true });
+      if (error) return (wrap.innerHTML = `<div class="rdr-card">Error: ${escapeHtml(error.message)}</div>`);
       if (!data.length) return (wrap.innerHTML = `<div class="rdr-card">No distance fee slabs yet. Add one above!</div>`);
 
       wrap.innerHTML = data.map((s, idx) => {
@@ -781,12 +725,12 @@ ${p.promo_code ? `<span style="margin-left:8px; font-size:0.78rem; opacity:0.75;
         return `
           <div class="rdr-card" style="display:flex; justify-content:space-between; align-items:center;">
             <div>
-              <strong>${minKm} – ${s.max_km} km</strong>
+              <strong>${minKm} – ${Number(s.max_km)} km</strong>
               <div style="font-size:0.84rem; opacity:0.75; margin-top:4px;">
-                Fee: ${Number(s.fee) === 0 ? "FREE" : "₹" + s.fee} • Free above ₹${s.free_above}
+                Fee: ${Number(s.fee) === 0 ? "FREE" : "₹" + Number(s.fee)} • Free above ₹${Number(s.free_above)}
               </div>
             </div>
-            <button class="rdr-btn" style="padding:6px 10px; background:#fce8e6; color:#d93025;" onclick="deleteRow('delivery_slabs', '${s.id}', loadAdminSlabs)">Delete</button>
+            <button type="button" class="rdr-btn" style="padding:6px 10px; background:#fce8e6; color:#d93025;" onclick="deleteRow('delivery_slabs', '${s.id}', loadAdminSlabs)">Delete</button>
           </div>
         `;
       }).join("");
@@ -796,15 +740,9 @@ ${p.promo_code ? `<span style="margin-left:8px; font-size:0.78rem; opacity:0.75;
       const max_km = Number(document.getElementById("s-km").value);
       const fee = Number(document.getElementById("s-fee").value);
       const free_above = Number(document.getElementById("s-free").value) || 499;
-      if (!max_km || isNaN(fee)) return alert("Enter max distance (km) and delivery fee (₹).");
-
-      const { error } = await supabaseClient.from("delivery_slabs").insert([{
-        max_km,
-        fee,
-        free_above
-      }]);
+      if (!max_km || Number.isNaN(fee)) return alert("Enter max distance (km) and delivery fee (₹).");
+      const { error } = await supabaseClient.from("delivery_slabs").insert([{ max_km, fee, free_above }]);
       if (error) return alert("Error: " + error.message);
-
       document.getElementById("s-km").value = "";
       document.getElementById("s-fee").value = "";
       loadAdminSlabs();
@@ -817,165 +755,170 @@ ${p.promo_code ? `<span style="margin-left:8px; font-size:0.78rem; opacity:0.75;
       reloadFn();
     }
 
-    initAdminAuth();
-    loadAddonTargetOptions();
+    // ---- ADD-ONS + MULTI-SELECT ----
+    function toggleAddonTargetsBox() {
+      const box = document.getElementById("ao-targets-box");
+      if (!box) return;
+      box.style.display = box.style.display === "none" ? "block" : "none";
+    }
+
+    function syncAddonTargetsLabel() {
+      const checked = Array.from(document.querySelectorAll(".ao-target-cb:checked")).map(cb => cb.value);
+      const btn = document.getElementById("ao-targets-btn");
+      if (!btn) return;
+      btn.textContent = checked.length
+        ? `Specific Items (${checked.length}): ${checked.join(", ")}`
+        : "Specific Items: All in Category (tap to select multiple)";
+    }
+
+    async function loadAddonTargetOptions() {
+      const box = document.getElementById("ao-targets-box");
+      if (!box) return;
+
+      let items = [];
+      try {
+        const { data } = await supabaseClient.from("products").select("name, category").order("name");
+        if (Array.isArray(data) && data.length) items = data;
+      } catch (_) {}
+
+      if (!items.length) {
+        try {
+          items = JSON.parse(localStorage.getItem("blendoryCatalog") || "[]");
+        } catch (_) {}
+      }
+
+      const unique = [...new Map(items.filter(i => i && i.name).map(i => [i.name.trim().toLowerCase(), i])).values()];
+      box.innerHTML = unique.map(item => `
+        <label style="display:flex; justify-content:space-between; gap:8px; padding:5px 4px; font-size:0.86rem; cursor:pointer;">
+          <span><input type="checkbox" class="ao-target-cb" value="${escapeHtml(item.name)}" onchange="syncAddonTargetsLabel()" /> ${escapeHtml(item.name)}</span>
+          <small style="opacity:0.65;">${escapeHtml(item.category || "")}</small>
+        </label>
+      `).join("") || "<small>No products found.</small>";
+    }
+
     async function loadAdminAddons() {
-  const wrap = document.getElementById("admin-addons-list");
-  const { data, error } = await supabaseClient
-    .from("product_addons")
-    .select("*")
-    .order("created_at", { ascending: false });
+      const wrap = document.getElementById("admin-addons-list");
+      const { data, error } = await supabaseClient.from("product_addons").select("*").order("created_at", { ascending: false });
+      if (error) return (wrap.innerHTML = `<div class="rdr-card">Error: ${escapeHtml(error.message)}</div>`);
+      if (!data.length) return (wrap.innerHTML = `<div class="rdr-card">No add-ons yet. Add one above!</div>`);
 
-  if (error) return (wrap.innerHTML = `<div class="rdr-card">Error: ${escapeHtml(error.message)}</div>`);
-  if (!data.length) return (wrap.innerHTML = `<div class="rdr-card">No add-ons yet. Add one above!</div>`);
+      wrap.innerHTML = data.map(a => `
+        <div class="rdr-card" style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+          <div>
+            <strong>${escapeHtml(a.name)}</strong>
+            <span class="co-pill" style="margin-left:6px;">${escapeHtml(a.category || "All")}</span>
+            ${a.target_product ? `<span class="co-pill" style="margin-left:4px; background:#e6f4ea; color:#137333;">${escapeHtml(a.target_product)}</span>` : ""}
+            <div style="font-size:0.84rem; opacity:0.75; margin-top:4px;">+₹${Number(a.price)}</div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="rdr-btn" style="padding:6px 10px; background:${a.in_stock ? '#e6f4ea' : '#fce8e6'}; color:${a.in_stock ? '#137333' : '#d93025'};" onclick="toggleAddonStock('${a.id}', ${!a.in_stock})">
+              ${a.in_stock ? "Active" : "Off"}
+            </button>
+            <button type="button" class="rdr-btn" style="padding:6px 10px; background:#fce8e6; color:#d93025;" onclick="deleteRow('product_addons', '${a.id}', loadAdminAddons)">Delete</button>
+          </div>
+        </div>
+      `).join("");
+    }
 
-  wrap.innerHTML = data.map(a => `
-    <div class="rdr-card" style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
-      <div>
-        <strong>${escapeHtml(a.name)}</strong>
-        <span class="co-pill" style="margin-left:6px;">${escapeHtml(a.category || "All")}</span>
-        <div style="font-size:0.84rem; opacity:0.75; margin-top:4px;">+₹${Number(a.price)}</div>
-      </div>
-      <div style="display:flex; gap:6px;">
-        <button type="button" class="rdr-btn" style="padding:6px 10px; background:${a.in_stock ? '#e6f4ea' : '#fce8e6'}; color:${a.in_stock ? '#137333' : '#d93025'};" onclick="toggleAddonStock('${a.id}', ${!a.in_stock})">
-          ${a.in_stock ? "Active" : "Off"}
-        </button>
-        <button type="button" class="rdr-btn" style="padding:6px 10px; background:#fce8e6; color:#d93025;" onclick="deleteRow('product_addons', '${a.id}', loadAdminAddons)">Delete</button>
-      </div>
-    </div>
-  `).join("");
-}
+    async function addAddon() {
+      const name = document.getElementById("ao-name").value.trim();
+      const price = Number(document.getElementById("ao-price").value);
+      const category = document.getElementById("ao-cat").value;
+      const selectedTargets = Array.from(document.querySelectorAll(".ao-target-cb:checked")).map(cb => cb.value.trim());
+      const target_product = selectedTargets.length ? selectedTargets.join(", ") : null;
 
-async function addAddon() {
-  const name = document.getElementById("ao-name").value.trim();
-  const price = Number(document.getElementById("ao-price").value);
-  const category = document.getElementById("ao-cat").value;
-  const selectedTargets = Array.from(document.querySelectorAll(".ao-target-cb:checked")).map(cb => cb.value.trim());
-const target_product = selectedTargets.length ? selectedTargets.join(", ") : null;
+      if (!name || Number.isNaN(price) || price <= 0) {
+        return alert("Enter add-on name and a valid price.");
+      }
 
-  if (!name || Number.isNaN(price) || price <= 0) {
-    return alert("Enter add-on name and a valid price.");
-  }
+      const { error } = await supabaseClient
+        .from("product_addons")
+        .insert([{ name, price, category, target_product, in_stock: true }]);
+      if (error) return alert("Error: " + error.message);
 
-  const { error } = await supabaseClient
-    .from("product_addons")
-    .insert([{ name, price, category, target_product, in_stock: true }]);
+      document.getElementById("ao-name").value = "";
+      document.getElementById("ao-price").value = "";
+      document.querySelectorAll(".ao-target-cb").forEach(cb => (cb.checked = false));
+      syncAddonTargetsLabel();
+      loadAdminAddons();
+    }
 
-  if (error) return alert("Error: " + error.message);
+    async function toggleAddonStock(id, inStock) {
+      await supabaseClient.from("product_addons").update({ in_stock: inStock }).eq("id", id);
+      loadAdminAddons();
+    }
 
-  document.getElementById("ao-name").value = "";
-  document.getElementById("ao-price").value = "";
-  document.querySelectorAll(".ao-target-cb").forEach(cb => (cb.checked = false));
-syncAddonTargetsLabel();
-  loadAdminAddons();
-}
-async function addAddon() {
-  const name = document.getElementById("ao-name").value.trim();
-  const price = Number(document.getElementById("ao-price").value);
-  const category = document.getElementById("ao-cat").value;
-  const selectedTargets = Array.from(document.querySelectorAll(".ao-target-cb:checked")).map(cb => cb.value.trim());
-  const target_product = selectedTargets.length ? selectedTargets.join(", ") : null;
-
-  if (!name || Number.isNaN(price) || price <= 0) {
-    return alert("Enter add-on name and a valid price.");
-  }
-
-  const { error } = await supabaseClient
-    .from("product_addons")
-    .insert([{ name, price, category, target_product, in_stock: true }]);
-  if (error) return alert("Error: " + error.message);
-
-  document.getElementById("ao-name").value = "";
-  document.getElementById("ao-price").value = "";
-  document.querySelectorAll(".ao-target-cb").forEach(cb => (cb.checked = false));
-  syncAddonTargetsLabel();
-  loadAdminAddons();
-}
-async function toggleAddonStock(id, inStock) {
-  await supabaseClient.from("product_addons").update({ in_stock: inStock }).eq("id", id);
-  loadAdminAddons();
-}
+    initAdminAuth();
   </script>
   <script>
-  const bannerForm = document.getElementById("banner-form");
-  const adminBannersList = document.getElementById("admin-banners-list");
+    const bannerForm = document.getElementById("banner-form");
+    const adminBannersList = document.getElementById("admin-banners-list");
 
-  async function loadAdminBanners() {
-    if (!adminBannersList || typeof supabaseClient === "undefined") return;
-    const { data, error } = await supabaseClient
-      .from("banners")
-      .select("*")
-      .order("sort_order", { ascending: true })
-      .order("id", { ascending: true });
+    async function loadAdminBanners() {
+      if (!adminBannersList || typeof supabaseClient === "undefined") return;
+      const { data, error } = await supabaseClient
+        .from("banners")
+        .select("*")
+        .order("sort_order", { ascending: true })
+        .order("id", { ascending: true });
+      if (error || !data) return;
 
-    if (error || !data) return;
-
-    adminBannersList.innerHTML = data.map(b => `
-      <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid #eee; gap:8px;">
-        <div>
-          <strong>${b.title}</strong>
-          <small style="display:block; opacity:0.7;">${b.badge || ""} ${b.is_active ? "• Live" : "• Hidden"}</small>
+      adminBannersList.innerHTML = data.map(b => `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid #eee; gap:8px;">
+          <div>
+            <strong>${escapeHtml(b.title)}</strong>
+            <small style="display:block; opacity:0.7;">${escapeHtml(b.badge || "")} ${b.is_active ? "• Live" : "• Hidden"}</small>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" onclick="toggleBanner(${b.id}, ${!b.is_active})">${b.is_active ? "Hide" : "Show"}</button>
+            <button type="button" onclick="deleteBanner(${b.id})">Delete</button>
+          </div>
         </div>
-        <div style="display:flex; gap:6px;">
-          <button type="button" onclick="toggleBanner(${b.id}, ${!b.is_active})">
-            ${b.is_active ? "Hide" : "Show"}
-          </button>
-          <button type="button" onclick="deleteBanner(${b.id})">Delete</button>
-        </div>
-      </div>
-    `).join("") || "<small>No custom banners yet — site is showing default banners.</small>";
-  }
+      `).join("") || "<small>No custom banners yet — site is showing default banners.</small>";
+    }
 
-  bannerForm?.addEventListener("submit", async (e) => {
-  e.preventDefault();
+    bannerForm?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      let image_url = document.getElementById("b-image").value.trim();
+      const fileInput = document.getElementById("b-image-file");
 
-  let image_url = document.getElementById("b-image").value.trim();
-  const fileInput = document.getElementById("b-image-file");
+      if (fileInput?.files && fileInput.files[0]) {
+        const file = fileInput.files[0];
+        const fileName = `banners/${Date.now()}-${file.name.replace(/\s+/g, "-")}`;
+        const { error: upErr } = await supabaseClient.storage.from("menu-images").upload(fileName, file);
+        if (upErr) return alert("Banner image upload failed: " + upErr.message);
+        const { data: pub } = supabaseClient.storage.from("menu-images").getPublicUrl(fileName);
+        image_url = pub.publicUrl;
+      }
 
-  if (fileInput?.files && fileInput.files[0]) {
-    const file = fileInput.files[0];
-    const fileName = `banners/${Date.now()}-${file.name.replace(/\s+/g, "-")}`;
-    const { error: upErr } = await supabaseClient.storage
-      .from("menu-images")
-      .upload(fileName, file);
+      const { error } = await supabaseClient.from("banners").insert([{
+        badge: document.getElementById("b-badge").value.trim(),
+        title: document.getElementById("b-title").value.trim(),
+        subtitle: document.getElementById("b-subtitle").value.trim(),
+        note: document.getElementById("b-note").value.trim(),
+        image_url,
+        link_url: document.getElementById("b-link").value.trim() || null,
+        is_active: true
+      }]);
+      if (error) return alert("Failed to add banner: " + error.message);
 
-    if (upErr) return alert("Banner image upload failed: " + upErr.message);
+      bannerForm.reset();
+      if (fileInput) fileInput.value = "";
+      loadAdminBanners();
+    });
 
-    const { data: pub } = supabaseClient.storage
-      .from("menu-images")
-      .getPublicUrl(fileName);
-    image_url = pub.publicUrl;
-  }
+    window.toggleBanner = async (id, nextState) => {
+      await supabaseClient.from("banners").update({ is_active: nextState }).eq("id", id);
+      loadAdminBanners();
+    };
 
-  const { error } = await supabaseClient.from("banners").insert([{
-    badge: document.getElementById("b-badge").value.trim(),
-    title: document.getElementById("b-title").value.trim(),
-    subtitle: document.getElementById("b-subtitle").value.trim(),
-    note: document.getElementById("b-note").value.trim(),
-    image_url,
-    link_url: document.getElementById("b-link").value.trim() || null,
-    is_active: true
-  }]);
+    window.deleteBanner = async (id) => {
+      if (!confirm("Delete this banner?")) return;
+      await supabaseClient.from("banners").delete().eq("id", id);
+      loadAdminBanners();
+    };
 
-  if (error) return alert("Failed to add banner: " + error.message);
-
-  bannerForm.reset();
-  if (fileInput) fileInput.value = "";
-  loadAdminBanners();
-});
-
-  window.toggleBanner = async (id, nextState) => {
-    await supabaseClient.from("banners").update({ is_active: nextState }).eq("id", id);
     loadAdminBanners();
-  };
-
-  window.deleteBanner = async (id) => {
-    if (!confirm("Delete this banner?")) return;
-    await supabaseClient.from("banners").delete().eq("id", id);
-    loadAdminBanners();
-  };
-
-  loadAdminBanners();
-</script>
+  </script>
 </body>
 </html>
