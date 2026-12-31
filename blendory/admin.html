@@ -273,7 +273,7 @@
         Loading menu items...
       </div>
     </div>
-      <input id="ao-target" placeholder="Specific Item (optional, e.g. Paneer Quinoa Bowl)" class="adm-input" />
+    
     </div>
     <div style="text-align:right; margin-top:10px;">
       <button type="button" class="primary-pill-btn" onclick="addAddon()">+ Save Add-On</button>
@@ -640,7 +640,7 @@ ${p.promo_code ? `<span style="margin-left:8px; font-size:0.78rem; opacity:0.75;
       if (tab === "coupons") loadAdminCoupons();
       if (tab === "slabs") loadAdminSlabs();
       if (tab === "banners") loadAdminBanners();
-      if (tab === "addons") loadAdminAddons();
+      if (tab === "addons") loadAdminAddons();loadAddonTargetOptions();
     }
 
     // ---- PRODUCTS ----
@@ -818,6 +818,7 @@ ${p.promo_code ? `<span style="margin-left:8px; font-size:0.78rem; opacity:0.75;
     }
 
     initAdminAuth();
+    loadAddonTargetOptions();
     async function loadAdminAddons() {
   const wrap = document.getElementById("admin-addons-list");
   const { data, error } = await supabaseClient
