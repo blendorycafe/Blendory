@@ -522,7 +522,7 @@ function openProductDetail(name) {
         `;
       }).join("")
     : "";
-    
+
   pdAddonsEl.querySelectorAll(".pd-addon-cb").forEach(cb => {
     cb.addEventListener("change", updateProductSheetQty);
   });
@@ -793,9 +793,15 @@ function closeAppPopup() {
   if (appPopup) appPopup.style.display = "none";
   sessionStorage.setItem("blendoryAppPopupDismissed", "true");
 }
-
+function isBlendoryNativeApp() {
+  const ua = navigator.userAgent || "";
+  const isStandalone =
+    window.matchMedia("(display-mode: standalone)").matches ||
+    window.navigator.standalone === true;
+  return ua.includes("BlendoryApp") || isStandalone;
+}
 function showAppPopup() {
-  if (!appPopup) return;
+  if (!appPopup || isBlendoryNativeApp()) return;
   if (!localStorage.getItem("blendoryUser") || sessionStorage.getItem("blendoryAppPopupDismissed")) return;
   appPopup.style.display = "flex";
 }
