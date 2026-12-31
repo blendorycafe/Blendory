@@ -94,13 +94,32 @@
     .eq("in_stock", true);
   if (Array.isArray(data)) ALL_ADDONS = data;
 })();
+function escapeHtml(v = "") {
+  return String(v)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+function escapeAttr(v = "") {
+  return escapeHtml(v);
+}
+function matchesAddonTargets(addon, productName) {
+  if (!addon.target_product) return true;
+  const targets = String(addon.target_product)
+    .split(",")
+    .map(s => s.trim().toLowerCase())
+    .filter(Boolean);
+  if (!targets.length) return true;
+  return targets.includes(String(productName || "").trim().toLowerCase());
+}
 
 function renderModalAddons(category, productName = "") {
   const box = document.getElementById("cat-modal-addons");
   const list = ALL_ADDONS.filter(a => {
     const matchesCat = !a.category || a.category === "All" || a.category === category;
-    const matchesProduct = !a.target_product || a.target_product.trim().toLowerCase() === productName.trim().toLowerCase();
-    return matchesCat && matchesProduct;
+    return matchesCat && matchesAddonTargets(a, productName);
   });
   if (!list.length) {
     box.innerHTML = "";
@@ -110,7 +129,7 @@ function renderModalAddons(category, productName = "") {
     <strong style="font-size:0.85rem; color:#1c321d;">Add-ons (Optional)</strong>
     ${list.map(a => `
       <label style="display:flex; justify-content:space-between; align-items:center; font-size:0.86rem; padding:6px 10px; border:1px solid #d2e4da; border-radius:10px; background:#f8fbf9; cursor:pointer;">
-        <span><input type="checkbox" class="cat-addon-cb" data-name="${a.name}" data-price="${Number(a.price)}" /> ${a.name}</span>
+        <span><input type="checkbox" class="cat-addon-cb" data-name="${escapeAttr(a.name)}" data-price="${Number(a.price)}" /> ${escapeHtml(a.name)}</span>
         <strong>+₹${Number(a.price)}</strong>
       </label>
     `).join("")}

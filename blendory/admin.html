@@ -265,6 +265,14 @@
         <option value="Wraps">Wraps</option>
         <option value="Combo Meals">Combo Meals</option>
       </select>
+      <div style="grid-column: 1 / -1; position: relative; margin-top: 10px;">
+      <button type="button" id="ao-targets-btn" class="adm-input" style="text-align:left; background:#fff; cursor:pointer;" onclick="toggleAddonTargetsBox()">
+        Specific Items: All in Category (tap to select multiple)
+      </button>
+      <div id="ao-targets-box" style="display:none; margin-top:6px; padding:10px; border:1px solid #d7e0da; border-radius:10px; background:#fff; max-height:190px; overflow-y:auto;">
+        Loading menu items...
+      </div>
+    </div>
       <input id="ao-target" placeholder="Specific Item (optional, e.g. Paneer Quinoa Bowl)" class="adm-input" />
     </div>
     <div style="text-align:right; margin-top:10px;">
@@ -841,7 +849,8 @@ async function addAddon() {
   const name = document.getElementById("ao-name").value.trim();
   const price = Number(document.getElementById("ao-price").value);
   const category = document.getElementById("ao-cat").value;
-  const target_product = document.getElementById("ao-target").value.trim() || null;
+  const selectedTargets = Array.from(document.querySelectorAll(".ao-target-cb:checked")).map(cb => cb.value.trim());
+const target_product = selectedTargets.length ? selectedTargets.join(", ") : null;
 
   if (!name || Number.isNaN(price) || price <= 0) {
     return alert("Enter add-on name and a valid price.");
@@ -855,10 +864,32 @@ async function addAddon() {
 
   document.getElementById("ao-name").value = "";
   document.getElementById("ao-price").value = "";
-  document.getElementById("ao-target").value = "";
+  document.querySelectorAll(".ao-target-cb").forEach(cb => (cb.checked = false));
+syncAddonTargetsLabel();
   loadAdminAddons();
 }
+async function addAddon() {
+  const name = document.getElementById("ao-name").value.trim();
+  const price = Number(document.getElementById("ao-price").value);
+  const category = document.getElementById("ao-cat").value;
+  const selectedTargets = Array.from(document.querySelectorAll(".ao-target-cb:checked")).map(cb => cb.value.trim());
+  const target_product = selectedTargets.length ? selectedTargets.join(", ") : null;
 
+  if (!name || Number.isNaN(price) || price <= 0) {
+    return alert("Enter add-on name and a valid price.");
+  }
+
+  const { error } = await supabaseClient
+    .from("product_addons")
+    .insert([{ name, price, category, target_product, in_stock: true }]);
+  if (error) return alert("Error: " + error.message);
+
+  document.getElementById("ao-name").value = "";
+  document.getElementById("ao-price").value = "";
+  document.querySelectorAll(".ao-target-cb").forEach(cb => (cb.checked = false));
+  syncAddonTargetsLabel();
+  loadAdminAddons();
+}
 async function toggleAddonStock(id, inStock) {
   await supabaseClient.from("product_addons").update({ in_stock: inStock }).eq("id", id);
   loadAdminAddons();

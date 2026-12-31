@@ -445,7 +445,23 @@ function getSelectedSheetAddons() {
     sum: checked.reduce((acc, cb) => acc + Number(cb.dataset.price || 0), 0)
   };
 }
-
+function escapeAddonHtml(v = "") {
+  return String(v)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+function matchesAddonTargets(addon, productName) {
+  if (!addon.target_product) return true;
+  const targets = String(addon.target_product)
+    .split(",")
+    .map(s => s.trim().toLowerCase())
+    .filter(Boolean);
+  if (!targets.length) return true;
+  return targets.includes(String(productName || "").trim().toLowerCase());
+}
 function openProductDetail(name) {
   const item = menuData.find(i => i.name === name);
   if (!item) return;
@@ -489,22 +505,24 @@ function openProductDetail(name) {
 
   pdPrice.textContent = `₹${item.price}`;
   const pdAddonsEl = document.getElementById("pd-addons");
-if (pdAddonsEl) {
+  if (pdAddonsEl) {
   const list = availableAddons.filter(a => {
-  const matchesCat = !a.category || a.category === "All" || a.category === item.category;
-  const matchesProduct = !a.target_product || a.target_product.trim().toLowerCase() === item.name.trim().toLowerCase();
-  return matchesCat && matchesProduct;
-});
+    const matchesCat = !a.category || a.category === "All" || a.category === item.category;
+    return matchesCat && matchesAddonTargets(a, item.name);
+  });
   pdAddonsEl.innerHTML = list.length
     ? `<strong style="font-size:0.84rem; color:#1B3B2B;">Add-ons (Optional)</strong>` +
-      list.map(a => `
-        <label style="display:flex; justify-content:space-between; align-items:center; font-size:0.85rem; padding:6px 10px; border:1px solid #d5ddd8; border-radius:10px; background:#f8fbf9; cursor:pointer;">
-          <span><input type="checkbox" class="pd-addon-cb" data-name="${a.name}" data-price="${Number(a.price)}" /> ${a.name}</span>
-          <strong>+₹${Number(a.price)}</strong>
-        </label>
-      `).join("")
+      list.map(a => {
+        const safeName = escapeAddonHtml(a.name);
+        return `
+          <label style="display:flex; justify-content:space-between; align-items:center; font-size:0.85rem; padding:6px 10px; border:1px solid #d5ddd8; border-radius:10px; background:#f8fbf9; cursor:pointer;">
+            <span><input type="checkbox" class="pd-addon-cb" data-name="${safeName}" data-price="${Number(a.price)}" /> ${safeName}</span>
+            <strong>+₹${Number(a.price)}</strong>
+          </label>
+        `;
+      }).join("")
     : "";
-
+    
   pdAddonsEl.querySelectorAll(".pd-addon-cb").forEach(cb => {
     cb.addEventListener("change", updateProductSheetQty);
   });
