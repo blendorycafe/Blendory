@@ -19,111 +19,8 @@ async function verifyLogin() {
 
   window.location.replace("login.html");
 }
-const menuData = [
-  // Fuel Bowls
-  {
-    name: "Vegan Green Bowl",
-    category: "Fuel Bowls",
-    macros: { kcal: 480, protein: "20g", carbs: "50g", fat: "18g" },
-    price: 289,
-    image: "assets/vegan-green-bowl.png"
-  },
-  {
-    name: "Tandoori Chicken Bowl",
-    category: "Fuel Bowls",
-    macros: { kcal: 460, protein: "41g", carbs: "44g", fat: "12g" },
-    price: 299,
-    image: "assets/Tandoori-chicken-bowl.webp"
-  },
-  {
-    name: "Paneer Quinoa Bowl",
-    category: "Fuel Bowls",
-    macros: { kcal: 470, protein: "30g", carbs: "38g", fat: "20g" },
-    price: 249,
-    image: "assets/paneer-quinoa-bowl.png"
-  },
-  {
-    name: "Chicken Power Bowl",
-    category: "Fuel Bowls",
-    macros: { kcal: 450, protein: "42g", carbs: "42g", fat: "12g" },
-    price: 259,
-    image: "assets/Chicken-Power-Bowl.png"
-  },
 
-  // Smoothie Bowls
-  {
-    name: "Pitaya Protein Bowl",
-    category: "Smoothie Bowls",
-    macros: { kcal: 410, protein: "25g", carbs: "52g", fat: "9g" },
-    price: 339,
-    image: "assets/Pitaya-Protein-Bowl.png"
-  },
-  {
-    name: "Chocolate Crunch Bowl",
-    category: "Smoothie Bowls",
-    macros: { kcal: 450, protein: "30g", carbs: "48g", fat: "14g" },
-    price: 329,
-    image: "assets/Chocolate-Crunch-Bowl.webp"
-  },
-
-  // Shakes
-  {
-    name: "PB Athlete Fuel",
-    category: "Shakes",
-    macros: { kcal: 346, protein: "32g", carbs: "22g", fat: "16g" },
-    originalPrice: 249,
-    price: 229,
-    onSale: true,
-    image: "assets/PB-Athlete-Fuel.webp"
-  },
-  {
-    name: "Dark Cacao Power",
-    category: "Shakes",
-    macros: { kcal: 270, protein: "27g", carbs: "33g", fat: "6g" },
-    originalPrice: 259,
-    price: 239,
-    onSale: true,
-    image: "assets/Dark-Cacao-Power.png"
-  },
-  {
-    name: "Berry Antiox Glow",
-    category: "Shakes",
-    macros: { kcal: 346, protein: "32g", carbs: "22g", fat: "16g" },
-    price: 239,
-    image: "assets/Berry-Antiox-Glow.png"
-  },
-
-  // Wraps
-  {
-    name: "Tandoori Chicken Lean Wrap",
-    category: "Wraps",
-    macros: { kcal: 420, protein: "38g", carbs: "34g", fat: "14g" },
-    price: 279,
-    image: "assets/Tandoori-Chicken-Lean-Wrap.webp"
-  },
-  {
-    name: "Paneer Power Wrap",
-    category: "Wraps",
-    macros: { kcal: 460, protein: "30g", carbs: "32g", fat: "22g" },
-    price: 229,
-    image: "assets/Paneer-Power-Wrap.webp"
-  },
-  {
-    name: "Grilled Chicken Wrap",
-    category: "Wraps",
-    macros: { kcal: 420, protein: "38g", carbs: "34g", fat: "14g" },
-    price: 249,
-    image: "assets/grilled-chicken-wrap.webp"
-  },
-  {
-    name: "Green Machine Wrap",
-    category: "Wraps",
-    macros: { kcal: 430, protein: "18g", carbs: "48g", fat: "16g" },
-    price: 249,
-    image: "assets/Green-seasoned-chickpeas-wrap.webp"
-  },
-
-  // Combo Meals
+const FALLBACK_CATALOG = [
   {
     name: "POWER PAIR COMBO / Any Wrap + Any Protein Shake",
     category: "Combo Meals",
@@ -148,7 +45,28 @@ const menuData = [
     image: "assets/FIT_BOWL_COMBO1.webp"
   }
 ];
-localStorage.setItem("blendoryCatalog", JSON.stringify(menuData));
+
+const FALLBACK_META_BY_KEY = new Map([
+  ["vegan green bowl", { image: "assets/vegan-green-bowl.png", macros: { kcal: 480, protein: "20g", carbs: "50g", fat: "18g" } }],
+  ["tandoori chicken bowl", { image: "assets/Tandoori-chicken-bowl.webp", macros: { kcal: 460, protein: "41g", carbs: "44g", fat: "12g" } }],
+  ["paneer quinoa bowl", { image: "assets/paneer-quinoa-bowl.png", macros: { kcal: 470, protein: "30g", carbs: "38g", fat: "20g" } }],
+  ["chicken power bowl", { image: "assets/Chicken-Power-Bowl.png", macros: { kcal: 450, protein: "42g", carbs: "42g", fat: "12g" } }],
+  ["pitaya protein bowl", { image: "assets/Pitaya-Protein-Bowl.png", macros: { kcal: 410, protein: "25g", carbs: "52g", fat: "9g" } }],
+  ["chocolate crunch bowl", { image: "assets/Chocolate-Crunch-Bowl.webp", macros: { kcal: 450, protein: "30g", carbs: "48g", fat: "14g" } }],
+  ["pb athlete fuel", { image: "assets/PB-Athlete-Fuel.webp", macros: { kcal: 346, protein: "32g", carbs: "22g", fat: "16g" } }],
+  ["dark cacao power", { image: "assets/Dark-Cacao-Power.png", macros: { kcal: 270, protein: "27g", carbs: "33g", fat: "6g" } }],
+  ["berry antiox glow", { image: "assets/Berry-Antiox-Glow.png", macros: { kcal: 346, protein: "32g", carbs: "22g", fat: "16g" } }],
+  ["berry antinox glow", { image: "assets/Berry-Antiox-Glow.png", macros: { kcal: 346, protein: "32g", carbs: "22g", fat: "16g" } }],
+  ["tandoori chicken lean wrap", { image: "assets/Tandoori-Chicken-Lean-Wrap.webp", macros: { kcal: 420, protein: "38g", carbs: "34g", fat: "14g" } }],
+  ["paneer power wrap", { image: "assets/Paneer-Power-Wrap.webp", macros: { kcal: 460, protein: "30g", carbs: "32g", fat: "22g" } }],
+  ["panner power wrap", { image: "assets/Paneer-Power-Wrap.webp", macros: { kcal: 460, protein: "30g", carbs: "32g", fat: "22g" } }],
+  ["grilled chicken wrap", { image: "assets/grilled-chicken-wrap.webp", macros: { kcal: 420, protein: "38g", carbs: "34g", fat: "14g" } }],
+  ["green machine wrap", { image: "assets/Green-seasoned-chickpeas-wrap.webp", macros: { kcal: 430, protein: "18g", carbs: "48g", fat: "16g" } }],
+  ["green seasoned chickpea wrap", { image: "assets/Green-seasoned-chickpeas-wrap.webp", macros: { kcal: 430, protein: "18g", carbs: "48g", fat: "16g" } }]
+]);
+
+const menuData = [];
+
 const popularRow = document.getElementById("popular-row");
 const specialRow = document.getElementById("special-row");
 const gridTitle = document.getElementById("grid-title");
@@ -211,10 +129,8 @@ function renderSections() {
   const popular = markedPopular.length ? markedPopular : menuData.slice(0, 6);
   const specials = menuData.filter(i => i.onSale || i.category === "Combo Meals");
 
-  popularRow.innerHTML = popular.map(buildCardHTML).join("");
-  if (specialRow) {
-    specialRow.innerHTML = specials.map(buildCardHTML).join("");
-  }
+  if (popularRow) popularRow.innerHTML = popular.map(buildCardHTML).join("");
+  if (specialRow) specialRow.innerHTML = specials.map(buildCardHTML).join("");
   renderGrid();
 }
 
@@ -994,119 +910,105 @@ window.addEventListener("pageshow", () => {
   }
 });
 
+function normalizeItemKey(name = "") {
+  return String(name).trim().toLowerCase().replace(/\s+/g, " ");
+}
+
+function mapSupabaseProduct(p) {
+  const key = normalizeItemKey(p.name);
+  const meta = FALLBACK_META_BY_KEY.get(key) || {};
+  const price = Number(p.price || 0);
+  const originalPrice =
+    p.original_price != null && Number(p.original_price) > 0
+      ? Number(p.original_price)
+      : undefined;
+
+  const hasCalories = p.calories != null && Number(p.calories) > 0;
+  const macros = hasCalories
+    ? {
+        kcal: Number(p.calories),
+        protein: `${Number(p.protein_g || 0)}g`,
+        carbs: `${Number(p.carbs_g || 0)}g`,
+        fat: `${Number(p.fats_g || 0)}g`
+      }
+    : (meta.macros || null);
+
+  return {
+    name: p.name,
+    category: p.category || "Fuel Bowls",
+    isPopular: Boolean(p.is_popular),
+    description:
+      typeof p.description === "string" && p.description.trim()
+        ? p.description.trim()
+        : undefined,
+    macros,
+    price,
+    originalPrice,
+    onSale: Boolean(originalPrice && originalPrice > price),
+    image: p.image_url || meta.image || "assets/vegan-green-bowl.png"
+  };
+}
+
 async function syncMenuWithSupabase() {
-  if (typeof supabaseClient === "undefined" || !supabaseClient) return;
-
-  const { data: liveProducts, error } = await supabaseClient
-    .from("products")
-    .select("*");
-
-  if (error || !Array.isArray(liveProducts)) return;
-
-  if (liveProducts.length === 0) {
-    menuData.length = 0;
-    localStorage.setItem("blendoryCatalog", JSON.stringify([]));
-    if (typeof renderSections === "function") {
+  if (typeof supabaseClient === "undefined" || !supabaseClient) {
+    try {
+      const cached = JSON.parse(localStorage.getItem("blendoryCatalog") || "[]");
+      menuData.length = 0;
+      menuData.push(...(Array.isArray(cached) && cached.length ? cached : FALLBACK_CATALOG));
       renderSections();
-    }
+    } catch (_) {}
     return;
   }
 
-  const liveByName = new Map();
-  liveProducts.forEach((p) => {
-    const key = (p?.name || "").trim().toLowerCase();
-    if (key) liveByName.set(key, p);
-  });
+  const { data: liveProducts, error } = await supabaseClient
+    .from("products")
+    .select("*")
+    .order("created_at", { ascending: true });
 
-  const updatedMenu = [];
+  if (error || !Array.isArray(liveProducts)) {
+    try {
+      const cached = JSON.parse(localStorage.getItem("blendoryCatalog") || "[]");
+      if (Array.isArray(cached) && cached.length) {
+        menuData.length = 0;
+        menuData.push(...cached);
+        renderSections();
+      }
+    } catch (_) {}
+    return;
+  }
+
+  if (liveProducts.length === 0) {
+    menuData.length = 0;
+    menuData.push(...FALLBACK_CATALOG);
+    localStorage.setItem("blendoryCatalog", JSON.stringify(menuData));
+    renderSections();
+    return;
+  }
+
+  const nextMenu = [];
   const seenKeys = new Set();
 
-  // Keep existing menuData order, drop out-of-stock items, merge live Supabase fields
-  menuData.forEach((item) => {
-    const key = (item?.name || "").trim().toLowerCase();
-    if (!key) return;
-    const live = liveByName.get(key);
+  liveProducts.forEach((p) => {
+    if (!p || !p.in_stock) return;
+    const key = normalizeItemKey(p.name);
+    if (!key || seenKeys.has(key)) return;
+    seenKeys.add(key);
+    nextMenu.push(mapSupabaseProduct(p));
+  });
 
-    if (live) {
-      if (!live.in_stock) return;
+  // Keep local combo meals visible until added to Supabase products
+  FALLBACK_CATALOG.forEach((combo) => {
+    const key = normalizeItemKey(combo.name);
+    if (!seenKeys.has(key)) {
       seenKeys.add(key);
-      const nextPrice = live.price != null ? Number(live.price) : item.price;
-      const nextOriginalPrice =
-        live.original_price != null && Number(live.original_price) > 0
-          ? Number(live.original_price)
-          : item.originalPrice;
-
-      updatedMenu.push({
-        ...item,
-        name: live.name || item.name,
-        category: live.category || item.category,
-        description:
-          typeof live.description === "string" && live.description.trim()
-            ? live.description.trim()
-            : item.description,
-        price: nextPrice,
-        originalPrice: nextOriginalPrice,
-        onSale: Boolean(item.onSale || (nextOriginalPrice && Number(nextOriginalPrice) > Number(nextPrice))),
-        image: live.image_url || item.image,
-        isPopular: Boolean(live.is_popular),
-        macros: live.calories
-          ? {
-              kcal: live.calories,
-              protein: `${live.protein_g || 0}g`,
-              carbs: `${live.carbs_g || 0}g`,
-              fat: `${live.fats_g || 0}g`
-            }
-          : item.macros
-      });
-    } else {
-      seenKeys.add(key);
-      updatedMenu.push(item);
+      nextMenu.push(combo);
     }
   });
 
-  // Append any new in-stock products from Supabase
-  liveProducts.forEach((p) => {
-    if (!p || !p.in_stock) return;
-    const key = (p.name || "").trim().toLowerCase();
-    if (!key || seenKeys.has(key)) return;
-    seenKeys.add(key);
-
-    const nextPrice = Number(p.price);
-    const nextOriginalPrice =
-      p.original_price != null && Number(p.original_price) > 0
-        ? Number(p.original_price)
-        : undefined;
-
-    updatedMenu.push({
-      name: p.name,
-      category: p.category,
-      isPopular: Boolean(p.is_popular),
-      description:
-        typeof p.description === "string" && p.description.trim()
-          ? p.description.trim()
-          : undefined,
-      macros: p.calories
-        ? {
-            kcal: p.calories,
-            protein: `${p.protein_g || 0}g`,
-            carbs: `${p.carbs_g || 0}g`,
-            fat: `${p.fats_g || 0}g`
-          }
-        : null,
-      price: nextPrice,
-      originalPrice: nextOriginalPrice,
-      onSale: Boolean(nextOriginalPrice && Number(nextOriginalPrice) > nextPrice),
-      image: p.image_url || "assets/vegan-green-bowl.png"
-    });
-  });
-
   menuData.length = 0;
-  menuData.push(...updatedMenu);
+  menuData.push(...nextMenu);
   localStorage.setItem("blendoryCatalog", JSON.stringify(menuData));
-
-  if (typeof renderSections === "function") {
-    renderSections();
-  }
+  renderSections();
 }
 
 syncMenuWithSupabase();
