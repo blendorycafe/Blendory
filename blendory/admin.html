@@ -162,8 +162,8 @@
 
       <!-- 1. MENU ITEMS -->
       <section id="tab-products" class="admin-tab" style="display:none;">
-        <div class="rdr-card" style="margin-bottom:16px;">
-          <h3 style="margin:0 0 12px;">Add New Menu Item</h3>
+        <div id="product-form-card" class="rdr-card" style="margin-bottom:16px;">
+          <h3 id="p-form-title" style="margin:0 0 12px;">Add New Menu Item</h3>
           <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px;">
             <input id="p-name" placeholder="Item Name (e.g. Vegan Green Bowl)" class="adm-input" />
             <select id="p-cat" class="adm-input">
@@ -181,13 +181,17 @@
             <input id="p-carb" type="number" placeholder="Carbs (g)" class="adm-input" />
             <input id="p-fat" type="number" placeholder="Fats (g)" class="adm-input" />
           </div>
+          <small id="p-existing-img-note" style="display:none; margin-top:8px; opacity:0.75;"></small>
           <textarea id="p-desc" placeholder="Short attractive description..." class="adm-input" style="width:100%; margin-top:10px;" rows="2"></textarea>
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:10px;">
             <div style="display:flex; gap:16px; align-items:center; flex-wrap:wrap;">
               <label><input type="checkbox" id="p-veg" checked /> Pure Veg</label>
               <label><input type="checkbox" id="p-popular" /> Show in Most Purchased</label>
             </div>
-            <button type="button" class="primary-pill-btn" onclick="addProduct()">+ Save Menu Item</button>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <button type="button" id="p-cancel-btn" class="adm-logout-btn" style="display:none;" onclick="cancelEditProduct()">Cancel</button>
+              <button type="button" id="p-save-btn" class="primary-pill-btn" onclick="saveProduct()">+ Save Menu Item</button>
+            </div>
           </div>
         </div>
         <div id="admin-products-list">Loading products...</div>
@@ -320,6 +324,9 @@
     let realtimeChannel = null;
     let pollInterval = null;
     let dashboardStarted = false;
+    let editingProductId = null;
+    let editingProductImageUrl = "";
+    let adminProductsCache = new Map();
 
     function escapeHtml(value = "") {
       return String(value)
@@ -625,7 +632,12 @@
       const wrap = document.getElementById("admin-products-list");
       const { data, error } = await supabaseClient.from("products").select("*").order("created_at", { ascending: false });
       if (error) return (wrap.innerHTML = `<div class="rdr-card">Error: ${escapeHtml(error.message)}</div>`);
-      if (!data.length) return (wrap.innerHTML = `<div class="rdr-card">No menu items yet. Add one above!</div>`);
+      if (!data.length) {
+        adminProductsCache.clear();
+        return (wrap.innerHTML = `<div class="rdr-card">No menu items yet. Add one above!</div>`);
+      }
+
+      adminProductsCache = new Map(data.map(item => [String(item.id), item]));
 
       wrap.innerHTML = data.map(p => {
         const origPrice = Number(p.original_price || 0);
@@ -645,6 +657,7 @@
               </div>
             </div>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="rdr-btn" style="padding:6px 10px; background:#eef4ef; color:#1B3B2B;" onclick="startEditProduct('${escapeHtml(String(p.id))}')">Edit</button>
               <button type="button" class="rdr-btn" style="padding:6px 10px; background:${p.is_popular ? '#1B3B2B' : '#f5f7f5'}; color:${p.is_popular ? '#fff' : '#1B3B2B'};" onclick="togglePopular('${p.id}', ${!p.is_popular})">
                 ${p.is_popular ? "★ Popular" : "☆ Popular"}
               </button>
@@ -658,14 +671,66 @@
       }).join("");
     }
 
-    async function addProduct() {
+    function startEditProduct(id) {
+      const p = adminProductsCache.get(String(id));
+      if (!p) return;
+
+      editingProductId = p.id;
+      editingProductImageUrl = p.image_url || "";
+
+      document.getElementById("p-form-title").textContent = `Edit Menu Item: ${p.name}`;
+      document.getElementById("p-save-btn").textContent = "Update Menu Item";
+      document.getElementById("p-cancel-btn").style.display = "inline-flex";
+
+      document.getElementById("p-name").value = p.name || "";
+      document.getElementById("p-cat").value = p.category || "Fuel Bowls";
+      document.getElementById("p-price").value = p.price ?? "";
+      document.getElementById("p-original-price").value = p.original_price ?? "";
+      document.getElementById("p-img-file").value = "";
+      document.getElementById("p-cal").value = p.calories ?? "";
+      document.getElementById("p-pro").value = p.protein_g ?? "";
+      document.getElementById("p-carb").value = p.carbs_g ?? "";
+      document.getElementById("p-fat").value = p.fats_g ?? "";
+      document.getElementById("p-desc").value = p.description || "";
+      document.getElementById("p-veg").checked = p.is_veg !== false;
+      document.getElementById("p-popular").checked = Boolean(p.is_popular);
+
+      const noteEl = document.getElementById("p-existing-img-note");
+      if (editingProductImageUrl) {
+        noteEl.textContent = "Current photo will be kept unless you choose a new file above.";
+        noteEl.style.display = "block";
+      } else {
+        noteEl.textContent = "";
+        noteEl.style.display = "none";
+      }
+
+      document.getElementById("product-form-card").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function cancelEditProduct() {
+      editingProductId = null;
+      editingProductImageUrl = "";
+      document.getElementById("p-form-title").textContent = "Add New Menu Item";
+      document.getElementById("p-save-btn").textContent = "+ Save Menu Item";
+      document.getElementById("p-cancel-btn").style.display = "none";
+      document.getElementById("p-existing-img-note").style.display = "none";
+      document.getElementById("p-existing-img-note").textContent = "";
+
+      ["p-name","p-price","p-original-price","p-desc","p-cal","p-pro","p-carb","p-fat"].forEach(id => (document.getElementById(id).value = ""));
+      document.getElementById("p-cat").value = "Fuel Bowls";
+      document.getElementById("p-img-file").value = "";
+      document.getElementById("p-veg").checked = true;
+      document.getElementById("p-popular").checked = false;
+    }
+
+    async function saveProduct() {
       const name = document.getElementById("p-name").value.trim();
       const price = Number(document.getElementById("p-price").value);
       const originalRaw = document.getElementById("p-original-price").value.trim();
       const original_price = originalRaw ? Number(originalRaw) : null;
       if (!name || !price) return alert("Enter item name and offer price.");
 
-      let image_url = "";
+      let image_url = editingProductId ? editingProductImageUrl : "";
       const fileInput = document.getElementById("p-img-file");
       if (fileInput.files && fileInput.files[0]) {
         const file = fileInput.files[0];
@@ -676,7 +741,7 @@
         image_url = pub.publicUrl;
       }
 
-      const { error } = await supabaseClient.from("products").insert([{
+      const payload = {
         name,
         category: document.getElementById("p-cat").value,
         price,
@@ -689,13 +754,17 @@
         protein_g: Number(document.getElementById("p-pro").value) || null,
         carbs_g: Number(document.getElementById("p-carb").value) || null,
         fats_g: Number(document.getElementById("p-fat").value) || null
-      }]);
+      };
+
+      const { error } = editingProductId
+        ? await supabaseClient.from("products").update(payload).eq("id", editingProductId)
+        : await supabaseClient.from("products").insert([payload]);
+
       if (error) return alert("Error: " + error.message);
 
-      ["p-name","p-price","p-original-price","p-desc","p-cal","p-pro","p-carb","p-fat"].forEach(id => (document.getElementById(id).value = ""));
-      document.getElementById("p-popular").checked = false;
-      fileInput.value = "";
+      cancelEditProduct();
       loadAdminProducts();
+      loadAddonTargetOptions();
     }
 
     async function toggleProductStock(id, inStock) {
@@ -789,6 +858,7 @@
       if (!confirm("Delete this item?")) return;
       const { error } = await supabaseClient.from(table).delete().eq("id", id);
       if (error) return alert("Error: " + error.message);
+      if (table === "products" && String(editingProductId) === String(id)) cancelEditProduct();
       reloadFn();
     }
 
