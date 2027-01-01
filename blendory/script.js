@@ -186,17 +186,18 @@ let activeCategory = "All";
 
 function buildCardHTML(item) {
   const safeName = item.name.replace(/'/g, "\\'");
+  const hasCutPrice = Number(item.originalPrice) > Number(item.price);
   return `
     <article class="item-card" onclick="openProductDetail('${safeName}')">
       <div class="card-thumb">
-        ${item.onSale ? `<span class="mini-sale">Sale</span>` : ""}
+        ${item.onSale || hasCutPrice ? `<span class="mini-sale">Sale</span>` : ""}
         ${item.image ? `<img src="${item.image}" alt="${item.name}" class="card-img" loading="lazy">` : `<span>Photo</span>`}
       </div>
       <h4>${item.name}</h4>
       <span class="macro-pill">${item.macros ? `${item.macros.kcal} kcal &bull; ${item.macros.protein} P` : "Combo Meal"}</span>
       <div class="item-footer">
         <div>
-          ${item.originalPrice ? `<span class="old-price">₹${item.originalPrice}</span>` : ""}
+          ${hasCutPrice ? `<span class="old-price">₹${item.originalPrice}</span>` : ""}
           <span class="price">₹${item.price}</span>
         </div>
         <button class="add-pill" type="button" onclick="event.stopPropagation(); addToCartByName('${safeName}')">Add</button>
@@ -487,7 +488,12 @@ function renderProductAddons(item) {
 
   const list = availableAddons
     .filter((a) => {
-      const matchesCat = !a.category || a.category === "All" || a.category === item.category;
+      const hasSpecificTargets = Boolean(String(a.target_product || "").trim());
+      const matchesCat =
+        hasSpecificTargets ||
+        !a.category ||
+        a.category === "All" ||
+        a.category === item.category;
       return matchesCat && matchesAddonTargets(a, item.name);
     })
     .sort((a, b) => (Number(a.sort_order || 0) - Number(b.sort_order || 0)));
@@ -592,14 +598,19 @@ async function openProductDetail(name) {
   selectedProduct = item;
   selectedQty = 1;
 
+  const hasCutPrice = Number(item.originalPrice) > Number(item.price);
+  const showSale = Boolean(item.onSale || hasCutPrice);
+
   pdCategory.textContent = item.category;
   pdTitle.textContent = item.name;
   const pdPhoto = document.querySelector(".pd-photo");
   pdPhoto.innerHTML = `
-    ${item.onSale ? `<span id="pd-sale-badge" class="mini-sale">Sale</span>` : `<span id="pd-sale-badge" class="mini-sale" hidden>Sale</span>`}
+    ${showSale ? `<span id="pd-sale-badge" class="mini-sale">Sale</span>` : `<span id="pd-sale-badge" class="mini-sale" hidden>Sale</span>`}
     ${item.image ? `<img src="${item.image}" alt="${item.name}" class="pd-img">` : `<span>Product Photo</span>`}
   `;
-  pdSaleBadge.hidden = !item.onSale;
+  const sheetSaleBadge = document.getElementById("pd-sale-badge");
+  if (sheetSaleBadge) sheetSaleBadge.hidden = !showSale;
+
   pdDesc.textContent = item.description || (
     item.category === "Combo Meals"
       ? "A value-packed Blendory combo crafted fresh to order. Perfect for post-workout recovery or a complete meal."
@@ -619,7 +630,7 @@ async function openProductDetail(name) {
     pdMacros.innerHTML = "";
   }
 
-  if (item.originalPrice) {
+  if (hasCutPrice) {
     pdOldPrice.hidden = false;
     pdOldPrice.textContent = `₹${item.originalPrice}`;
   } else {
@@ -990,7 +1001,16 @@ async function syncMenuWithSupabase() {
     .from("products")
     .select("*");
 
-  if (error || !Array.isArray(liveProducts) || !liveProducts.length) return;
+  if (error || !Array.isArray(liveProducts)) return;
+
+  if (liveProducts.length === 0) {
+    menuData.length = 0;
+    localStorage.setItem("blendoryCatalog", JSON.stringify([]));
+    if (typeof renderSections === "function") {
+      renderSections();
+    }
+    return;
+  }
 
   const liveByName = new Map();
   liveProducts.forEach((p) => {
@@ -1010,6 +1030,12 @@ async function syncMenuWithSupabase() {
     if (live) {
       if (!live.in_stock) return;
       seenKeys.add(key);
+      const nextPrice = live.price != null ? Number(live.price) : item.price;
+      const nextOriginalPrice =
+        live.original_price != null && Number(live.original_price) > 0
+          ? Number(live.original_price)
+          : item.originalPrice;
+
       updatedMenu.push({
         ...item,
         name: live.name || item.name,
@@ -1018,7 +1044,9 @@ async function syncMenuWithSupabase() {
           typeof live.description === "string" && live.description.trim()
             ? live.description.trim()
             : item.description,
-        price: live.price != null ? Number(live.price) : item.price,
+        price: nextPrice,
+        originalPrice: nextOriginalPrice,
+        onSale: Boolean(item.onSale || (nextOriginalPrice && Number(nextOriginalPrice) > Number(nextPrice))),
         image: live.image_url || item.image,
         isPopular: Boolean(live.is_popular),
         macros: live.calories
@@ -1043,6 +1071,12 @@ async function syncMenuWithSupabase() {
     if (!key || seenKeys.has(key)) return;
     seenKeys.add(key);
 
+    const nextPrice = Number(p.price);
+    const nextOriginalPrice =
+      p.original_price != null && Number(p.original_price) > 0
+        ? Number(p.original_price)
+        : undefined;
+
     updatedMenu.push({
       name: p.name,
       category: p.category,
@@ -1059,7 +1093,9 @@ async function syncMenuWithSupabase() {
             fat: `${p.fats_g || 0}g`
           }
         : null,
-      price: Number(p.price),
+      price: nextPrice,
+      originalPrice: nextOriginalPrice,
+      onSale: Boolean(nextOriginalPrice && Number(nextOriginalPrice) > nextPrice),
       image: p.image_url || "assets/vegan-green-bowl.png"
     });
   });

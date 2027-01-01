@@ -173,7 +173,8 @@
               <option value="Wraps">Wraps</option>
               <option value="Combo Meals">Combo Meals</option>
             </select>
-            <input id="p-price" type="number" placeholder="Price (₹)" class="adm-input" />
+            <input id="p-price" type="number" placeholder="Offer Price (₹)" class="adm-input" />
+            <input id="p-original-price" type="number" placeholder="Original Price (to be cut, ₹)" class="adm-input" />
             <input id="p-img-file" type="file" accept="image/*" class="adm-input" />
             <input id="p-cal" type="number" placeholder="Calories (kcal)" class="adm-input" />
             <input id="p-pro" type="number" placeholder="Protein (g)" class="adm-input" />
@@ -263,15 +264,15 @@
           <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px;">
             <input id="ao-name" placeholder="Option Name (e.g. Extra Grilled Paneer = 50g)" class="adm-input" />
             <input id="ao-price" type="number" placeholder="Price (₹, 0 for Free)" class="adm-input" />
-            <select id="ao-cat" class="adm-input">
-              <option value="All">All Categories</option>
-              <option value="Fuel Bowls">Fuel Bowls</option>
-              <option value="Smoothie Bowls">Smoothie Bowls</option>
-              <option value="Shakes">Shakes</option>
-              <option value="Wraps">Wraps</option>
-              <option value="Combo Meals">Combo Meals</option>
+            <select id="ao-group-select" class="adm-input" onchange="syncAddonGroupInput()">
+              <option value="Add Protein">Add-On Category: Add Protein</option>
+              <option value="Select Carbs">Add-On Category: Select Carbs</option>
+              <option value="Add Veggie">Add-On Category: Add Veggie</option>
+              <option value="Base Choice">Add-On Category: Base Choice</option>
+              <option value="Add-ons">Add-On Category: Add-ons</option>
+              <option value="__custom__">Add-On Category: Custom...</option>
             </select>
-            <input id="ao-group" placeholder="Group Title (e.g. Add Protein, Base Choice)" class="adm-input" value="Add-ons" />
+            <input id="ao-group" placeholder="Group Title (e.g. Add Protein, Select Carbs)" class="adm-input" value="Add Protein" />
             <select id="ao-type" class="adm-input">
               <option value="optional">Optional (Checkbox / Multi-select)</option>
               <option value="required">Required (Must choose before Add to Cart)</option>
@@ -285,7 +286,7 @@
             <input id="ao-sort" type="number" placeholder="Sort Order (0, 1, 2...)" class="adm-input" value="0" />
             <div style="grid-column: 1 / -1; position: relative;">
               <button type="button" id="ao-targets-btn" class="adm-input" style="text-align:left; background:#fff; cursor:pointer;" onclick="toggleAddonTargetsBox()">
-                Specific Items: All in Category (tap to select multiple)
+                Specific Items: All Items (tap to select which items to show)
               </button>
               <div id="ao-targets-box" style="display:none; margin-top:6px; padding:10px; border:1px solid #d7e0da; border-radius:10px; background:#fff; max-height:210px; overflow-y:auto;">
                 Loading menu items...
@@ -626,34 +627,43 @@
       if (error) return (wrap.innerHTML = `<div class="rdr-card">Error: ${escapeHtml(error.message)}</div>`);
       if (!data.length) return (wrap.innerHTML = `<div class="rdr-card">No menu items yet. Add one above!</div>`);
 
-      wrap.innerHTML = data.map(p => `
-        <div class="rdr-card" style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
-          <div style="display:flex; align-items:center; gap:10px;">
-            ${p.image_url ? `<img src="${escapeHtml(p.image_url)}" style="width:44px;height:44px;object-fit:cover;border-radius:10px;" />` : ""}
-            <div>
-              <strong>${escapeHtml(p.name)}</strong> <span class="co-pill">${escapeHtml(p.category)}</span>
-              <div style="font-size:0.84rem; opacity:0.75; margin-top:4px;">
-                ₹${Number(p.price)} • ${p.is_veg ? "Veg" : "Non-Veg"} ${p.protein_g ? `• ${p.protein_g}g P` : ""} ${p.calories ? `• ${p.calories} kcal` : ""}
+      wrap.innerHTML = data.map(p => {
+        const origPrice = Number(p.original_price || 0);
+        const priceHtml = origPrice > Number(p.price)
+          ? `₹${Number(p.price)} <s style="opacity:0.55; margin-left:4px;">₹${origPrice}</s>`
+          : `₹${Number(p.price)}`;
+
+        return `
+          <div class="rdr-card" style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              ${p.image_url ? `<img src="${escapeHtml(p.image_url)}" style="width:44px;height:44px;object-fit:cover;border-radius:10px;" />` : ""}
+              <div>
+                <strong>${escapeHtml(p.name)}</strong> <span class="co-pill">${escapeHtml(p.category)}</span>
+                <div style="font-size:0.84rem; opacity:0.75; margin-top:4px;">
+                  ${priceHtml} • ${p.is_veg ? "Veg" : "Non-Veg"} ${p.protein_g ? `• ${p.protein_g}g P` : ""} ${p.calories ? `• ${p.calories} kcal` : ""}
+                </div>
               </div>
             </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="rdr-btn" style="padding:6px 10px; background:${p.is_popular ? '#1B3B2B' : '#f5f7f5'}; color:${p.is_popular ? '#fff' : '#1B3B2B'};" onclick="togglePopular('${p.id}', ${!p.is_popular})">
+                ${p.is_popular ? "★ Popular" : "☆ Popular"}
+              </button>
+              <button type="button" class="rdr-btn" style="padding:6px 10px; background:${p.in_stock ? '#e6f4ea' : '#fce8e6'}; color:${p.in_stock ? '#137333' : '#d93025'};" onclick="toggleProductStock('${p.id}', ${!p.in_stock})">
+                ${p.in_stock ? "In Stock" : "Out"}
+              </button>
+              <button type="button" class="rdr-btn" style="padding:6px 10px; background:#fce8e6; color:#d93025;" onclick="deleteRow('products', '${p.id}', loadAdminProducts)">Delete</button>
+            </div>
           </div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button type="button" class="rdr-btn" style="padding:6px 10px; background:${p.is_popular ? '#1B3B2B' : '#f5f7f5'}; color:${p.is_popular ? '#fff' : '#1B3B2B'};" onclick="togglePopular('${p.id}', ${!p.is_popular})">
-              ${p.is_popular ? "★ Popular" : "☆ Popular"}
-            </button>
-            <button type="button" class="rdr-btn" style="padding:6px 10px; background:${p.in_stock ? '#e6f4ea' : '#fce8e6'}; color:${p.in_stock ? '#137333' : '#d93025'};" onclick="toggleProductStock('${p.id}', ${!p.in_stock})">
-              ${p.in_stock ? "In Stock" : "Out"}
-            </button>
-            <button type="button" class="rdr-btn" style="padding:6px 10px; background:#fce8e6; color:#d93025;" onclick="deleteRow('products', '${p.id}', loadAdminProducts)">Delete</button>
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     async function addProduct() {
       const name = document.getElementById("p-name").value.trim();
       const price = Number(document.getElementById("p-price").value);
-      if (!name || !price) return alert("Enter item name and price.");
+      const originalRaw = document.getElementById("p-original-price").value.trim();
+      const original_price = originalRaw ? Number(originalRaw) : null;
+      if (!name || !price) return alert("Enter item name and offer price.");
 
       let image_url = "";
       const fileInput = document.getElementById("p-img-file");
@@ -670,6 +680,7 @@
         name,
         category: document.getElementById("p-cat").value,
         price,
+        original_price,
         image_url,
         description: document.getElementById("p-desc").value.trim(),
         is_veg: document.getElementById("p-veg").checked,
@@ -681,7 +692,7 @@
       }]);
       if (error) return alert("Error: " + error.message);
 
-      ["p-name","p-price","p-desc","p-cal","p-pro","p-carb","p-fat"].forEach(id => (document.getElementById(id).value = ""));
+      ["p-name","p-price","p-original-price","p-desc","p-cal","p-pro","p-carb","p-fat"].forEach(id => (document.getElementById(id).value = ""));
       document.getElementById("p-popular").checked = false;
       fileInput.value = "";
       loadAdminProducts();
@@ -782,6 +793,18 @@
     }
 
     // ---- ADD-ONS + MULTI-SELECT ----
+    function syncAddonGroupInput() {
+      const sel = document.getElementById("ao-group-select");
+      const inp = document.getElementById("ao-group");
+      if (!sel || !inp) return;
+      if (sel.value === "__custom__") {
+        inp.value = "";
+        inp.focus();
+      } else {
+        inp.value = sel.value;
+      }
+    }
+
     function toggleAddonTargetsBox() {
       const box = document.getElementById("ao-targets-box");
       if (!box) return;
@@ -794,7 +817,7 @@
       if (!btn) return;
       btn.textContent = checked.length
         ? `Specific Items (${checked.length}): ${checked.join(", ")}`
-        : "Specific Items: All in Category (tap to select multiple)";
+        : "Specific Items: All Items (tap to select which items to show)";
     }
 
     async function loadAddonTargetOptions() {
@@ -843,9 +866,8 @@
               <strong>${escapeHtml(a.name)}</strong>
               <span class="co-pill" style="margin-left:6px;">${escapeHtml(a.group_title || "Add-ons")}</span>
               <span class="co-pill" style="margin-left:4px; background:${isReq ? '#1B3B2B' : '#e6f4ea'}; color:${isReq ? '#fff' : '#137333'};">${isReq ? "Required" : "Optional"}</span>
-              <span class="co-pill" style="margin-left:4px;">${escapeHtml(a.category || "All")}</span>
               ${dietText ? `<span class="co-pill" style="margin-left:4px;">${dietText}</span>` : ""}
-              ${a.target_product ? `<span class="co-pill" style="margin-left:4px; background:#e6f4ea; color:#137333;">${escapeHtml(a.target_product)}</span>` : ""}
+              ${a.target_product ? `<span class="co-pill" style="margin-left:4px; background:#e6f4ea; color:#137333;">${escapeHtml(a.target_product)}</span>` : `<span class="co-pill" style="margin-left:4px;">All Items</span>`}
               <div style="font-size:0.84rem; opacity:0.75; margin-top:4px;">
                 ${Number(a.price) > 0 ? `+₹${Number(a.price)}` : "Free"} • ${maxText} • Order ${Number(a.sort_order || 0)}
               </div>
@@ -864,8 +886,8 @@
     async function addAddon() {
       const name = document.getElementById("ao-name").value.trim();
       const price = Number(document.getElementById("ao-price").value);
-      const category = document.getElementById("ao-cat").value;
       const group_title = (document.getElementById("ao-group").value || "Add-ons").trim();
+      const category = "All";
       const selection_type = document.getElementById("ao-type").value === "required" ? "required" : "optional";
       const max_select = Math.max(0, Number(document.getElementById("ao-max").value) || 0);
       const vegRaw = document.getElementById("ao-veg").value;
