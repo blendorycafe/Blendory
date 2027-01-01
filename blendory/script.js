@@ -206,7 +206,8 @@ function buildCardHTML(item) {
 }
 
 function renderSections() {
-  const popular = menuData.slice(0, 6);
+  const markedPopular = menuData.filter(i => i.isPopular);
+  const popular = markedPopular.length ? markedPopular : menuData.slice(0, 6);
   const specials = menuData.filter(i => i.onSale || i.category === "Combo Meals");
 
   popularRow.innerHTML = popular.map(buildCardHTML).join("");
@@ -1019,6 +1020,7 @@ async function syncMenuWithSupabase() {
             : item.description,
         price: live.price != null ? Number(live.price) : item.price,
         image: live.image_url || item.image,
+        isPopular: Boolean(live.is_popular),
         macros: live.calories
           ? {
               kcal: live.calories,
@@ -1044,6 +1046,7 @@ async function syncMenuWithSupabase() {
     updatedMenu.push({
       name: p.name,
       category: p.category,
+      isPopular: Boolean(p.is_popular),
       description:
         typeof p.description === "string" && p.description.trim()
           ? p.description.trim()
