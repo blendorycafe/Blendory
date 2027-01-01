@@ -436,13 +436,6 @@ async function loadSheetAddons() {
 }
 loadSheetAddons();
 
-function getSelectedSheetAddons() {
-  const checked = Array.from(document.querySelectorAll(".pd-addon-cb:checked"));
-  return {
-    names: checked.map(cb => cb.dataset.name),
-    sum: checked.reduce((acc, cb) => acc + Number(cb.dataset.price || 0), 0)
-  };
-}
 function escapeAddonHtml(v = "") {
   return String(v)
     .replace(/&/g, "&amp;")
@@ -451,6 +444,7 @@ function escapeAddonHtml(v = "") {
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
 }
+
 function matchesAddonTargets(addon, productName) {
   if (!addon.target_product) return true;
   const targets = String(addon.target_product)
@@ -460,7 +454,137 @@ function matchesAddonTargets(addon, productName) {
   if (!targets.length) return true;
   return targets.includes(String(productName || "").trim().toLowerCase());
 }
-function openProductDetail(name) {
+
+function getAddonGroupMeta(addonsInGroup) {
+  const isRequired = addonsInGroup.some(
+    (a) => String(a?.selection_type || "").trim().toLowerCase() === "required"
+  );
+  const maxSelect = Math.max(0, ...addonsInGroup.map((a) => Number(a?.max_select || 0)));
+  return { isRequired, maxSelect };
+}
+
+function getSelectedSheetAddons() {
+  const inputs = Array.from(document.querySelectorAll(".pd-addon-input:checked"));
+  const missingRequiredGroups = [];
+
+  document.querySelectorAll(".pd-addon-group[data-required='true']").forEach((grp) => {
+    if (!grp.querySelector(".pd-addon-input:checked")) {
+      missingRequiredGroups.push(grp.dataset.groupTitle || "Required option");
+    }
+  });
+
+  return {
+    names: inputs.map(el => el.dataset.name),
+    sum: inputs.reduce((acc, el) => acc + Number(el.dataset.price || 0), 0),
+    missingRequiredGroups
+  };
+}
+
+function renderProductAddons(item) {
+  const pdAddonsEl = document.getElementById("pd-addons");
+  if (!pdAddonsEl) return;
+
+  const list = availableAddons
+    .filter((a) => {
+      const matchesCat = !a.category || a.category === "All" || a.category === item.category;
+      return matchesCat && matchesAddonTargets(a, item.name);
+    })
+    .sort((a, b) => (Number(a.sort_order || 0) - Number(b.sort_order || 0)));
+
+  if (!list.length) {
+    pdAddonsEl.innerHTML = "";
+    return;
+  }
+
+  const groups = new Map();
+  list.forEach((addon) => {
+    const title = (addon.group_title || "Add-ons").trim();
+    if (!groups.has(title)) groups.set(title, []);
+    groups.get(title).push(addon);
+  });
+
+  let html = `<div class="pd-addon-groups">`;
+  let groupIdx = 0;
+
+  groups.forEach((items, groupTitle) => {
+    groupIdx += 1;
+    const { isRequired, maxSelect } = getAddonGroupMeta(items);
+    const inputType = isRequired || maxSelect === 1 ? "radio" : "checkbox";
+    const radioGroupName = `pd-group-${groupIdx}`;
+    const hintText = isRequired
+      ? "Select 1 required option"
+      : maxSelect > 0
+        ? `You can choose up to ${maxSelect} options`
+        : "Select any extras you want";
+
+    html += `
+      <div class="pd-addon-group" data-required="${isRequired}" data-max="${maxSelect}" data-group-title="${escapeAddonHtml(groupTitle)}">
+        <div class="pd-addon-group-head">
+          <h4 class="pd-addon-group-title">${escapeAddonHtml(groupTitle)}</h4>
+          <span class="pd-addon-badge ${isRequired ? "is-required" : "is-optional"}">${isRequired ? "Required" : "Optional"}</span>
+        </div>
+        <p class="pd-addon-sub">${escapeAddonHtml(hintText)}</p>
+        <div class="pd-addon-list">
+    `;
+
+    items.forEach((a) => {
+      const price = Number(a.price || 0);
+      const safeName = escapeAddonHtml(a.name);
+      const dietBadge =
+        a.is_veg === true
+          ? `<span class="diet-dot veg" aria-label="Veg"></span>`
+          : a.is_veg === false
+            ? `<span class="diet-dot nonveg" aria-label="Non-veg"></span>`
+            : "";
+
+      html += `
+        <label class="pd-addon-row">
+          <span class="pd-addon-left">
+            ${dietBadge}
+            <span>${safeName}</span>
+          </span>
+          <span class="pd-addon-right">
+            <span>${price > 0 ? `+₹${price}` : "Free"}</span>
+            <input
+              type="${inputType}"
+              name="${inputType === "radio" ? radioGroupName : `addon-${groupIdx}`}"
+              class="pd-addon-input"
+              data-name="${safeName}"
+              data-price="${price}"
+            />
+          </span>
+        </label>
+      `;
+    });
+
+    html += `</div></div>`;
+  });
+
+  html += `</div>`;
+  pdAddonsEl.innerHTML = html;
+
+  pdAddonsEl.querySelectorAll(".pd-addon-group").forEach((groupEl) => {
+    const maxSelect = Number(groupEl.dataset.max || 0);
+    const inputs = Array.from(groupEl.querySelectorAll(".pd-addon-input"));
+
+    inputs.forEach((input) => {
+      input.addEventListener("change", () => {
+        if (input.type === "checkbox" && maxSelect > 0) {
+          const checked = inputs.filter(el => el.checked);
+          if (checked.length > maxSelect) {
+            input.checked = false;
+            alert(`You can choose up to ${maxSelect} options in ${groupEl.dataset.groupTitle}.`);
+            return;
+          }
+        }
+        updateProductSheetQty();
+      });
+    });
+  });
+}
+
+async function openProductDetail(name) {
+  await loadSheetAddons();
   const item = menuData.find(i => i.name === name);
   if (!item) return;
 
@@ -502,29 +626,7 @@ function openProductDetail(name) {
   }
 
   pdPrice.textContent = `₹${item.price}`;
-  const pdAddonsEl = document.getElementById("pd-addons");
-  if (pdAddonsEl) {
-    const list = availableAddons.filter(a => {
-      const matchesCat = !a.category || a.category === "All" || a.category === item.category;
-      return matchesCat && matchesAddonTargets(a, item.name);
-    });
-    pdAddonsEl.innerHTML = list.length
-      ? `<strong style="font-size:0.84rem; color:#1B3B2B;">Add-ons (Optional)</strong>` +
-        list.map(a => {
-          const safeName = escapeAddonHtml(a.name);
-          return `
-            <label style="display:flex; justify-content:space-between; align-items:center; font-size:0.85rem; padding:6px 10px; border:1px solid #d5ddd8; border-radius:10px; background:#f8fbf9; cursor:pointer;">
-              <span><input type="checkbox" class="pd-addon-cb" data-name="${safeName}" data-price="${Number(a.price)}" /> ${safeName}</span>
-              <strong>+₹${Number(a.price)}</strong>
-            </label>
-          `;
-        }).join("")
-      : "";
-
-    pdAddonsEl.querySelectorAll(".pd-addon-cb").forEach(cb => {
-      cb.addEventListener("change", updateProductSheetQty);
-    });
-  }
+  renderProductAddons(item);
   updateProductSheetQty();
 
   productOverlay.classList.add("open");
@@ -557,7 +659,12 @@ pdQtyPlus.addEventListener("click", () => {
 
 pdAddBtn.addEventListener("click", () => {
   if (!selectedProduct) return;
-  const { names, sum: addonSum } = getSelectedSheetAddons();
+  const { names, sum: addonSum, missingRequiredGroups } = getSelectedSheetAddons();
+  if (missingRequiredGroups.length) {
+    alert(`Please select: ${missingRequiredGroups.join(", ")}`);
+    return;
+  }
+
   const unitPrice = Number(selectedProduct.price || 0) + addonSum;
   const finalName = names.length
     ? `${selectedProduct.name} (+ ${names.join(", ")})`

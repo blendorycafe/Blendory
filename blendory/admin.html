@@ -256,10 +256,10 @@
       <!-- 5. ADD-ONS -->
       <section id="tab-addons" class="admin-tab" style="display:none;">
         <div class="rdr-card" style="margin-bottom:16px;">
-          <h3 style="margin:0 0 12px;">Add Product Add-On</h3>
+          <h3 style="margin:0 0 12px;">Add Product Add-On / Option Group</h3>
           <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px;">
-            <input id="ao-name" placeholder="Add-On Name (e.g. Extra Paneer)" class="adm-input" />
-            <input id="ao-price" type="number" placeholder="Price (₹)" class="adm-input" />
+            <input id="ao-name" placeholder="Option Name (e.g. Extra Grilled Paneer = 50g)" class="adm-input" />
+            <input id="ao-price" type="number" placeholder="Price (₹, 0 for Free)" class="adm-input" />
             <select id="ao-cat" class="adm-input">
               <option value="All">All Categories</option>
               <option value="Fuel Bowls">Fuel Bowls</option>
@@ -268,6 +268,18 @@
               <option value="Wraps">Wraps</option>
               <option value="Combo Meals">Combo Meals</option>
             </select>
+            <input id="ao-group" placeholder="Group Title (e.g. Add Protein, Base Choice)" class="adm-input" value="Add-ons" />
+            <select id="ao-type" class="adm-input">
+              <option value="optional">Optional (Checkbox / Multi-select)</option>
+              <option value="required">Required (Must choose before Add to Cart)</option>
+            </select>
+            <input id="ao-max" type="number" min="0" placeholder="Max Select (0 = unlimited, 1 = single)" class="adm-input" value="0" />
+            <select id="ao-veg" class="adm-input">
+              <option value="">Diet Badge: None</option>
+              <option value="true">Veg (Green Dot)</option>
+              <option value="false">Non-Veg (Red Dot)</option>
+            </select>
+            <input id="ao-sort" type="number" placeholder="Sort Order (0, 1, 2...)" class="adm-input" value="0" />
             <div style="grid-column: 1 / -1; position: relative;">
               <button type="button" id="ao-targets-btn" class="adm-input" style="text-align:left; background:#fff; cursor:pointer;" onclick="toggleAddonTargetsBox()">
                 Specific Items: All in Category (tap to select multiple)
@@ -798,46 +810,81 @@
 
     async function loadAdminAddons() {
       const wrap = document.getElementById("admin-addons-list");
-      const { data, error } = await supabaseClient.from("product_addons").select("*").order("created_at", { ascending: false });
+      const { data, error } = await supabaseClient
+        .from("product_addons")
+        .select("*")
+        .order("sort_order", { ascending: true })
+        .order("created_at", { ascending: false });
       if (error) return (wrap.innerHTML = `<div class="rdr-card">Error: ${escapeHtml(error.message)}</div>`);
       if (!data.length) return (wrap.innerHTML = `<div class="rdr-card">No add-ons yet. Add one above!</div>`);
 
-      wrap.innerHTML = data.map(a => `
-        <div class="rdr-card" style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
-          <div>
-            <strong>${escapeHtml(a.name)}</strong>
-            <span class="co-pill" style="margin-left:6px;">${escapeHtml(a.category || "All")}</span>
-            ${a.target_product ? `<span class="co-pill" style="margin-left:4px; background:#e6f4ea; color:#137333;">${escapeHtml(a.target_product)}</span>` : ""}
-            <div style="font-size:0.84rem; opacity:0.75; margin-top:4px;">+₹${Number(a.price)}</div>
+      wrap.innerHTML = data.map(a => {
+        const isReq = String(a.selection_type || "").toLowerCase() === "required";
+        const dietText = a.is_veg === true ? "Veg" : a.is_veg === false ? "Non-Veg" : "";
+        const maxText = Number(a.max_select || 0) > 0 ? `Max ${Number(a.max_select)}` : "Unlimited";
+
+        return `
+          <div class="rdr-card" style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+            <div>
+              <strong>${escapeHtml(a.name)}</strong>
+              <span class="co-pill" style="margin-left:6px;">${escapeHtml(a.group_title || "Add-ons")}</span>
+              <span class="co-pill" style="margin-left:4px; background:${isReq ? '#1B3B2B' : '#e6f4ea'}; color:${isReq ? '#fff' : '#137333'};">${isReq ? "Required" : "Optional"}</span>
+              <span class="co-pill" style="margin-left:4px;">${escapeHtml(a.category || "All")}</span>
+              ${dietText ? `<span class="co-pill" style="margin-left:4px;">${dietText}</span>` : ""}
+              ${a.target_product ? `<span class="co-pill" style="margin-left:4px; background:#e6f4ea; color:#137333;">${escapeHtml(a.target_product)}</span>` : ""}
+              <div style="font-size:0.84rem; opacity:0.75; margin-top:4px;">
+                ${Number(a.price) > 0 ? `+₹${Number(a.price)}` : "Free"} • ${maxText} • Order ${Number(a.sort_order || 0)}
+              </div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="rdr-btn" style="padding:6px 10px; background:${a.in_stock ? '#e6f4ea' : '#fce8e6'}; color:${a.in_stock ? '#137333' : '#d93025'};" onclick="toggleAddonStock('${a.id}', ${!a.in_stock})">
+                ${a.in_stock ? "Active" : "Off"}
+              </button>
+              <button type="button" class="rdr-btn" style="padding:6px 10px; background:#fce8e6; color:#d93025;" onclick="deleteRow('product_addons', '${a.id}', loadAdminAddons)">Delete</button>
+            </div>
           </div>
-          <div style="display:flex; gap:6px;">
-            <button type="button" class="rdr-btn" style="padding:6px 10px; background:${a.in_stock ? '#e6f4ea' : '#fce8e6'}; color:${a.in_stock ? '#137333' : '#d93025'};" onclick="toggleAddonStock('${a.id}', ${!a.in_stock})">
-              ${a.in_stock ? "Active" : "Off"}
-            </button>
-            <button type="button" class="rdr-btn" style="padding:6px 10px; background:#fce8e6; color:#d93025;" onclick="deleteRow('product_addons', '${a.id}', loadAdminAddons)">Delete</button>
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     async function addAddon() {
       const name = document.getElementById("ao-name").value.trim();
       const price = Number(document.getElementById("ao-price").value);
       const category = document.getElementById("ao-cat").value;
+      const group_title = (document.getElementById("ao-group").value || "Add-ons").trim();
+      const selection_type = document.getElementById("ao-type").value === "required" ? "required" : "optional";
+      const max_select = Math.max(0, Number(document.getElementById("ao-max").value) || 0);
+      const vegRaw = document.getElementById("ao-veg").value;
+      const is_veg = vegRaw === "" ? null : vegRaw === "true";
+      const sort_order = Number(document.getElementById("ao-sort").value) || 0;
       const selectedTargets = Array.from(document.querySelectorAll(".ao-target-cb:checked")).map(cb => cb.value.trim());
       const target_product = selectedTargets.length ? selectedTargets.join(", ") : null;
 
-      if (!name || Number.isNaN(price) || price <= 0) {
-        return alert("Enter add-on name and a valid price.");
+      if (!name || Number.isNaN(price) || price < 0) {
+        return alert("Enter option name and a valid price (0 or higher).");
       }
 
       const { error } = await supabaseClient
         .from("product_addons")
-        .insert([{ name, price, category, target_product, in_stock: true }]);
+        .insert([{
+          name,
+          price,
+          category,
+          group_title,
+          selection_type,
+          max_select,
+          is_veg,
+          sort_order,
+          target_product,
+          in_stock: true
+        }]);
       if (error) return alert("Error: " + error.message);
 
       document.getElementById("ao-name").value = "";
       document.getElementById("ao-price").value = "";
+      document.getElementById("ao-max").value = "0";
+      document.getElementById("ao-sort").value = "0";
+      document.getElementById("ao-veg").value = "";
       document.querySelectorAll(".ao-target-cb").forEach(cb => (cb.checked = false));
       syncAddonTargetsLabel();
       loadAdminAddons();

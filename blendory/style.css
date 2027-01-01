@@ -3404,3 +3404,129 @@ body.ny-theme #cat-modal-add {
     overflow: hidden;
     text-overflow: ellipsis;
   }
+.pd-addon-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0.75rem 0 0.9rem;
+}
+
+.pd-addon-group {
+  background: #fbfaf6;
+  border: 1.5px solid #e2ddd0;
+  border-radius: 16px;
+  padding: 0.75rem 0.85rem;
+}
+
+.pd-addon-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.2rem;
+}
+
+.pd-addon-group-title {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #1b3b2b;
+  margin: 0;
+}
+
+.pd-addon-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+}
+
+.pd-addon-badge.is-required {
+  background: #1b3b2b;
+  color: #f6f3eb;
+}
+
+.pd-addon-badge.is-optional {
+  background: #e6f2eb;
+  color: #1b3b2b;
+  border: 1px solid #c5dccf;
+}
+
+.pd-addon-sub {
+  font-size: 0.76rem;
+  color: #677568;
+  margin: 0 0 0.55rem;
+}
+
+.pd-addon-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.pd-addon-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid #dce5df;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.pd-addon-row:hover {
+  border-color: #1b3b2b;
+  background: #f4f9f6;
+}
+
+.pd-addon-left {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  color: #1f3322;
+  font-weight: 600;
+}
+
+.diet-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  border: 1.5px solid currentColor;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.diet-dot::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.diet-dot.veg { color: #1e8e3e; }
+.diet-dot.nonveg { color: #c5221f; }
+
+.pd-addon-right {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #1b3b2b;
+  white-space: nowrap;
+}
+
+.pd-addon-input {
+  width: 17px;
+  height: 17px;
+  accent-color: #1b3b2b;
+  cursor: pointer;
+}
