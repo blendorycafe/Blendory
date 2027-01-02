@@ -183,7 +183,6 @@ function openCategoryView(categoryName) {
 function renderGrid() {
   const query = searchInput.value.trim().toLowerCase();
 
-  // If not searching, keep homepage clean (hide All Items grid)
   if (query.length === 0) {
     if (currentView === "search" || currentView === "home") {
       toggleHomeSections(true);
@@ -208,7 +207,6 @@ function renderGrid() {
     : `<p style="color:#5a695b; grid-column:1/-1; text-align:center; padding:2rem 0;">No items found for "${searchInput.value.trim()}".</p>`;
 }
 
-// Make every existing category chip inside #category-row open its dedicated page
 document.querySelectorAll("#category-row .cat-chip").forEach(chip => {
   chip.addEventListener("click", () => {
     const catName = chip.dataset.category || chip.textContent.trim();
@@ -230,7 +228,6 @@ function selectCategoryFromDrawer(category) {
   document.getElementById("all-items-section").scrollIntoView({ behavior: "smooth" });
 }
 
-// Banner carousel dots
 bannerTrack.addEventListener("scroll", () => {
   const index = Math.round(bannerTrack.scrollLeft / bannerTrack.clientWidth);
   bannerDots.forEach((d, i) => d.classList.toggle("active", i === index));
@@ -245,7 +242,6 @@ bannerDots.forEach(dot => {
   });
 });
 
-// Side menu open/close
 sideBtn.addEventListener("click", () => {
   sideDrawer.classList.add("open");
   sideOverlay.classList.add("open");
@@ -255,7 +251,6 @@ sideBtn.addEventListener("click", () => {
   sideOverlay.classList.remove("open");
 }));
 
-// Cart logic
 function openCart() {
   cartDrawer.classList.add("open");
   cartOverlay.classList.add("open");
@@ -265,9 +260,44 @@ function closeCart() {
   cartOverlay.classList.remove("open");
 }
 
-function addToCartByName(name) {
+function productHasRequiredAddons(item) {
+  if (!item || !Array.isArray(availableAddons) || !availableAddons.length) return false;
+  const matching = availableAddons.filter((a) => {
+    const hasSpecificTargets = Boolean(String(a.target_product || "").trim());
+    const matchesCat =
+      hasSpecificTargets ||
+      !a.category ||
+      a.category === "All" ||
+      a.category === item.category;
+    return matchesCat && matchesAddonTargets(a, item.name);
+  });
+  if (!matching.length) return false;
+
+  const groups = new Map();
+  matching.forEach((addon) => {
+    const title = (addon.group_title || "Add-ons").trim();
+    if (!groups.has(title)) groups.set(title, []);
+    groups.get(title).push(addon);
+  });
+
+  for (const items of groups.values()) {
+    if (getAddonGroupMeta(items).isRequired) return true;
+  }
+  return false;
+}
+
+async function addToCartByName(name) {
   const product = menuData.find(item => item.name === name);
   if (!product) return;
+
+  if (!availableAddons.length && typeof supabaseClient !== "undefined") {
+    await loadSheetAddons();
+  }
+  if (productHasRequiredAddons(product)) {
+    openProductDetail(name);
+    return;
+  }
+
   const existing = cart.find(item => item.name === name);
   if (existing) existing.qty += 1;
   else cart.push({ name: product.name, price: product.price, qty: 1 });
@@ -311,11 +341,10 @@ function isBlendoryOpen() {
   const istTime = new Date(
     new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" })
   );
-  const hour = istTime.getHours(); // 0–23
-  return hour >= 11 || hour < 2; // Open 11:00 AM – 1:59 AM, closed 2:00 AM – 10:59 AM
+  const hour = istTime.getHours();
+  return hour >= 11 || hour < 2;
 }
 
-// Checkout redirect
 checkoutBtn?.addEventListener("click", () => {
   if (!cart.length) return;
   if (!isBlendoryOpen()) {
@@ -629,7 +658,7 @@ let userData = {
   hasMembership: true,
   membership: {
     planName: "Daily Fuel Plan",
-    status: "Active", // Active | Paused | Expired
+    status: "Active",
     mealsLeft: 12,
     mealsTotal: 20,
     startedOn: "01 Dec 2026",
@@ -810,9 +839,7 @@ if (signOutBtn) {
     window.location.replace("login.html");
   });
 }
-// =========================================
-// APP DOWNLOAD POPUP (After Intro & Login)
-// =========================================
+
 const appPopup = document.getElementById("app-popup-overlay");
 const appPopupClose = document.getElementById("app-popup-close");
 const appPopupLater = document.getElementById("app-popup-later");
@@ -996,7 +1023,6 @@ async function syncMenuWithSupabase() {
     nextMenu.push(mapSupabaseProduct(p));
   });
 
-  // Keep local combo meals visible until added to Supabase products
   FALLBACK_CATALOG.forEach((combo) => {
     const key = normalizeItemKey(combo.name);
     if (!seenKeys.has(key)) {

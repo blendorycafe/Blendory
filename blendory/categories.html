@@ -117,7 +117,6 @@
 <body class="catpage-body">
   <script src="ny-theme.js"></script>
   <div class="catpage-shell">
-    <!-- Left Sidebar (Back + Categories) -->
     <aside class="catpage-sidebar">
       <a href="index.html" class="catpage-back-btn" aria-label="Back to Home">&larr;</a>
 
@@ -129,7 +128,6 @@
       <button class="catpage-tab" data-cat="Combo Meals" type="button">Combo Meals</button>
     </aside>
 
-    <!-- Right 2-Column Product Grid -->
     <main class="catpage-main">
       <div class="catpage-header">
         <h1 id="catpage-title">All Items</h1>
@@ -145,7 +143,6 @@
     </main>
   </div>
 
-  <!-- Product Detail Modal -->
   <div id="cat-modal-overlay" class="app-popup-overlay" style="display: none;">
     <div class="app-popup-card" style="text-align: left; max-width: 420px; max-height: 88vh; overflow-y: auto;">
       <button id="cat-modal-close" class="app-popup-close" type="button" aria-label="Close">&times;</button>
@@ -174,6 +171,7 @@
   <script>
     let ALL_PRODUCTS = JSON.parse(localStorage.getItem("blendoryCatalog") || "[]");
     let ALL_ADDONS = [];
+    let addonsLoaded = false;
     let activeCategory = "All";
 
     const grid = document.getElementById("catpage-grid");
@@ -230,13 +228,42 @@
       return { isRequired, maxSelect };
     }
 
+    function itemHasRequiredAddons(item) {
+      if (!item || !Array.isArray(ALL_ADDONS) || !ALL_ADDONS.length) return false;
+      const matching = ALL_ADDONS.filter((a) => {
+        const hasSpecificTargets = Boolean(String(a.target_product || "").trim());
+        const matchesCat =
+          hasSpecificTargets ||
+          !a.category ||
+          a.category === "All" ||
+          a.category === item.category;
+        return matchesCat && matchesAddonTargets(a, item.name);
+      });
+      if (!matching.length) return false;
+
+      const groups = new Map();
+      matching.forEach((addon) => {
+        const title = (addon.group_title || "Add-ons").trim();
+        if (!groups.has(title)) groups.set(title, []);
+        groups.get(title).push(addon);
+      });
+
+      for (const items of groups.values()) {
+        if (getAddonGroupMeta(items).isRequired) return true;
+      }
+      return false;
+    }
+
     async function loadAddons() {
       if (typeof supabaseClient === "undefined") return;
       const { data } = await supabaseClient
         .from("product_addons")
         .select("*")
         .eq("in_stock", true);
-      if (Array.isArray(data)) ALL_ADDONS = data;
+      if (Array.isArray(data)) {
+        ALL_ADDONS = data;
+        addonsLoaded = true;
+      }
     }
 
     async function hydrateCatalogFromSupabase() {
@@ -405,6 +432,17 @@
       alert(`${name} added to cart!`);
     }
 
+    async function handleCardAdd(item) {
+      if (!addonsLoaded) {
+        await loadAddons();
+      }
+      if (itemHasRequiredAddons(item)) {
+        openProductModal(item);
+        return;
+      }
+      addFromCatPage(item.name, Number(item.price) || 0);
+    }
+
     async function openProductModal(item) {
       await loadAddons();
       const basePrice = Number(item.price) || 0;
@@ -510,7 +548,7 @@
         card.addEventListener("click", () => openProductModal(item));
         card.querySelector(".catpage-add-btn").addEventListener("click", (e) => {
           e.stopPropagation();
-          addFromCatPage(item.name, Number(item.price) || 0);
+          handleCardAdd(item);
         });
       });
     }

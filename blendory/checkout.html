@@ -169,6 +169,21 @@
     </main>
   </div>
 
+  <!-- Login Required Popup -->
+  <div id="co-login-overlay" class="app-popup-overlay" style="display: none;">
+    <div class="app-popup-card" role="dialog" aria-modal="true" aria-labelledby="co-login-title">
+      <button id="co-login-close" class="app-popup-close" type="button" aria-label="Close">&times;</button>
+      <h2 id="co-login-title">Log in to place your order</h2>
+      <p>Sign in with your Blendory account so we can save and track your order safely.</p>
+      <button id="co-login-go" class="app-popup-download-btn" type="button">
+        Log In Now
+      </button>
+      <button id="co-login-later" class="app-popup-later-btn" type="button">
+        Continue Browsing
+      </button>
+    </div>
+  </div>
+
   <!-- Order Confirmed Modal -->
   <div id="co-success-overlay" class="app-popup-overlay" style="display: none;">
     <div class="app-popup-card">
@@ -199,6 +214,27 @@
     const successOverlay = document.getElementById("co-success-overlay");
     const successText = document.getElementById("co-success-text");
     const successDone = document.getElementById("co-success-done");
+
+    const loginOverlay = document.getElementById("co-login-overlay");
+    const loginClose = document.getElementById("co-login-close");
+    const loginGo = document.getElementById("co-login-go");
+    const loginLater = document.getElementById("co-login-later");
+
+    function openLoginPopup() {
+      if (loginOverlay) loginOverlay.style.display = "flex";
+    }
+    function closeLoginPopup() {
+      if (loginOverlay) loginOverlay.style.display = "none";
+    }
+
+    loginClose?.addEventListener("click", closeLoginPopup);
+    loginLater?.addEventListener("click", closeLoginPopup);
+    loginOverlay?.addEventListener("click", (e) => {
+      if (e.target === loginOverlay) closeLoginPopup();
+    });
+    loginGo?.addEventListener("click", () => {
+      window.location.href = "login.html?redirect=checkout.html";
+    });
 
     let cart = JSON.parse(localStorage.getItem("blendoryCart") || "[]");
     let promoDiscount = 0;
@@ -240,12 +276,36 @@
     }
 
     // Pre-fill name/phone from login session if available
-    const user = JSON.parse(localStorage.getItem("blendoryUser") || "null");
+    let user = JSON.parse(localStorage.getItem("blendoryUser") || "null");
     if (user && !user.guest) {
       document.getElementById("co-name").value = user.name || "";
       if (user.contact && !user.contact.includes("@")) {
         document.getElementById("co-phone").value = user.contact;
       }
+    }
+
+    async function requireAuthenticatedUser() {
+      if (typeof supabaseClient !== "undefined") {
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        if (session?.user) {
+          user = {
+            id: session.user.id,
+            name: session.user.user_metadata?.full_name || session.user.email?.split("@")[0] || user?.name || "",
+            contact: session.user.email || user?.contact || "",
+            loggedIn: true,
+            guest: false
+          };
+          localStorage.setItem("blendoryUser", JSON.stringify(user));
+          return user;
+        }
+      }
+
+      if (user && user.loggedIn && !user.guest && user.id) {
+        return user;
+      }
+
+      openLoginPopup();
+      return null;
     }
 
     // Highlight active payment option
@@ -288,13 +348,13 @@
 
       totalEl.textContent = `₹${currentFinalTotal}`;
       const isOpen = isBlendoryOpen();
-placeOrderBtn.disabled = cart.length === 0 || !isWithinDeliveryRange || !isOpen;
-placeOrderBtn.textContent =
-  cart.length === 0
-    ? "Cart is Empty"
-    : !isOpen
-      ? "Closed • Opens 11:00 AM"
-      : `Place Order • ₹${currentFinalTotal} →`;
+      placeOrderBtn.disabled = cart.length === 0 || !isWithinDeliveryRange || !isOpen;
+      placeOrderBtn.textContent =
+        cart.length === 0
+          ? "Cart is Empty"
+          : !isOpen
+            ? "Closed • Opens 11:00 AM"
+            : `Place Order • ₹${currentFinalTotal} →`;
 
       if (cart.length === 0) {
         cartListEl.innerHTML = `
@@ -372,7 +432,6 @@ placeOrderBtn.textContent =
       promoMsg.textContent = "Checking coupon...";
       promoMsg.className = "co-promo-msg";
 
-      // 1. Fetch coupon from Supabase coupons table
       const { data: coupon, error } = await supabaseClient
         .from("coupons")
         .select("*")
@@ -388,7 +447,6 @@ placeOrderBtn.textContent =
         return;
       }
 
-      // 2. Check scope (must be 'all' or 'orders')
       const scope = (coupon.applies_to || "all").toLowerCase();
       if (scope === "membership") {
         promoDiscount = 0;
@@ -399,7 +457,6 @@ placeOrderBtn.textContent =
         return;
       }
 
-      // 3. Check minimum order value
       const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
       if (coupon.min_order && subtotal < coupon.min_order) {
         promoDiscount = 0;
@@ -410,7 +467,6 @@ placeOrderBtn.textContent =
         return;
       }
 
-      // 4. If one-time use per customer, check past orders
       if (coupon.one_time_per_user && user?.id) {
         const { data: usedOrders } = await supabaseClient
           .from("orders")
@@ -429,7 +485,6 @@ placeOrderBtn.textContent =
         }
       }
 
-      // 5. Calculate discount (percent or flat)
       if (coupon.discount_type === "percent") {
         promoDiscount = Math.round((subtotal * Number(coupon.discount_value)) / 100);
       } else {
@@ -445,16 +500,16 @@ placeOrderBtn.textContent =
     loadAvailableOrderCoupons();
     loadDeliverySlabs();
 
-    async function saveOrderToSupabase(orderDetails, paymentMethod, paymentId, status, orderId) {
+    async function saveOrderToSupabase(orderDetails, paymentMethod, paymentId, status, orderId, authUser) {
       const { data, error } = await supabaseClient
         .from("orders")
         .insert([{
           id: orderId,
           customer_lat: Number(document.getElementById("customer-lat").value) || null,
           customer_lng: Number(document.getElementById("customer-lng").value) || null,
-          user_id: user?.id || null,
+          user_id: authUser?.id || user?.id || null,
           customer_name: orderDetails.name,
-          customer_email: user?.contact || "",
+          customer_email: authUser?.contact || user?.contact || "",
           customer_phone: orderDetails.phone,
           delivery_address: orderDetails.address + (orderDetails.note ? ` (Note: ${orderDetails.note})` : ""),
           items: orderDetails.items,
@@ -469,98 +524,105 @@ placeOrderBtn.textContent =
 
       if (error || !data?.id) {
         console.error("Failed to save order:", error);
-        alert("Order completed, but failed to save to database: " + (error?.message || "No row returned"));
+        if (error?.code === "42501" || /row-level security/i.test(error?.message || "")) {
+          openLoginPopup();
+        } else {
+          alert("Order completed, but failed to save to database: " + (error?.message || "No row returned"));
+        }
         return null;
       }
       return data.id;
     }
 
-function isBlendoryOpen() {
-  const istTime = new Date(
-    new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" })
-  );
-  const hour = istTime.getHours(); // 0–23
-  return hour >= 11 || hour < 2; // Open 11:00 AM – 1:59 AM, closed 2:00 AM – 10:59 AM
-}
+    function isBlendoryOpen() {
+      const istTime = new Date(
+        new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" })
+      );
+      const hour = istTime.getHours(); // 0–23
+      return hour >= 11 || hour < 2; // Open 11:00 AM – 1:59 AM, closed 2:00 AM – 10:59 AM
+    }
 
-    async function startRazorpayCheckout(orderDetails, selectedPay) {
+    async function startRazorpayCheckout(orderDetails, selectedPay, authUser) {
       const clientOrderId = crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
-      const orderId = await saveOrderToSupabase(orderDetails, selectedPay, null, "pending", clientOrderId);
+      const orderId = await saveOrderToSupabase(orderDetails, selectedPay, null, "pending", clientOrderId, authUser);
       if (!orderId) return;
-      // rest of startRazorpayCheckout stays the same, using `orderId`
-  placeOrderBtn.disabled = true;
-  placeOrderBtn.textContent = "Opening Razorpay...";
 
-  try {
-    const res = await fetch("/api/create-razorpay-order", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        orderId,
-        amountRupees: orderDetails.totalAmount,
-        customerEmail: user?.contact || "",
-        notes: { kind: "order" }
-      })
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || "Could not create Razorpay order");
+      placeOrderBtn.disabled = true;
+      placeOrderBtn.textContent = "Opening Razorpay...";
 
-    const rzp = new Razorpay({
-      key: data.keyId,
-      amount: data.amount,
-      currency: data.currency,
-      name: "Blendory",
-      description: "Order Payment",
-      order_id: data.razorpayOrderId,
-      prefill: {
-        name: orderDetails.name,
-        email: user?.contact || "",
-        contact: orderDetails.phone
-      },
-      theme: { color: "#1B3B2B" },
-      handler: async function (response) {
-        const verifyRes = await fetch("/api/verify-payment", {
+      try {
+        const res = await fetch("/api/create-razorpay-order", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             orderId,
-            razorpay_order_id: response.razorpay_order_id,
-            razorpay_payment_id: response.razorpay_payment_id,
-            razorpay_signature: response.razorpay_signature
+            amountRupees: orderDetails.totalAmount,
+            customerEmail: authUser?.contact || user?.contact || "",
+            notes: { kind: "order" }
           })
         });
-        const verifyData = await verifyRes.json();
-        if (!verifyRes.ok || !verifyData.verified) {
-          alert("Payment verification failed: " + (verifyData.error || "Unknown error"));
-          return;
-        }
-        successText.textContent = `Thanks, ${orderDetails.name}! Payment received (${response.razorpay_payment_id}). Your Blendory order is confirmed.`;
-        successOverlay.style.display = "flex";
-      },
-      modal: {
-        ondismiss: () => {
-          placeOrderBtn.disabled = false;
-          renderCheckout();
-        }
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Could not create Razorpay order");
+
+        const rzp = new Razorpay({
+          key: data.keyId,
+          amount: data.amount,
+          currency: data.currency,
+          name: "Blendory",
+          description: "Order Payment",
+          order_id: data.razorpayOrderId,
+          prefill: {
+            name: orderDetails.name,
+            email: authUser?.contact || user?.contact || "",
+            contact: orderDetails.phone
+          },
+          theme: { color: "#1B3B2B" },
+          handler: async function (response) {
+            const verifyRes = await fetch("/api/verify-payment", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                orderId,
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature
+              })
+            });
+            const verifyData = await verifyRes.json();
+            if (!verifyRes.ok || !verifyData.verified) {
+              alert("Payment verification failed: " + (verifyData.error || "Unknown error"));
+              return;
+            }
+            successText.textContent = `Thanks, ${orderDetails.name}! Payment received (${response.razorpay_payment_id}). Your Blendory order is confirmed.`;
+            successOverlay.style.display = "flex";
+          },
+          modal: {
+            ondismiss: () => {
+              placeOrderBtn.disabled = false;
+              renderCheckout();
+            }
+          }
+        });
+        rzp.open();
+      } catch (err) {
+        placeOrderBtn.disabled = false;
+        renderCheckout();
+        alert(err.message || "Payment failed to start.");
       }
-    });
-    rzp.open();
-  } catch (err) {
-    placeOrderBtn.disabled = false;
-    renderCheckout();
-    alert(err.message || "Payment failed to start.");
-  }
-}
+    }
 
     placeOrderBtn.addEventListener("click", async () => {
       if (!isBlendoryOpen()) {
-  alert("Blendory is currently closed. Orders are accepted between 11:00 AM and 2:00 AM.");
-  return;
-}
+        alert("Blendory is currently closed. Orders are accepted between 11:00 AM and 2:00 AM.");
+        return;
+      }
       if (!isWithinDeliveryRange) {
         alert(`Sorry, we only deliver within ${MAX_DELIVERY_KM} km of Blendory Virar West.`);
         return;
       }
+
+      const authUser = await requireAuthenticatedUser();
+      if (!authUser) return;
 
       const form = document.getElementById("checkout-form");
       if (!form.reportValidity()) return;
@@ -584,20 +646,22 @@ function isBlendoryOpen() {
         totalAmount: currentFinalTotal
       };
 
-     if (selectedPay === "Cash on Delivery") {
+      if (selectedPay === "Cash on Delivery") {
         placeOrderBtn.disabled = true;
         placeOrderBtn.textContent = "Placing order...";
         const orderId = crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
-        const savedId = await saveOrderToSupabase(orderDetails, "Cash on Delivery", null, "cod_pending", orderId);
+        const savedId = await saveOrderToSupabase(orderDetails, "Cash on Delivery", null, "cod_pending", orderId, authUser);
         placeOrderBtn.disabled = false;
+        renderCheckout();
         if (savedId) {
           successText.textContent = `Thanks, ${orderDetails.name}! Your Cash on Delivery order of ₹${currentFinalTotal} is confirmed.`;
           successOverlay.style.display = "flex";
         }
       } else {
-        startRazorpayCheckout(orderDetails, selectedPay);
+        startRazorpayCheckout(orderDetails, selectedPay, authUser);
       }
-      });
+    });
+
     successDone.addEventListener("click", () => {
       cart = [];
       saveCart();
@@ -609,7 +673,6 @@ function isBlendoryOpen() {
     // =========================================
     // MAP, DELIVERY RANGE (7 KM) & AUTO-ADDRESS
     // =========================================
-    // Exact Blendory Kitchen Location: Shop C-13, Sumit Greendale NX, Global City, Virar West
     const KITCHEN_LAT = 19.4673401;
     const KITCHEN_LNG = 72.7995513;
     const DEFAULT_LAT = KITCHEN_LAT;
@@ -707,7 +770,6 @@ function isBlendoryOpen() {
       if (shouldGeocode) reverseGeocodePin(lat, lng);
     }
 
-    // Initialize with default pin (keep saved default address intact on first load)
     setCustomerPin(DEFAULT_LAT, DEFAULT_LNG, false);
 
     // =========================================
@@ -754,7 +816,6 @@ function isBlendoryOpen() {
       }
     }
 
-    // Pre-fill default address on load & sync all 3 parts from Supabase if logged in
     selectAddressMode("default");
     (async () => {
       if (typeof supabaseClient !== "undefined") {
@@ -783,18 +844,15 @@ function isBlendoryOpen() {
     useDefaultAddrBtn.addEventListener("click", () => selectAddressMode("default"));
     useCustomAddrBtn.addEventListener("click", () => selectAddressMode("custom"));
 
-    // Update pin + auto-address on drag
     pinMarker.on("dragend", () => {
       const pos = pinMarker.getLatLng();
       setCustomerPin(pos.lat, pos.lng, true);
     });
 
-    // Update pin + auto-address on map tap/click
     coMap.on("click", (e) => {
       setCustomerPin(e.latlng.lat, e.latlng.lng, true);
     });
 
-    // "Use My GPS" button
     document.getElementById("use-my-loc-btn").addEventListener("click", () => {
       if (!navigator.geolocation) {
         alert("GPS is not supported on this browser.");
