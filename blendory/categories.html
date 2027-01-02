@@ -5,6 +5,114 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>All Categories — Blendory</title>
   <link rel="stylesheet" href="style.css" />
+  <style>
+    .catpage-card-meta {
+      display: inline-block;
+      font-size: 0.75rem;
+      color: #5a6a5b;
+      margin: 0.15rem 0 0.5rem;
+    }
+    .catpage-sale-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: #1b3b2b;
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      z-index: 2;
+    }
+    .catpage-img-wrap {
+      position: relative;
+    }
+    .catpage-price-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .catpage-old-price {
+      font-size: 0.82rem;
+      color: #7c8b7d;
+      text-decoration: line-through;
+    }
+    .cat-addon-groups {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .cat-addon-group {
+      border: 1px solid #d2e4da;
+      border-radius: 12px;
+      padding: 10px;
+      background: #f8fbf9;
+    }
+    .cat-addon-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 2px;
+    }
+    .cat-addon-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #1c321d;
+      margin: 0;
+    }
+    .cat-addon-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .cat-addon-badge.is-required {
+      background: #1b3b2b;
+      color: #fff;
+    }
+    .cat-addon-badge.is-optional {
+      background: #e6f4ea;
+      color: #137333;
+    }
+    .cat-addon-sub {
+      font-size: 0.75rem;
+      color: #5a6a5b;
+      margin: 0 0 8px;
+    }
+    .cat-addon-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .cat-addon-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: #fff;
+      border: 1px solid #e2ece6;
+      cursor: pointer;
+    }
+    .cat-addon-left,
+    .cat-addon-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .diet-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .diet-dot.veg { background: #137333; }
+    .diet-dot.nonveg { background: #d93025; }
+  </style>
 </head>
 <body class="catpage-body">
   <script src="ny-theme.js"></script>
@@ -24,219 +132,408 @@
     <!-- Right 2-Column Product Grid -->
     <main class="catpage-main">
       <div class="catpage-header">
-  <h1 id="catpage-title">All Items</h1>
-  <div class="catpage-header-right">
-    <span id="catpage-count" class="catpage-count">0 items</span>
-    <a href="checkout.html" class="catpage-cart-btn" aria-label="View Cart">
-      &#128722; <span id="catpage-cart-badge">0</span>
-    </a>
-  </div>
-</div>
+        <h1 id="catpage-title">All Items</h1>
+        <div class="catpage-header-right">
+          <span id="catpage-count" class="catpage-count">0 items</span>
+          <a href="checkout.html" class="catpage-cart-btn" aria-label="View Cart">
+            &#128722; <span id="catpage-cart-badge">0</span>
+          </a>
+        </div>
+      </div>
 
       <div id="catpage-grid" class="catpage-grid"></div>
     </main>
   </div>
 
   <!-- Product Detail Modal -->
-<div id="cat-modal-overlay" class="app-popup-overlay" style="display: none;">
-  <div class="app-popup-card" style="text-align: left; max-width: 400px;">
-    <button id="cat-modal-close" class="app-popup-close" type="button" aria-label="Close">&times;</button>
-    <div style="width: 100%; aspect-ratio: 4/3; border-radius: 16px; overflow: hidden; background: #e6f2eb; margin-bottom: 1rem;">
-      <img id="cat-modal-img" src="" alt="" style="width: 100%; height: 100%; object-fit: cover;" />
-    </div>
-    <h2 id="cat-modal-title" style="margin-bottom: 0.35rem;"></h2>
-    <div id="cat-modal-macros" style="margin-bottom: 0.65rem;"></div>
-    <p id="cat-modal-desc" style="font-size: 0.88rem; color: #5a6a5b; margin-bottom: 1rem;"></p>
-    <div id="cat-modal-addons" style="margin-bottom: 1rem; display: flex; flex-direction: column; gap: 6px;"></div>
-    <div style="display: flex; align-items: center; justify-content: space-between;">
-      <strong id="cat-modal-price" style="font-size: 1.25rem; color: #1c321d;"></strong>
-      <button id="cat-modal-add" class="app-popup-download-btn" type="button" style="width: auto; margin: 0; padding: 0.7rem 1.4rem;">
-        Add to Cart
-      </button>
+  <div id="cat-modal-overlay" class="app-popup-overlay" style="display: none;">
+    <div class="app-popup-card" style="text-align: left; max-width: 420px; max-height: 88vh; overflow-y: auto;">
+      <button id="cat-modal-close" class="app-popup-close" type="button" aria-label="Close">&times;</button>
+      <div style="position: relative; width: 100%; aspect-ratio: 4/3; border-radius: 16px; overflow: hidden; background: #e6f2eb; margin-bottom: 1rem;">
+        <span id="cat-modal-sale" class="catpage-sale-badge" style="display: none;">Sale</span>
+        <img id="cat-modal-img" src="" alt="" style="width: 100%; height: 100%; object-fit: cover;" />
+      </div>
+      <h2 id="cat-modal-title" style="margin-bottom: 0.35rem;"></h2>
+      <div id="cat-modal-macros" style="margin-bottom: 0.65rem;"></div>
+      <p id="cat-modal-desc" style="font-size: 0.88rem; color: #5a6a5b; margin-bottom: 1rem;"></p>
+      <div id="cat-modal-addons" style="margin-bottom: 1rem;"></div>
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+        <div class="catpage-price-wrap">
+          <span id="cat-modal-old-price" class="catpage-old-price" style="display: none;"></span>
+          <strong id="cat-modal-price" style="font-size: 1.25rem; color: #1c321d;"></strong>
+        </div>
+        <button id="cat-modal-add" class="app-popup-download-btn" type="button" style="width: auto; margin: 0; padding: 0.7rem 1.4rem;">
+          Add to Cart
+        </button>
+      </div>
     </div>
   </div>
-</div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase-config.js"></script>
-<script>
-  const ALL_PRODUCTS = JSON.parse(localStorage.getItem("blendoryCatalog") || "[]");
 
-  const grid = document.getElementById("catpage-grid");
-  const titleEl = document.getElementById("catpage-title");
-  const countEl = document.getElementById("catpage-count");
-  const tabs = document.querySelectorAll(".catpage-tab");
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script>
+    let ALL_PRODUCTS = JSON.parse(localStorage.getItem("blendoryCatalog") || "[]");
+    let ALL_ADDONS = [];
+    let activeCategory = "All";
 
-  // Modal elements
-  const modalOverlay = document.getElementById("cat-modal-overlay");
-  const modalClose = document.getElementById("cat-modal-close");
-  const modalImg = document.getElementById("cat-modal-img");
-  const modalTitle = document.getElementById("cat-modal-title");
-  const modalMacros = document.getElementById("cat-modal-macros");
-  const modalDesc = document.getElementById("cat-modal-desc");
-  const modalPrice = document.getElementById("cat-modal-price");
-  const modalAdd = document.getElementById("cat-modal-add");
+    const grid = document.getElementById("catpage-grid");
+    const titleEl = document.getElementById("catpage-title");
+    const countEl = document.getElementById("catpage-count");
+    const tabs = document.querySelectorAll(".catpage-tab");
 
-  // Format macros cleanly whether it's an object or string
-  function formatMacros(macros) {
-    if (!macros) return "";
-    if (typeof macros === "string") return macros;
-    return Object.entries(macros)
-      .map(([key, val]) => `${val} ${key}`)
-      .join(" • ");
-  }
-  let ALL_ADDONS = [];
+    const modalOverlay = document.getElementById("cat-modal-overlay");
+    const modalClose = document.getElementById("cat-modal-close");
+    const modalSale = document.getElementById("cat-modal-sale");
+    const modalImg = document.getElementById("cat-modal-img");
+    const modalTitle = document.getElementById("cat-modal-title");
+    const modalMacros = document.getElementById("cat-modal-macros");
+    const modalDesc = document.getElementById("cat-modal-desc");
+    const modalOldPrice = document.getElementById("cat-modal-old-price");
+    const modalPrice = document.getElementById("cat-modal-price");
+    const modalAdd = document.getElementById("cat-modal-add");
 
-(async function loadAddons() {
-  if (typeof supabaseClient === "undefined") return;
-  const { data } = await supabaseClient
-    .from("product_addons")
-    .select("*")
-    .eq("in_stock", true);
-  if (Array.isArray(data)) ALL_ADDONS = data;
-})();
-function escapeHtml(v = "") {
-  return String(v)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
-function escapeAttr(v = "") {
-  return escapeHtml(v);
-}
-function matchesAddonTargets(addon, productName) {
-  if (!addon.target_product) return true;
-  const targets = String(addon.target_product)
-    .split(",")
-    .map(s => s.trim().toLowerCase())
-    .filter(Boolean);
-  if (!targets.length) return true;
-  return targets.includes(String(productName || "").trim().toLowerCase());
-}
+    function escapeHtml(v = "") {
+      return String(v)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
 
-function renderModalAddons(category, productName = "") {
-  const box = document.getElementById("cat-modal-addons");
-  const list = ALL_ADDONS.filter(a => {
-    const matchesCat = !a.category || a.category === "All" || a.category === category;
-    return matchesCat && matchesAddonTargets(a, productName);
-  });
-  if (!list.length) {
-    box.innerHTML = "";
-    return;
-  }
-  box.innerHTML = `
-    <strong style="font-size:0.85rem; color:#1c321d;">Add-ons (Optional)</strong>
-    ${list.map(a => `
-      <label style="display:flex; justify-content:space-between; align-items:center; font-size:0.86rem; padding:6px 10px; border:1px solid #d2e4da; border-radius:10px; background:#f8fbf9; cursor:pointer;">
-        <span><input type="checkbox" class="cat-addon-cb" data-name="${escapeAttr(a.name)}" data-price="${Number(a.price)}" /> ${escapeHtml(a.name)}</span>
-        <strong>+₹${Number(a.price)}</strong>
-      </label>
-    `).join("")}
-  `;
-}
+    function formatMacros(macros) {
+      if (!macros) return "";
+      if (typeof macros === "string") return macros;
+      if (macros.kcal) {
+        return `${macros.kcal} kcal • ${macros.protein || "0g"} P`;
+      }
+      return Object.entries(macros)
+        .map(([key, val]) => `${val} ${key}`)
+        .join(" • ");
+    }
 
-  function addFromCatPage(name, price) {
-    const cart = JSON.parse(localStorage.getItem("blendoryCart") || "[]");
-    const existing = cart.find((i) => i.name === name);
-    if (existing) existing.qty += 1;
-    else cart.push({ name, price, qty: 1 });
-    localStorage.setItem("blendoryCart", JSON.stringify(cart));
-    updateCatCartBadge();
-    alert(`${name} added to cart!`);
-  }
+    function matchesAddonTargets(addon, productName) {
+      if (!addon.target_product) return true;
+      const targets = String(addon.target_product)
+        .split(",")
+        .map(s => s.trim().toLowerCase())
+        .filter(Boolean);
+      if (!targets.length) return true;
+      return targets.includes(String(productName || "").trim().toLowerCase());
+    }
 
-  function openProductModal(item) {
-  modalImg.src = item.image;
-  modalImg.alt = item.name;
-  modalTitle.textContent = item.name;
-  const macroText = formatMacros(item.macros);
-  modalMacros.innerHTML = macroText ? `<span class="catpage-meta">${macroText}</span>` : "";
-  modalDesc.textContent = item.description || item.category || "";
+    function getAddonGroupMeta(addonsInGroup) {
+      const isRequired = addonsInGroup.some(
+        (a) => String(a?.selection_type || "").trim().toLowerCase() === "required"
+      );
+      const maxSelect = Math.max(0, ...addonsInGroup.map((a) => Number(a?.max_select || 0)));
+      return { isRequired, maxSelect };
+    }
 
-  renderModalAddons(item.category, item.name);
+    async function loadAddons() {
+      if (typeof supabaseClient === "undefined") return;
+      const { data } = await supabaseClient
+        .from("product_addons")
+        .select("*")
+        .eq("in_stock", true);
+      if (Array.isArray(data)) ALL_ADDONS = data;
+    }
 
-  const basePrice = Number(item.price) || 0;
-  const updateTotal = () => {
-    const checked = document.querySelectorAll(".cat-addon-cb:checked");
-    const addonSum = Array.from(checked).reduce((sum, cb) => sum + Number(cb.dataset.price || 0), 0);
-    modalPrice.textContent = `₹${basePrice + addonSum}`;
-  };
+    async function hydrateCatalogFromSupabase() {
+      if (typeof supabaseClient === "undefined") return;
+      const { data, error } = await supabaseClient
+        .from("products")
+        .select("*")
+        .eq("in_stock", true)
+        .order("created_at", { ascending: true });
 
-  document.querySelectorAll(".cat-addon-cb").forEach((cb) => {
-    cb.addEventListener("change", updateTotal);
-  });
-  updateTotal();
+      if (error || !Array.isArray(data) || !data.length) return;
 
-  modalAdd.onclick = () => {
-    const checked = Array.from(document.querySelectorAll(".cat-addon-cb:checked"));
-    const addonSum = checked.reduce((sum, cb) => sum + Number(cb.dataset.price || 0), 0);
-    const addonNames = checked.map((cb) => cb.dataset.name);
-    const finalName = addonNames.length ? `${item.name} (+ ${addonNames.join(", ")})` : item.name;
+      const mapped = data.map((p) => {
+        const price = Number(p.price || 0);
+        const originalPrice =
+          p.original_price != null && Number(p.original_price) > 0
+            ? Number(p.original_price)
+            : undefined;
+        const macros = p.calories
+          ? {
+              kcal: Number(p.calories),
+              protein: `${Number(p.protein_g || 0)}g`,
+              carbs: `${Number(p.carbs_g || 0)}g`,
+              fat: `${Number(p.fats_g || 0)}g`
+            }
+          : null;
 
-    addFromCatPage(finalName, basePrice + addonSum);
-    modalOverlay.style.display = "none";
-  };
+        return {
+          name: p.name,
+          category: p.category || "Fuel Bowls",
+          description: p.description || "",
+          macros,
+          price,
+          originalPrice,
+          onSale: Boolean(originalPrice && originalPrice > price),
+          image: p.image_url || "assets/vegan-green-bowl.png"
+        };
+      });
 
-  modalOverlay.style.display = "flex";
-}
+      const existingCombos = ALL_PRODUCTS.filter((p) => p.category === "Combo Meals");
+      const seen = new Set(mapped.map((p) => String(p.name || "").trim().toLowerCase()));
+      existingCombos.forEach((c) => {
+        const key = String(c.name || "").trim().toLowerCase();
+        if (key && !seen.has(key)) {
+          seen.add(key);
+          mapped.push(c);
+        }
+      });
 
-  modalClose.addEventListener("click", () => (modalOverlay.style.display = "none"));
-  modalOverlay.addEventListener("click", (e) => {
-    if (e.target === modalOverlay) modalOverlay.style.display = "none";
-  });
+      ALL_PRODUCTS = mapped;
+      localStorage.setItem("blendoryCatalog", JSON.stringify(ALL_PRODUCTS));
+      renderCategory(activeCategory);
+    }
 
-  function renderCategory(cat) {
-    const filtered = cat === "All"
-      ? ALL_PRODUCTS
-      : ALL_PRODUCTS.filter((p) => p.category === cat);
+    function renderModalAddons(category, productName = "") {
+      const box = document.getElementById("cat-modal-addons");
+      const list = ALL_ADDONS
+        .filter((a) => {
+          const hasSpecificTargets = Boolean(String(a.target_product || "").trim());
+          const matchesCat =
+            hasSpecificTargets ||
+            !a.category ||
+            a.category === "All" ||
+            a.category === category;
+          return matchesCat && matchesAddonTargets(a, productName);
+        })
+        .sort((a, b) => Number(a.sort_order || 0) - Number(b.sort_order || 0));
 
-    titleEl.textContent = cat === "All" ? "All Items" : cat;
-    countEl.textContent = `${filtered.length} ${filtered.length === 1 ? "item" : "items"}`;
+      if (!list.length) {
+        box.innerHTML = "";
+        return;
+      }
 
-    grid.innerHTML = filtered.map((item, idx) => {
+      const groups = new Map();
+      list.forEach((addon) => {
+        const title = (addon.group_title || "Add-ons").trim();
+        if (!groups.has(title)) groups.set(title, []);
+        groups.get(title).push(addon);
+      });
+
+      let html = `<div class="cat-addon-groups">`;
+      let groupIdx = 0;
+
+      groups.forEach((items, groupTitle) => {
+        groupIdx += 1;
+        const { isRequired, maxSelect } = getAddonGroupMeta(items);
+        const inputType = isRequired || maxSelect === 1 ? "radio" : "checkbox";
+        const groupName = inputType === "radio" ? `cat-group-${groupIdx}` : `cat-addon-${groupIdx}`;
+        const hint = isRequired
+          ? "Select 1 required option"
+          : maxSelect > 0
+            ? `Choose up to ${maxSelect} options`
+            : "Select any extras you want";
+
+        html += `
+          <div class="cat-addon-group" data-required="${isRequired}" data-max="${maxSelect}" data-group-title="${escapeHtml(groupTitle)}">
+            <div class="cat-addon-head">
+              <h4 class="cat-addon-title">${escapeHtml(groupTitle)}</h4>
+              <span class="cat-addon-badge ${isRequired ? "is-required" : "is-optional"}">${isRequired ? "Required" : "Optional"}</span>
+            </div>
+            <p class="cat-addon-sub">${escapeHtml(hint)}</p>
+            <div class="cat-addon-list">
+        `;
+
+        items.forEach((a) => {
+          const price = Number(a.price || 0);
+          const dietDot =
+            a.is_veg === true
+              ? `<span class="diet-dot veg" aria-label="Veg"></span>`
+              : a.is_veg === false
+                ? `<span class="diet-dot nonveg" aria-label="Non-veg"></span>`
+                : "";
+
+          html += `
+            <label class="cat-addon-row">
+              <span class="cat-addon-left">
+                ${dietDot}
+                <span>${escapeHtml(a.name)}</span>
+              </span>
+              <span class="cat-addon-right">
+                <strong>${price > 0 ? `+₹${price}` : "Free"}</strong>
+                <input
+                  type="${inputType}"
+                  name="${groupName}"
+                  class="cat-addon-input"
+                  data-name="${escapeHtml(a.name)}"
+                  data-price="${price}"
+                />
+              </span>
+            </label>
+          `;
+        });
+
+        html += `</div></div>`;
+      });
+
+      html += `</div>`;
+      box.innerHTML = html;
+
+      box.querySelectorAll(".cat-addon-group").forEach((groupEl) => {
+        const maxSelect = Number(groupEl.dataset.max || 0);
+        const inputs = Array.from(groupEl.querySelectorAll(".cat-addon-input"));
+        inputs.forEach((input) => {
+          input.addEventListener("change", () => {
+            if (input.type === "checkbox" && maxSelect > 0) {
+              const checked = inputs.filter((el) => el.checked);
+              if (checked.length > maxSelect) {
+                input.checked = false;
+                alert(`You can choose up to ${maxSelect} options in ${groupEl.dataset.groupTitle}.`);
+                return;
+              }
+            }
+            modalAdd.dispatchEvent(new Event("recalc"));
+          });
+        });
+      });
+    }
+
+    function addFromCatPage(name, price) {
+      const cart = JSON.parse(localStorage.getItem("blendoryCart") || "[]");
+      const existing = cart.find((i) => i.name === name);
+      if (existing) existing.qty += 1;
+      else cart.push({ name, price, qty: 1 });
+      localStorage.setItem("blendoryCart", JSON.stringify(cart));
+      updateCatCartBadge();
+      alert(`${name} added to cart!`);
+    }
+
+    async function openProductModal(item) {
+      await loadAddons();
+      const basePrice = Number(item.price) || 0;
+      const originalPrice = Number(item.originalPrice) || 0;
+      const showSale = Boolean(item.onSale || originalPrice > basePrice);
+
+      modalSale.style.display = showSale ? "inline-block" : "none";
+      modalImg.src = item.image;
+      modalImg.alt = item.name;
+      modalTitle.textContent = item.name;
+
       const macroText = formatMacros(item.macros);
-      return `
-        <div class="catpage-card" data-idx="${idx}" style="cursor: pointer;">
-          <div class="catpage-img-wrap">
-            <img src="${item.image}" alt="${item.name}" />
-          </div>
-          <h3>${item.name}</h3>
-          <div class="catpage-card-footer">
-            <strong>₹${item.price}</strong>
-            <button class="catpage-add-btn" type="button">Add</button>
-          </div>
-        </div>
-      `;
-    }).join("");
+      modalMacros.innerHTML = macroText ? `<span class="catpage-meta">${escapeHtml(macroText)}</span>` : "";
+      modalDesc.textContent = item.description || item.category || "";
 
-    // Wire up card click -> open modal, and Add button -> add directly without opening modal
-    grid.querySelectorAll(".catpage-card").forEach((card, idx) => {
-      const item = filtered[idx];
-      card.addEventListener("click", () => openProductModal(item));
-      card.querySelector(".catpage-add-btn").addEventListener("click", (e) => {
-        e.stopPropagation();
-        addFromCatPage(item.name, item.price);
+      if (originalPrice > basePrice) {
+        modalOldPrice.textContent = `₹${originalPrice}`;
+        modalOldPrice.style.display = "inline";
+      } else {
+        modalOldPrice.style.display = "none";
+      }
+
+      renderModalAddons(item.category, item.name);
+
+      const updateTotal = () => {
+        const checked = document.querySelectorAll(".cat-addon-input:checked");
+        const addonSum = Array.from(checked).reduce((sum, el) => sum + Number(el.dataset.price || 0), 0);
+        modalPrice.textContent = `₹${basePrice + addonSum}`;
+      };
+
+      modalAdd.removeEventListener("recalc", updateTotal);
+      modalAdd.addEventListener("recalc", updateTotal);
+      document.querySelectorAll(".cat-addon-input").forEach((el) => {
+        el.addEventListener("change", updateTotal);
+      });
+      updateTotal();
+
+      modalAdd.onclick = () => {
+        const missing = [];
+        document.querySelectorAll(".cat-addon-group[data-required='true']").forEach((grp) => {
+          if (!grp.querySelector(".cat-addon-input:checked")) {
+            missing.push(grp.dataset.groupTitle || "Required option");
+          }
+        });
+        if (missing.length) {
+          alert(`Please select: ${missing.join(", ")}`);
+          return;
+        }
+
+        const checked = Array.from(document.querySelectorAll(".cat-addon-input:checked"));
+        const addonSum = checked.reduce((sum, el) => sum + Number(el.dataset.price || 0), 0);
+        const addonNames = checked.map((el) => el.dataset.name);
+        const finalName = addonNames.length ? `${item.name} (+ ${addonNames.join(", ")})` : item.name;
+
+        addFromCatPage(finalName, basePrice + addonSum);
+        modalOverlay.style.display = "none";
+      };
+
+      modalOverlay.style.display = "flex";
+    }
+
+    modalClose.addEventListener("click", () => (modalOverlay.style.display = "none"));
+    modalOverlay.addEventListener("click", (e) => {
+      if (e.target === modalOverlay) modalOverlay.style.display = "none";
+    });
+
+    function renderCategory(cat) {
+      activeCategory = cat;
+      const filtered = cat === "All"
+        ? ALL_PRODUCTS
+        : ALL_PRODUCTS.filter((p) => p.category === cat);
+
+      titleEl.textContent = cat === "All" ? "All Items" : cat;
+      countEl.textContent = `${filtered.length} ${filtered.length === 1 ? "item" : "items"}`;
+
+      grid.innerHTML = filtered.map((item, idx) => {
+        const basePrice = Number(item.price) || 0;
+        const originalPrice = Number(item.originalPrice) || 0;
+        const showSale = Boolean(item.onSale || originalPrice > basePrice);
+        const macroText = formatMacros(item.macros);
+
+        return `
+          <div class="catpage-card" data-idx="${idx}" style="cursor: pointer;">
+            <div class="catpage-img-wrap">
+              ${showSale ? `<span class="catpage-sale-badge">Sale</span>` : ""}
+              <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" loading="lazy" />
+            </div>
+            <h3>${escapeHtml(item.name)}</h3>
+            <span class="catpage-card-meta">${escapeHtml(macroText || "Combo Meal")}</span>
+            <div class="catpage-card-footer">
+              <div class="catpage-price-wrap">
+                ${originalPrice > basePrice ? `<span class="catpage-old-price">₹${originalPrice}</span>` : ""}
+                <strong>₹${basePrice}</strong>
+              </div>
+              <button class="catpage-add-btn" type="button">Add</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      grid.querySelectorAll(".catpage-card").forEach((card, idx) => {
+        const item = filtered[idx];
+        card.addEventListener("click", () => openProductModal(item));
+        card.querySelector(".catpage-add-btn").addEventListener("click", (e) => {
+          e.stopPropagation();
+          addFromCatPage(item.name, Number(item.price) || 0);
+        });
+      });
+    }
+
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        tabs.forEach((t) => t.classList.remove("active"));
+        tab.classList.add("active");
+        renderCategory(tab.getAttribute("data-cat"));
       });
     });
-  }
 
-  tabs.forEach((tab) => {
-    tab.addEventListener("click", () => {
-      tabs.forEach((t) => t.classList.remove("active"));
-      tab.classList.add("active");
-      renderCategory(tab.getAttribute("data-cat"));
-    });
-  });
-  function updateCatCartBadge() {
-  const cart = JSON.parse(localStorage.getItem("blendoryCart") || "[]");
-  const count = cart.reduce((sum, item) => sum + (item.qty || 1), 0);
-  const badge = document.getElementById("catpage-cart-badge");
-  if (badge) badge.textContent = count;
-}
+    function updateCatCartBadge() {
+      const cart = JSON.parse(localStorage.getItem("blendoryCart") || "[]");
+      const count = cart.reduce((sum, item) => sum + (item.qty || 1), 0);
+      const badge = document.getElementById("catpage-cart-badge");
+      if (badge) badge.textContent = count;
+    }
 
-  renderCategory("All");
-  updateCatCartBadge();
-</script>
+    renderCategory("All");
+    updateCatCartBadge();
+    loadAddons();
+    hydrateCatalogFromSupabase();
+  </script>
 </body>
 </html>
