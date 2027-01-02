@@ -112,6 +112,32 @@
     }
     .diet-dot.veg { background: #137333; }
     .diet-dot.nonveg { background: #d93025; }
+    /* Prevent long product names or wide cards from overflowing the mobile grid */
+    @media (max-width: 768px) {
+    .catpage-main {
+      min-width: 0;
+      overflow-x: hidden;
+    }
+    .catpage-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      width: 100%;
+    }
+    .catpage-card {
+      min-width: 0;
+      width: 100%;
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+    .catpage-card h3,
+    .catpage-card-meta {
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    .catpage-card-footer {
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+  }
   </style>
 </head>
 <body class="catpage-body">
